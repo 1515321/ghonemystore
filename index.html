@@ -71,7 +71,6 @@
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.7px}.field input,.field select,.field textarea{width:100%;background:#090b12;color:white;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#8b5cf6}.field textarea{min-height:76px;resize:vertical}
 .checkline{display:flex;align-items:center;gap:9px;color:#cfd4e4;font-size:12px;padding-top:6px}
 .admin-item{display:grid;grid-template-columns:66px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.admin-item img.cat-thumb{width:66px;height:50px;border-radius:10px;object-fit:cover;background:#1a1e2e;border:1px solid var(--line)}.admin-item b{font-size:13px}.admin-item small{display:block;color:var(--muted);font-size:11px;word-break:break-all}.admin-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.notice{padding:12px 14px;border:1px solid #23664e;background:#10291f;color:#a9f5d2;border-radius:10px;margin:12px 0;font-size:12px}
 
 .badge-status{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:800;text-transform:uppercase}
 .badge-status.pending{background:#38260b;color:#fde68a;border:1px solid #f59e0b66}
@@ -304,47 +303,41 @@ const DEFAULT_CATEGORIES = [
   { id: 'games', nameEn: 'Digital Games', nameAr: 'ألعاب رقمية', icon: '🕹️', image: makeArtPhoto('DIGITAL GAMES', '#7c3aed', '#1e1b4b', 'PC & CONSOLE KEYS') }
 ];
 
-// All starter gift cards & digital games with +50 EGP markup
 const DEFAULT_PRODUCTS = [
-  { id: 'psn-usa-5', titleEn: 'PlayStation Gift Card $5 (USA)', titleAr: 'بطاقة بلايستيشن 5$ (أمريكي)', catId: 'psn-usa', region: 'USA', baseCostEgp: 399, price: 449, stock: 20, featured: true, image: makeArtPhoto('PSN $5 US', '#2563eb', '#1e1b4b', 'USA · PS4/PS5'), desc: 'Digital PlayStation Network wallet code for US accounts. Verify region before ordering.' },
-  { id: 'psn-usa-10', titleEn: 'PlayStation Gift Card $10 (USA)', titleAr: 'بطاقة بلايستيشن 10$ (أمريكي)', catId: 'psn-usa', region: 'USA', baseCostEgp: 649, price: 699, stock: 25, featured: true, image: makeArtPhoto('PSN $10 US', '#3b82f6', '#172554', 'USA · PS4/PS5'), desc: 'Digital PlayStation Network wallet code for US accounts.' },
-  { id: 'psn-usa-20', titleEn: 'PlayStation Gift Card $20 (USA)', titleAr: 'بطاقة بلايستيشن 20$ (أمريكي)', catId: 'psn-usa', region: 'USA', baseCostEgp: 1299, price: 1349, stock: 15, featured: false, image: makeArtPhoto('PSN $20 US', '#1d4ed8', '#0f172a', 'USA · PS4/PS5'), desc: 'Digital PlayStation Network wallet code for US accounts.' },
-  { id: 'psn-usa-25', titleEn: 'PlayStation Gift Card $25 (USA)', titleAr: 'بطاقة بلايستيشن 25$ (أمريكي)', catId: 'psn-usa', region: 'USA', baseCostEgp: 1599, price: 1649, stock: 15, featured: true, image: makeArtPhoto('PSN $25 US', '#2563eb', '#1e1b4b', 'USA · PS4/PS5'), desc: 'Instant digital code for US PlayStation Store.' },
-  { id: 'psn-usa-50', titleEn: 'PlayStation Gift Card $50 (USA)', titleAr: 'بطاقة بلايستيشن 50$ (أمريكي)', catId: 'psn-usa', region: 'USA', baseCostEgp: 3149, price: 3199, stock: 10, featured: false, image: makeArtPhoto('PSN $50 US', '#4338ca', '#0f172a', 'USA · PS4/PS5'), desc: 'Digital PlayStation Network wallet code for US accounts.' },
-
-  { id: 'steam-usa-5', titleEn: 'Steam Wallet Gift Card $5 (USA)', titleAr: 'بطاقة ستيم 5$ (أمريكي)', catId: 'steam', region: 'USA', baseCostEgp: 449, price: 499, stock: 20, featured: false, image: makeArtPhoto('STEAM $5 US', '#2563eb', '#0f172a', 'USA · STEAM'), desc: 'Digital Steam Wallet gift card for US accounts.' },
-  { id: 'steam-usa-10', titleEn: 'Steam Wallet Gift Card $10 (USA)', titleAr: 'بطاقة ستيم 10$ (أمريكي)', catId: 'steam', region: 'USA', baseCostEgp: 749, price: 799, stock: 20, featured: true, image: makeArtPhoto('STEAM $10 US', '#1d4ed8', '#111827', 'USA · STEAM'), desc: 'Digital Steam Wallet gift card for US accounts.' },
-  { id: 'steam-tr-20', titleEn: 'Steam Wallet Gift Card 20 USD (Turkey Key)', titleAr: 'بطاقة ستيم 20$ (مفتاح تركي)', catId: 'steam', region: 'Turkey', baseCostEgp: 1349, price: 1399, stock: 12, featured: false, image: makeArtPhoto('STEAM $20 TR', '#dc2626', '#1e1b4b', 'TURKEY · STEAM'), desc: 'Steam Wallet code for eligible Turkey-region accounts. Check account region first.' },
-  { id: 'steam-tr-50', titleEn: 'Steam Wallet Gift Card 50 USD (Turkey Key)', titleAr: 'بطاقة ستيم 50$ (مفتاح تركي)', catId: 'steam', region: 'Turkey', baseCostEgp: 3099, price: 3149, stock: 10, featured: false, image: makeArtPhoto('STEAM $50 TR', '#b91c1c', '#0f172a', 'TURKEY · STEAM'), desc: 'Steam Wallet code for eligible Turkey-region accounts. Check account region first.' },
-
-  { id: 'roblox-250', titleEn: 'Roblox Gift Card - 250 Robux', titleAr: 'بطاقة روبلوكس - 250 روبوكس', catId: 'roblox', region: 'Global', baseCostEgp: 349, price: 399, stock: 25, featured: true, image: makeArtPhoto('250 ROBUX', '#ef4444', '#18181b', 'GLOBAL · ROBLOX'), desc: 'Digital Roblox code for 250 Robux.' },
-  { id: 'val-usa-20', titleEn: 'Valorant Points (VP) - 20 USD (USA)', titleAr: 'نقاط فالورانت 20$ (أمريكي)', catId: 'valorant', region: 'USA', baseCostEgp: 1299, price: 1349, stock: 15, featured: false, image: makeArtPhoto('VAL $20 US', '#f43f5e', '#1e1b4b', 'USA · VALORANT'), desc: 'Valorant Points code for US Riot accounts.' },
-  { id: 'fn-1000', titleEn: 'Fortnite Gift Card - 1,000 V-Bucks (PC Epic Code)', titleAr: 'بطاقة فورتنايت - 1,000 فيبوكس (كود إبيك PC)', catId: 'games', region: 'Global', baseCostEgp: 2099, price: 2149, stock: 12, featured: false, image: makeArtPhoto('1,000 V-BUCKS', '#7c3aed', '#0f172a', 'PC / EPIC'), desc: '1,000 V-Bucks code for Epic Games / PC.' },
-
-  { id: 'fc26-2800-xb', titleEn: 'EA Sports FC 26 - 2,800 Points (Xbox Global)', titleAr: 'إي إيه سبورتس إف سي 26 - 2,800 نقطة (إكس بوكس)', catId: 'eafc', region: 'Global', baseCostEgp: 1299, price: 1349, stock: 20, featured: true, image: makeArtPhoto('FC26 2800 XB', '#10b981', '#064e3b', 'GLOBAL · XBOX'), desc: '2,800 EA Sports FC 26 Points for Xbox One / Series X|S.' },
-  { id: 'fc26-5900-xb', titleEn: 'EA Sports FC 26 - 5,900 Points (Xbox Global)', titleAr: 'إي إيه سبورتس إف سي 26 - 5,900 نقطة (إكس بوكس)', catId: 'eafc', region: 'Global', baseCostEgp: 2649, price: 2699, stock: 12, featured: false, image: makeArtPhoto('FC26 5900 XB', '#059669', '#022c22', 'GLOBAL · XBOX'), desc: '5,900 EA Sports FC 26 Points for Xbox One / Series X|S.' },
-
-  { id: 'razer-usa-50', titleEn: 'Razer Gold - $50 (USA)', titleAr: 'ريزر جولد 50$ (أمريكي)', catId: 'games', region: 'USA', baseCostEgp: 3449, price: 3499, stock: 10, featured: false, image: makeArtPhoto('RAZER $50 US', '#16a34a', '#09090b', 'USA · RAZER GOLD'), desc: 'Razer Gold $50 digital credit for US accounts.' },
-  { id: 'razer-usa-100', titleEn: 'Razer Gold - $100 (USA)', titleAr: 'ريزر جولد 100$ (أمريكي)', catId: 'games', region: 'USA', baseCostEgp: 6849, price: 6899, stock: 8, featured: false, image: makeArtPhoto('RAZER $100 US', '#22c55e', '#052e16', 'USA · RAZER GOLD'), desc: 'Razer Gold $100 digital credit for US accounts.' },
-
-  { id: 'supermarket-sim', titleEn: 'Supermarket Simulator (Steam)', titleAr: 'سوبر ماركت سيميولاتور (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 532, price: 582, stock: 15, featured: false, image: makeArtPhoto('SUPERMARKET SIM', '#0284c7', '#0f172a', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
-  { id: 'mc-dungeons-std', titleEn: 'Minecraft Dungeons Standard Edition (Xbox Global Key)', titleAr: 'ماين كرافت دنجنز ستاندرد (مفتاح إكس بوكس)', catId: 'games', region: 'Global', baseCostEgp: 649, price: 699, stock: 15, featured: false, image: makeArtPhoto('MC DUNGEONS', '#16a34a', '#14532d', 'GLOBAL · XBOX'), desc: 'Minecraft Dungeons Standard Edition digital key for Xbox.' },
-  { id: 'mc-dungeons-ult', titleEn: 'Minecraft Dungeons Ultimate Edition (Xbox Global Key)', titleAr: 'ماين كرافت دنجنز ألتيميت (مفتاح إكس بوكس)', catId: 'games', region: 'Global', baseCostEgp: 1299, price: 1349, stock: 10, featured: false, image: makeArtPhoto('MC ULT EDITION', '#15803d', '#052e16', 'GLOBAL · XBOX'), desc: 'Minecraft Dungeons Ultimate Edition digital key for Xbox.' },
-  { id: 'hello-neighbor', titleEn: 'Hello Neighbor (Steam)', titleAr: 'هالو نيبر (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 1468, price: 1518, stock: 12, featured: false, image: makeArtPhoto('HELLO NEIGHBOR', '#ea580c', '#1e1b4b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
-  { id: 'days-gone', titleEn: 'Days Gone (Steam)', titleAr: 'ديز جون (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 2130, price: 2180, stock: 12, featured: false, image: makeArtPhoto('DAYS GONE', '#475569', '#09090b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
-  { id: 'sifu-steam', titleEn: 'Sifu (Steam)', titleAr: 'سيفو (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 2130, price: 2180, stock: 12, featured: false, image: makeArtPhoto('SIFU', '#b45309', '#18181b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
-  { id: 'miles-morales', titleEn: "Marvel's Spider-Man: Miles Morales (Steam)", titleAr: 'سبايدر مان مايلز موراليس (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 2663, price: 2713, stock: 10, featured: false, image: makeArtPhoto('MILES MORALES', '#dc2626', '#18181b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
-  { id: 'ratchet-rift', titleEn: 'Ratchet & Clank: Rift Apart (Steam)', titleAr: 'راتشيت آند كلانك ريفت أبارت (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 2663, price: 2713, stock: 10, featured: false, image: makeArtPhoto('RATCHET RIFT', '#7c3aed', '#1e1b4b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
-  { id: 'no-mans-sky', titleEn: "No Man's Sky (Steam)", titleAr: 'نو مانز سكاي (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 2935, price: 2985, stock: 10, featured: false, image: makeArtPhoto("NO MAN'S SKY", '#0ea5e9', '#1e1b4b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
-  { id: 'returnal-steam', titleEn: 'Returnal (Steam)', titleAr: 'ريتيرنال (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 3195, price: 3245, stock: 10, featured: false, image: makeArtPhoto('RETURNAL', '#4f46e5', '#09090b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
-  { id: 'gears-eday', titleEn: 'Gears of War E-Day Standard Edition (Xbox Global Code)', titleAr: 'جيرز أوف وور إي داي ستاندرد (كود إكس بوكس)', catId: 'games', region: 'Global', baseCostEgp: 4399, price: 4449, stock: 8, featured: false, image: makeArtPhoto('GEARS E-DAY', '#991b1b', '#09090b', 'GLOBAL · XBOX'), desc: 'Gears of War E-Day Standard Edition digital code for Xbox.' },
-  { id: 'fh6-std', titleEn: 'Forza Horizon 6 Standard Edition (Xbox / PC)', titleAr: 'فورزا هورايزن 6 ستاندرد (إكس بوكس / PC)', catId: 'games', region: 'Global', baseCostEgp: 4449, price: 4499, stock: 8, featured: false, image: makeArtPhoto('FORZA HORIZON 6', '#06b6d4', '#1e1b4b', 'GLOBAL · XBOX/PC'), desc: 'Forza Horizon 6 Standard Edition digital code for Xbox / PC.' },
-  { id: 'cod-mw4-std', titleEn: 'Call of Duty: Modern Warfare 4 Standard Edition (Xbox Global Code)', titleAr: 'كول أوف ديوتي مودرن وورفير 4 ستاندرد (كود إكس بوكس)', catId: 'games', region: 'Global', baseCostEgp: 4449, price: 4499, stock: 8, featured: false, image: makeArtPhoto('COD MW4 STD', '#475569', '#0f172a', 'GLOBAL · XBOX'), desc: 'Call of Duty: Modern Warfare 4 Standard Edition digital code for Xbox.' },
-  { id: 'fh6-deluxe', titleEn: 'Forza Horizon 6 Deluxe Edition (Xbox / PC)', titleAr: 'فورزا هورايزن 6 ديلوكس (إكس بوكس / PC)', catId: 'games', region: 'Global', baseCostEgp: 6299, price: 6349, stock: 6, featured: false, image: makeArtPhoto('FH6 DELUXE', '#8b5cf6', '#0f172a', 'GLOBAL · XBOX/PC'), desc: 'Forza Horizon 6 Deluxe Edition digital code for Xbox / PC.' }
+  { id: 'psn-usa-5', titleEn: 'PlayStation Gift Card $5 (USA)', titleAr: 'بطاقة بلايستيشن 5$ أمريكي', catId: 'psn-usa', region: 'USA', baseCostEgp: 399, price: 449, stock: 20, featured: true, image: makeArtPhoto('PSN $5 US', '#2563eb', '#1e1b4b', 'USA · PS4/PS5'), desc: 'Digital PlayStation Network wallet code for US accounts.' },
+  { id: 'psn-usa-10', titleEn: 'PlayStation Gift Card $10 (USA)', titleAr: 'بطاقة بلايستيشن 10$ أمريكي', catId: 'psn-usa', region: 'USA', baseCostEgp: 649, price: 699, stock: 25, featured: true, image: makeArtPhoto('PSN $10 US', '#3b82f6', '#172554', 'USA · PS4/PS5'), desc: 'Digital PlayStation Network wallet code for US accounts.' },
+  { id: 'psn-usa-20', titleEn: 'PlayStation Gift Card $20 (USA)', titleAr: 'بطاقة بلايستيشن 20$ أمريكي', catId: 'psn-usa', region: 'USA', baseCostEgp: 1299, price: 1349, stock: 15, featured: false, image: makeArtPhoto('PSN $20 US', '#1d4ed8', '#0f172a', 'USA · PS4/PS5'), desc: 'Digital PlayStation Network wallet code for US accounts.' },
+  { id: 'psn-usa-25', titleEn: 'PlayStation Gift Card $25 (USA)', titleAr: 'بطاقة بلايستيشن 25$ أمريكي', catId: 'psn-usa', region: 'USA', baseCostEgp: 1599, price: 1649, stock: 15, featured: true, image: makeArtPhoto('PSN $25 US', '#2563eb', '#1e1b4b', 'USA · PS4/PS5'), desc: 'Instant digital code for US PlayStation Store.' },
+  { id: 'psn-usa-50', titleEn: 'PlayStation Gift Card $50 (USA)', titleAr: 'بطاقة بلايستيشن 50$ أمريكي', catId: 'psn-usa', region: 'USA', baseCostEgp: 3149, price: 3199, stock: 10, featured: false, image: makeArtPhoto('PSN $50 US', '#4338ca', '#0f172a', 'USA · PS4/PS5'), desc: 'Digital PlayStation Network wallet code for US accounts.' },
+  { id: 'steam-usa-5', titleEn: 'Steam Wallet Gift Card $5 (USA)', titleAr: 'بطاقة ستيم 5$ أمريكي', catId: 'steam', region: 'USA', baseCostEgp: 449, price: 499, stock: 20, featured: false, image: makeArtPhoto('STEAM $5 US', '#2563eb', '#0f172a', 'USA · STEAM'), desc: 'Digital Steam Wallet gift card for US accounts.' },
+  { id: 'steam-usa-10', titleEn: 'Steam Wallet Gift Card $10 (USA)', titleAr: 'بطاقة ستيم 10$ أمريكي', catId: 'steam', region: 'USA', baseCostEgp: 749, price: 799, stock: 20, featured: true, image: makeArtPhoto('STEAM $10 US', '#1d4ed8', '#111827', 'USA · STEAM'), desc: 'Digital Steam Wallet gift card for US accounts.' },
+  { id: 'steam-tr-20', titleEn: 'Steam Wallet Gift Card 20 USD (Turkey Key)', titleAr: 'بطاقة ستيم 20$ تركي', catId: 'steam', region: 'Turkey', baseCostEgp: 1349, price: 1399, stock: 12, featured: false, image: makeArtPhoto('STEAM $20 TR', '#dc2626', '#1e1b4b', 'TURKEY · STEAM'), desc: 'Steam Wallet code for eligible Turkey-region accounts.' },
+  { id: 'steam-tr-50', titleEn: 'Steam Wallet Gift Card 50 USD (Turkey Key)', titleAr: 'بطاقة ستيم 50$ تركي', catId: 'steam', region: 'Turkey', baseCostEgp: 3099, price: 3149, stock: 10, featured: false, image: makeArtPhoto('STEAM $50 TR', '#b91c1c', '#0f172a', 'TURKEY · STEAM'), desc: 'Steam Wallet code for eligible Turkey-region accounts.' },
+  { id: 'roblox-250', titleEn: 'Roblox Gift Card - 250 Robux', titleAr: 'بطاقة روبلوكس 250 روبوكس', catId: 'roblox', region: 'Global', baseCostEgp: 349, price: 399, stock: 25, featured: true, image: makeArtPhoto('250 ROBUX', '#ef4444', '#18181b', 'GLOBAL · ROBLOX'), desc: 'Digital Roblox code for 250 Robux.' },
+  { id: 'val-usa-20', titleEn: 'Valorant Points (VP) - 20 USD (USA)', titleAr: 'نقاط فالورانت 20$ أمريكي', catId: 'valorant', region: 'USA', baseCostEgp: 1299, price: 1349, stock: 15, featured: false, image: makeArtPhoto('VAL $20 US', '#f43f5e', '#1e1b4b', 'USA · VALORANT'), desc: 'Valorant Points code for US Riot accounts.' },
+  { id: 'fn-1000', titleEn: 'Fortnite Gift Card - 1,000 V-Bucks (PC Epic Code)', titleAr: 'بطاقة فورتنايت 1000 فيبوكس', catId: 'games', region: 'Global', baseCostEgp: 2099, price: 2149, stock: 12, featured: false, image: makeArtPhoto('1,000 V-BUCKS', '#7c3aed', '#0f172a', 'PC / EPIC'), desc: '1,000 V-Bucks code for Epic Games / PC.' },
+  { id: 'fc26-2800-xb', titleEn: 'EA Sports FC 26 - 2,800 Points (Xbox Global)', titleAr: 'نقاط FC 26 عدد 2800 إكس بوكس', catId: 'eafc', region: 'Global', baseCostEgp: 1299, price: 1349, stock: 20, featured: true, image: makeArtPhoto('FC26 2800 XB', '#10b981', '#064e3b', 'GLOBAL · XBOX'), desc: '2,800 EA Sports FC 26 Points for Xbox One / Series X|S.' },
+  { id: 'fc26-5900-xb', titleEn: 'EA Sports FC 26 - 5,900 Points (Xbox Global)', titleAr: 'نقاط FC 26 عدد 5900 إكس بوكس', catId: 'eafc', region: 'Global', baseCostEgp: 2649, price: 2699, stock: 12, featured: false, image: makeArtPhoto('FC26 5900 XB', '#059669', '#022c22', 'GLOBAL · XBOX'), desc: '5,900 EA Sports FC 26 Points for Xbox One / Series X|S.' },
+  { id: 'razer-usa-50', titleEn: 'Razer Gold - $50 (USA)', titleAr: 'ريزر جولد 50$ أمريكي', catId: 'games', region: 'USA', baseCostEgp: 3449, price: 3499, stock: 10, featured: false, image: makeArtPhoto('RAZER $50 US', '#16a34a', '#09090b', 'USA · RAZER GOLD'), desc: 'Razer Gold $50 digital credit for US accounts.' },
+  { id: 'razer-usa-100', titleEn: 'Razer Gold - $100 (USA)', titleAr: 'ريزر جولد 100$ أمريكي', catId: 'games', region: 'USA', baseCostEgp: 6849, price: 6899, stock: 8, featured: false, image: makeArtPhoto('RAZER $100 US', '#22c55e', '#052e16', 'USA · RAZER GOLD'), desc: 'Razer Gold $100 digital credit for US accounts.' },
+  { id: 'supermarket-sim', titleEn: 'Supermarket Simulator (Steam)', titleAr: 'سوبر ماركت سيميولاتور ستيم', catId: 'games', region: 'Global', baseCostEgp: 532, price: 582, stock: 15, featured: false, image: makeArtPhoto('SUPERMARKET SIM', '#0284c7', '#0f172a', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'mc-dungeons-std', titleEn: 'Minecraft Dungeons Standard Edition (Xbox Global Key)', titleAr: 'ماين كرافت دنجنز ستاندرد', catId: 'games', region: 'Global', baseCostEgp: 649, price: 699, stock: 15, featured: false, image: makeArtPhoto('MC DUNGEONS', '#16a34a', '#14532d', 'GLOBAL · XBOX'), desc: 'Minecraft Dungeons Standard Edition digital key for Xbox.' },
+  { id: 'mc-dungeons-ult', titleEn: 'Minecraft Dungeons Ultimate Edition (Xbox Global Key)', titleAr: 'ماين كرافت دنجنز ألتيميت', catId: 'games', region: 'Global', baseCostEgp: 1299, price: 1349, stock: 10, featured: false, image: makeArtPhoto('MC ULT EDITION', '#15803d', '#052e16', 'GLOBAL · XBOX'), desc: 'Minecraft Dungeons Ultimate Edition digital key for Xbox.' },
+  { id: 'hello-neighbor', titleEn: 'Hello Neighbor (Steam)', titleAr: 'هالو نيبر ستيم', catId: 'games', region: 'Global', baseCostEgp: 1468, price: 1518, stock: 12, featured: false, image: makeArtPhoto('HELLO NEIGHBOR', '#ea580c', '#1e1b4b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'days-gone', titleEn: 'Days Gone (Steam)', titleAr: 'ديز جون ستيم', catId: 'games', region: 'Global', baseCostEgp: 2130, price: 2180, stock: 12, featured: false, image: makeArtPhoto('DAYS GONE', '#475569', '#09090b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'sifu-steam', titleEn: 'Sifu (Steam)', titleAr: 'سيفو ستيم', catId: 'games', region: 'Global', baseCostEgp: 2130, price: 2180, stock: 12, featured: false, image: makeArtPhoto('SIFU', '#b45309', '#18181b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'miles-morales', titleEn: "Marvel's Spider-Man: Miles Morales (Steam)", titleAr: 'سبايدر مان مايلز موراليس ستيم', catId: 'games', region: 'Global', baseCostEgp: 2663, price: 2713, stock: 10, featured: false, image: makeArtPhoto('MILES MORALES', '#dc2626', '#18181b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'ratchet-rift', titleEn: 'Ratchet & Clank: Rift Apart (Steam)', titleAr: 'راتشيت آند كلانك ستيم', catId: 'games', region: 'Global', baseCostEgp: 2663, price: 2713, stock: 10, featured: false, image: makeArtPhoto('RATCHET RIFT', '#7c3aed', '#1e1b4b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'no-mans-sky', titleEn: "No Man's Sky (Steam)", titleAr: 'نو مانز سكاي ستيم', catId: 'games', region: 'Global', baseCostEgp: 2935, price: 2985, stock: 10, featured: false, image: makeArtPhoto("NO MAN'S SKY", '#0ea5e9', '#1e1b4b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'returnal-steam', titleEn: 'Returnal (Steam)', titleAr: 'ريتيرنال ستيم', catId: 'games', region: 'Global', baseCostEgp: 3195, price: 3245, stock: 10, featured: false, image: makeArtPhoto('RETURNAL', '#4f46e5', '#09090b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'gears-eday', titleEn: 'Gears of War E-Day Standard Edition (Xbox Global Code)', titleAr: 'جيرز أوف وور إي داي', catId: 'games', region: 'Global', baseCostEgp: 4399, price: 4449, stock: 8, featured: false, image: makeArtPhoto('GEARS E-DAY', '#991b1b', '#09090b', 'GLOBAL · XBOX'), desc: 'Gears of War E-Day Standard Edition digital code for Xbox.' },
+  { id: 'fh6-std', titleEn: 'Forza Horizon 6 Standard Edition (Xbox / PC)', titleAr: 'فورزا هورايزن 6 ستاندرد', catId: 'games', region: 'Global', baseCostEgp: 4449, price: 4499, stock: 8, featured: false, image: makeArtPhoto('FORZA HORIZON 6', '#06b6d4', '#1e1b4b', 'GLOBAL · XBOX/PC'), desc: 'Forza Horizon 6 Standard Edition digital code for Xbox / PC.' },
+  { id: 'cod-mw4-std', titleEn: 'Call of Duty: Modern Warfare 4 Standard Edition (Xbox Global Code)', titleAr: 'كول أوف ديوتي مودرن وورفير 4', catId: 'games', region: 'Global', baseCostEgp: 4449, price: 4499, stock: 8, featured: false, image: makeArtPhoto('COD MW4 STD', '#475569', '#0f172a', 'GLOBAL · XBOX'), desc: 'Call of Duty: Modern Warfare 4 Standard Edition digital code for Xbox.' },
+  { id: 'fh6-deluxe', titleEn: 'Forza Horizon 6 Deluxe Edition (Xbox / PC)', titleAr: 'فورزا هورايزن 6 ديلوكس', catId: 'games', region: 'Global', baseCostEgp: 6299, price: 6349, stock: 6, featured: false, image: makeArtPhoto('FH6 DELUXE', '#8b5cf6', '#0f172a', 'GLOBAL · XBOX/PC'), desc: 'Forza Horizon 6 Deluxe Edition digital code for Xbox / PC.' }
 ];
 
 const DEFAULT_CHATS = [
-  { role: 'bot', visitor: 'System', text: 'Hey! Ask me anything—whether it is about PSN/Xbox/Steam/FC Points, prices in EGP, InstaPay/Vodafone Cash/Telda, or general questions.', time: 'Welcome' }
+  { role: 'bot', visitor: 'System', text: 'Hey! Ask me anything about PSN/Xbox/Steam/FC Points, prices in EGP, InstaPay/Vodafone Cash/Telda, or orders.', time: 'Welcome' }
 ];
 
 function getVisitorId() {
@@ -446,7 +439,7 @@ async function pullCloudData(rerender = true) {
       .limit(200);
 
     if (!ordErr && Array.isArray(cloudOrders)) {
-      const mappedOrders = cloudOrders.map(row => ({
+      state.orders = cloudOrders.map(row => ({
         id: row.order_code || row.id,
         dbId: row.id,
         date: row.created_label || (row.created_at ? new Date(row.created_at).toLocaleString() : ''),
@@ -458,7 +451,6 @@ async function pullCloudData(rerender = true) {
         status: row.status || 'pending',
         items: Array.isArray(row.items) ? row.items : []
       }));
-      state.orders = mappedOrders;
       localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
     }
 
@@ -857,7 +849,7 @@ function renderShop() {
       <h1 class="shop-title display">${escapeHtml(heading)}</h1>
 
       <div class="shop-layout">
-        <aside class="filters" open>
+        <aside class="filters">
           <details open>
             <summary>${t('Categories', 'الأقسام')}</summary>
             <div class="fgroup">
@@ -1447,6 +1439,55 @@ function renderAdminTabContent() {
     `;
   }
 
+  return `
+    <div class="panel">
+      <h3 style="margin-top:0">${t('Store Settings & Cloud Sync', 'إعدادات المتجر والمزامنة')}</h3>
+      <form class="form-grid" onsubmit="saveSettings(event)">
+        <div class="field">
+          <label>${t('WhatsApp Number (with country code)', 'رقم واتساب (مع كود الدولة)')}</label>
+          <input id="setWhatsapp" type="text" value="${escapeHtml(state.settings.whatsapp || '')}" placeholder="2010xxxxxxxxx">
+        </div>
+        <div class="field">
+          <label>${t('Top Bar Badge', 'شريط العنوان')}</label>
+          <input id="setTopBadge" type="text" value="${escapeHtml(state.settings.topBadge || '')}">
+        </div>
+        <div class="field">
+          <label>${t('Store Logo URL', 'رابط شعار المتجر')}</label>
+          <input id="setLogoUrl" type="text" value="${escapeHtml(state.settings.logo || '')}" placeholder="https://... or upload below">
+        </div>
+        <div class="field">
+          <label>${t('Or Upload Logo Image', 'أو ارفع صورة الشعار')}</label>
+          <input id="setLogoFile" type="file" accept="image/*" onchange="handleLogoUpload(event)">
+        </div>
+        <div class="field">
+          <label>${t('Admin Email', 'بريد الإدارة')}</label>
+          <input id="setAdminEmail" type="email" value="${escapeHtml(state.adminCreds?.email || 'ghonemystore@gmail.com')}">
+        </div>
+        <div class="field">
+          <label>${t('New Admin Password (leave blank to keep current)', 'كلمة مرور جديدة (اتركها فارغة للإبقاء على الحالية)')}</label>
+          <input id="setAdminPass" type="password" placeholder="••••••••">
+        </div>
+        <div class="field">
+          <label>Supabase Project URL</label>
+          <input id="setSbUrl" type="text" value="${escapeHtml(state.settings.supabaseUrl || '')}" placeholder="https://xxxx.supabase.co">
+        </div>
+        <div class="field">
+          <label>Supabase Anon Public Key</label>
+          <input id="setSbKey" type="text" value="${escapeHtml(state.settings.supabaseKey || '')}" placeholder="eyJ...">
+        </div>
+        <div class="field full">
+          <label>Gemini API Key (Optional)</label>
+          <input id="setAiKey" type="password" value="${escapeHtml(state.settings.aiApiKey || '')}">
+        </div>
+        <div class="field full" style="flex-direction:row;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" type="submit">${t('Save Settings', 'حفظ الإعدادات')}</button>
+          ${state.settings.logo ? `<button class="btn small danger" type="button" onclick="state.settings.logo='';saveState();renderAll()">${t('Remove Logo', 'حذف الشعار')}</button>` : ''}
+        </div>
+      </form>
+    </div>
+  `;
+}
+
 function handleLogoUpload(e) {
   const file = e.target.files?.[0];
   if (!file) return;
@@ -1456,33 +1497,6 @@ function handleLogoUpload(e) {
     if (input) input.value = reader.result;
   };
   reader.readAsDataURL(file);
-}
-
-async function saveSettings(e) {
-  e.preventDefault();
-  state.settings.whatsapp = (document.getElementById('setWhatsapp').value || '').trim();
-  state.settings.topBadge = (document.getElementById('setTopBadge').value || DEFAULT_SETTINGS.topBadge).trim();
-  state.settings.logo = (document.getElementById('setLogoUrl').value || '').trim();
-  state.settings.supabaseUrl = (document.getElementById('setSbUrl').value || '').trim();
-  state.settings.supabaseKey = (document.getElementById('setSbKey').value || '').trim();
-  state.settings.aiApiKey = (document.getElementById('setAiKey').value || '').trim();
-
-  const newEmail = (document.getElementById('setAdminEmail')?.value || '').trim();
-  const newPass = (document.getElementById('setAdminPass')?.value || '').trim();
-  if (newEmail) {
-    state.adminCreds = {
-      email: newEmail,
-      passHash: newPass ? hashPassword(newPass) : (state.adminCreds?.passHash || hashPassword('admin123'))
-    };
-  } else if (newPass && state.adminCreds) {
-    state.adminCreds.passHash = hashPassword(newPass);
-  }
-
-  saveState();
-  await initSupabase(true);
-  renderAll();
-  toast(t('Settings, logo & admin credentials saved!', 'تم حفظ الإعدادات والشعار وبيانات الإدارة!'));
-}
 }
 
 async function changeOrderStatus(idx, newStatus) {
@@ -1591,12 +1605,26 @@ async function saveSettings(e) {
   e.preventDefault();
   state.settings.whatsapp = (document.getElementById('setWhatsapp').value || '').trim();
   state.settings.topBadge = (document.getElementById('setTopBadge').value || DEFAULT_SETTINGS.topBadge).trim();
+  state.settings.logo = (document.getElementById('setLogoUrl').value || '').trim();
   state.settings.supabaseUrl = (document.getElementById('setSbUrl').value || '').trim();
   state.settings.supabaseKey = (document.getElementById('setSbKey').value || '').trim();
   state.settings.aiApiKey = (document.getElementById('setAiKey').value || '').trim();
+
+  const newEmail = (document.getElementById('setAdminEmail')?.value || '').trim();
+  const newPass = (document.getElementById('setAdminPass')?.value || '').trim();
+  if (newEmail) {
+    state.adminCreds = {
+      email: newEmail,
+      passHash: newPass ? hashPassword(newPass) : (state.adminCreds?.passHash || hashPassword('admin123'))
+    };
+  } else if (newPass && state.adminCreds) {
+    state.adminCreds.passHash = hashPassword(newPass);
+  }
+
   saveState();
   await initSupabase(true);
   renderAll();
+  toast(t('Settings, logo & admin credentials saved!', 'تم حفظ الإعدادات والشعار وبيانات الإدارة!'));
 }
 
 function renderAll() {

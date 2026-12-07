@@ -1447,36 +1447,42 @@ function renderAdminTabContent() {
     `;
   }
 
-  return `
-    <div class="panel">
-      <h3 style="margin-top:0">${t('Store Settings & Cloud Sync', 'إعدادات المتجر والمزامنة')}</h3>
-      <form class="form-grid" onsubmit="saveSettings(event)">
-        <div class="field">
-          <label>${t('WhatsApp Number (with country code)', 'رقم واتساب (مع كود الدولة)')}</label>
-          <input id="setWhatsapp" type="text" value="${escapeHtml(state.settings.whatsapp || '')}" placeholder="2010xxxxxxxxx">
-        </div>
-        <div class="field">
-          <label>${t('Top Bar Badge', 'شريط العنوان')}</label>
-          <input id="setTopBadge" type="text" value="${escapeHtml(state.settings.topBadge || '')}">
-        </div>
-        <div class="field">
-          <label>Supabase Project URL</label>
-          <input id="setSbUrl" type="text" value="${escapeHtml(state.settings.supabaseUrl || '')}" placeholder="https://xxxx.supabase.co">
-        </div>
-        <div class="field">
-          <label>Supabase Anon Public Key</label>
-          <input id="setSbKey" type="text" value="${escapeHtml(state.settings.supabaseKey || '')}" placeholder="eyJ...">
-        </div>
-        <div class="field full">
-          <label>Gemini API Key (Optional)</label>
-          <input id="setAiKey" type="password" value="${escapeHtml(state.settings.aiApiKey || '')}">
-        </div>
-        <div class="field full" style="flex-direction:row;gap:8px;flex-wrap:wrap">
-          <button class="btn primary" type="submit">${t('Save Settings', 'حفظ الإعدادات')}</button>
-        </div>
-      </form>
-    </div>
-  `;
+function handleLogoUpload(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const input = document.getElementById('setLogoUrl');
+    if (input) input.value = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveSettings(e) {
+  e.preventDefault();
+  state.settings.whatsapp = (document.getElementById('setWhatsapp').value || '').trim();
+  state.settings.topBadge = (document.getElementById('setTopBadge').value || DEFAULT_SETTINGS.topBadge).trim();
+  state.settings.logo = (document.getElementById('setLogoUrl').value || '').trim();
+  state.settings.supabaseUrl = (document.getElementById('setSbUrl').value || '').trim();
+  state.settings.supabaseKey = (document.getElementById('setSbKey').value || '').trim();
+  state.settings.aiApiKey = (document.getElementById('setAiKey').value || '').trim();
+
+  const newEmail = (document.getElementById('setAdminEmail')?.value || '').trim();
+  const newPass = (document.getElementById('setAdminPass')?.value || '').trim();
+  if (newEmail) {
+    state.adminCreds = {
+      email: newEmail,
+      passHash: newPass ? hashPassword(newPass) : (state.adminCreds?.passHash || hashPassword('admin123'))
+    };
+  } else if (newPass && state.adminCreds) {
+    state.adminCreds.passHash = hashPassword(newPass);
+  }
+
+  saveState();
+  await initSupabase(true);
+  renderAll();
+  toast(t('Settings, logo & admin credentials saved!', 'تم حفظ الإعدادات والشعار وبيانات الإدارة!'));
+}
 }
 
 async function changeOrderStatus(idx, newStatus) {

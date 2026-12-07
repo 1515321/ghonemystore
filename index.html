@@ -56,6 +56,30 @@
 .opt{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:12px;cursor:pointer;color:#cfd3e0}.opt input{accent-color:#8b5cf6;width:16px;height:16px;flex:none}.opt em{margin-inline-start:auto;font-style:normal;color:var(--muted)}
 .sortbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#11131d;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:12px}.sortbar .control{background:#0b0e17;color:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin-inline-start:6px}
 
+.gc-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid #353052;border-radius:18px;padding:16px 20px;background:linear-gradient(110deg,#141726,#1b1730);margin-bottom:18px}
+.gc-banner b{display:block;font-size:15px}
+.gc-banner small{color:var(--muted);font-size:12px}
+.gc-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+.gc-side{background:#11131d;border:1px solid var(--line);border-radius:16px;padding:12px}
+.gc-all-link{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:11px;font-weight:800;font-size:13px;color:#b8f27c;margin-bottom:6px;background:#161b18;border:1px solid #283826}
+.gc-brand-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin:4px 0;border-radius:11px;border:1px solid transparent;background:transparent;color:#cfd4e4;font-weight:700;font-size:13px;text-align:left;transition:.18s}
+.gc-brand-btn:hover{background:#171a29;color:#fff}
+.gc-brand-btn.active{background:#191d2e;border-color:#3a4263;color:#fff}
+.gc-brand-left{display:flex;align-items:center;gap:10px}
+.gc-dot{width:10px;height:10px;border-radius:3px;flex:0 0 10px}
+.gc-panel{background:#11131d;border:1px solid var(--line);border-radius:18px;padding:20px}
+.gc-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.gc-panel-head h2{margin:0;font-size:24px;font-weight:800}
+.gc-see-all{font-size:12px;font-weight:700;color:#b6a0ff;display:inline-flex;align-items:center;gap:4px}
+.gc-see-all:hover{color:#fff}
+.gc-regions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gc-region-btn{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#151825;color:#eef1ff;font-weight:700;font-size:13px;text-align:left;transition:.18s}
+.gc-region-btn:hover{border-color:#7862c4;background:#1b1f31;transform:translateY(-1px)}
+.gc-region-btn.active{border-color:#8b5cf6;background:#231b3d;box-shadow:0 0 0 1px #8b5cf655}
+.gc-flag{font-size:17px;line-height:1;flex:0 0 auto}
+.gc-results-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 14px;flex-wrap:wrap}
+.rtl .gc-brand-btn,.rtl .gc-region-btn{text-align:right}
+
 .footer{border-top:1px solid var(--line);margin-top:34px;padding:30px 0 20px;background:#090b11}.footer-grid{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:22px}.footer p,.footer a{font-size:11px;color:var(--muted)}.footer h4{font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:0 0 10px}.footer-links{display:grid;gap:8px}.footer-payments{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.payment-chip{border:1px solid var(--line);border-radius:7px;padding:6px 10px;color:#aeb4c5;font-size:9px;font-weight:800}.copyright{border-top:1px solid var(--line);margin-top:22px;padding-top:15px;color:#737b90;font-size:10px;display:flex;justify-content:space-between;gap:12px}
 
 .view{padding:28px 0;min-height:60vh}.page-heading{margin-bottom:18px}.page-heading h1{font-size:40px;margin:4px 0}.panel{padding:18px;border:1px solid var(--line);border-radius:16px;background:#11131d}
@@ -104,7 +128,7 @@
  .shop .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(min-width:1150px){.shop .product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:900px){.trust-row,.stat-grid{grid-template-columns:repeat(2,1fr)}.category-grid{grid-template-columns:repeat(3,1fr)}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-shell{grid-template-columns:1fr}.admin-side{display:flex;overflow:auto;gap:5px}.admin-side button{white-space:nowrap;width:auto}}
+@media(max-width:900px){.trust-row,.stat-grid{grid-template-columns:repeat(2,1fr)}.category-grid{grid-template-columns:repeat(3,1fr)}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-shell{grid-template-columns:1fr}.admin-side{display:flex;overflow:auto;gap:5px}.admin-side button{white-space:nowrap;width:auto}.gc-layout{grid-template-columns:1fr}.gc-regions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){
  .wrap{width:97%}
  .topbar .wrap{justify-content:center}
@@ -136,6 +160,7 @@
  .footer-grid{grid-template-columns:1fr 1fr;gap:16px}
  .admin-item{grid-template-columns:56px 1fr;gap:10px}
  .admin-actions{grid-column:1/-1}
+ .gc-regions{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -363,6 +388,7 @@ let state = {
   adminCreds: loadJson(STORAGE_KEYS.adminAuth, null),
   adminAuthed: sessionStorage.getItem(STORAGE_KEYS.adminSession) === '1',
   shop: { cat: 'all', q: '', sort: 'featured' },
+  giftHub: { brand: 'playstation', region: 'all' },
   selectedProductId: null,
   adminTab: 'orders',
   editingCatId: null,
@@ -373,6 +399,233 @@ let state = {
   visitorId: getVisitorId(),
   cloudConnected: false
 };
+
+const GIFT_CARD_BRANDS = [
+  {
+    id: 'playstation',
+    nameEn: 'PlayStation',
+    nameAr: 'بلايستيشن',
+    color: '#3b82f6',
+    keywords: ['psn', 'playstation', 'ps plus', 'ps4', 'ps5'],
+    regions: [
+      { id: 'USA', label: 'USA', flag: '🇺🇸' },
+      { id: 'UAE', label: 'UAE', flag: '🇦🇪' },
+      { id: 'KSA', label: 'KSA', flag: '🇸🇦' },
+      { id: 'UK', label: 'UK', flag: '🇬🇧' },
+      { id: 'Turkey', label: 'Turkey', flag: '🇹🇷' },
+      { id: 'Kuwait', label: 'Kuwait', flag: '🇰🇼' },
+      { id: 'Qatar', label: 'Qatar', flag: '🇶🇦' },
+      { id: 'Bahrain', label: 'Bahrain', flag: '🇧🇭' },
+      { id: 'Lebanon', label: 'Lebanon', flag: '🇱🇧' },
+      { id: 'Canada', label: 'Canada', flag: '🇨🇦' },
+      { id: 'France', label: 'France', flag: '🇫🇷' },
+      { id: 'Oman', label: 'Oman', flag: '🇴🇲' }
+    ]
+  },
+  {
+    id: 'xbox',
+    nameEn: 'Xbox',
+    nameAr: 'إكس بوكس',
+    color: '#22c55e',
+    keywords: ['xbox', 'game pass', 'fc 26', 'fc26', 'gears', 'forza', 'modern warfare', 'minecraft dungeons'],
+    regions: [
+      { id: 'Global', label: 'Global', flag: '🌐' },
+      { id: 'USA', label: 'USA', flag: '🇺🇸' },
+      { id: 'Turkey', label: 'Turkey', flag: '🇹🇷' },
+      { id: 'UK', label: 'UK', flag: '🇬🇧' }
+    ]
+  },
+  {
+    id: 'nintendo',
+    nameEn: 'Nintendo',
+    nameAr: 'نينتندو',
+    color: '#f43f5e',
+    keywords: ['nintendo', 'eshop', 'switch'],
+    regions: [
+      { id: 'USA', label: 'USA', flag: '🇺🇸' },
+      { id: 'Global', label: 'Global', flag: '🌐' },
+      { id: 'UK', label: 'UK', flag: '🇬🇧' }
+    ]
+  },
+  {
+    id: 'steam',
+    nameEn: 'Steam',
+    nameAr: 'ستيم',
+    color: '#38bdf8',
+    keywords: ['steam', 'supermarket simulator', 'hello neighbor', 'days gone', 'sifu', 'spider-man', 'ratchet', "no man's sky", 'returnal'],
+    regions: [
+      { id: 'USA', label: 'USA', flag: '🇺🇸' },
+      { id: 'Turkey', label: 'Turkey', flag: '🇹🇷' },
+      { id: 'Global', label: 'Global', flag: '🌐' }
+    ]
+  },
+  {
+    id: 'apple',
+    nameEn: 'Apple iTunes',
+    nameAr: 'آبل وآيتونز',
+    color: '#e5e7eb',
+    keywords: ['apple', 'itunes', 'app store'],
+    regions: [
+      { id: 'USA', label: 'USA', flag: '🇺🇸' },
+      { id: 'UAE', label: 'UAE', flag: '🇦🇪' },
+      { id: 'KSA', label: 'KSA', flag: '🇸🇦' }
+    ]
+  },
+  {
+    id: 'google',
+    nameEn: 'Google Play',
+    nameAr: 'جوجل بلاي',
+    color: '#16a34a',
+    keywords: ['google play', 'android'],
+    regions: [
+      { id: 'USA', label: 'USA', flag: '🇺🇸' },
+      { id: 'Global', label: 'Global', flag: '🌐' }
+    ]
+  },
+  {
+    id: 'amazon',
+    nameEn: 'Amazon',
+    nameAr: 'أمازون',
+    color: '#f59e0b',
+    keywords: ['amazon'],
+    regions: [
+      { id: 'USA', label: 'USA', flag: '🇺🇸' },
+      { id: 'UAE', label: 'UAE', flag: '🇦🇪' },
+      { id: 'KSA', label: 'KSA', flag: '🇸🇦' }
+    ]
+  },
+  {
+    id: 'topups',
+    nameEn: 'Game top-ups',
+    nameAr: 'شحن الألعاب',
+    color: '#eab308',
+    keywords: ['roblox', 'robux', 'valorant', 'fortnite', 'v-bucks', 'pubg', 'free fire', 'fc points'],
+    regions: [
+      { id: 'Global', label: 'Global', flag: '🌐' },
+      { id: 'USA', label: 'USA', flag: '🇺🇸' }
+    ]
+  },
+  {
+    id: 'pc',
+    nameEn: 'PC digital',
+    nameAr: 'ألعاب ومنصات PC',
+    color: '#f59e0b',
+    keywords: ['steam', 'razer', 'fortnite', 'forza', 'pc'],
+    regions: [
+      { id: 'Global', label: 'Global', flag: '🌐' },
+      { id: 'USA', label: 'USA', flag: '🇺🇸' },
+      { id: 'Turkey', label: 'Turkey', flag: '🇹🇷' }
+    ]
+  }
+];
+
+function getGiftHubBrand() {
+  return GIFT_CARD_BRANDS.find(b => b.id === state.giftHub.brand) || GIFT_CARD_BRANDS[0];
+}
+
+function getGiftHubProducts() {
+  const brand = getGiftHubBrand();
+  const byBrand = state.products.filter(p => {
+    const hay = `${p.titleEn || ''} ${p.titleAr || ''} ${p.catId || ''} ${p.desc || ''}`.toLowerCase();
+    return brand.keywords.some(kw => hay.includes(kw));
+  });
+  if (state.giftHub.region === 'all') return byBrand;
+  return byBrand.filter(p => (p.region || '').toLowerCase() === state.giftHub.region.toLowerCase());
+}
+
+function selectGiftBrand(brandId) {
+  state.giftHub.brand = brandId;
+  state.giftHub.region = 'all';
+  renderAll();
+}
+
+function selectGiftRegion(regionId) {
+  state.giftHub.region = regionId;
+  renderAll();
+}
+
+function renderGiftCardsHub() {
+  const brand = getGiftHubBrand();
+  const brandLabel = state.lang === 'ar' ? brand.nameAr : brand.nameEn;
+  const matched = getGiftHubProducts();
+
+  return `
+    <div class="view">
+      <div class="crumb">
+        <a href="#" onclick="go('home');return false">${t('Home', 'الرئيسية')}</a> / <span>${t('Gift Cards & Top-ups', 'بطاقات الهدايا والشحن')}</span>
+      </div>
+
+      <div class="gc-banner">
+        <div>
+          <b>${t('Shop all gift cards', 'تسوق جميع بطاقات الهدايا')}</b>
+          <small>${t('Every brand and region in EGP · Select a brand on the left and a region on the right', 'اختر العلامة التجارية من اليسار والمنطقة من اليمين بالأسعار بالجنيه')}</small>
+        </div>
+        <button class="btn small primary" onclick="go('shop','all')">${t('Shop all products', 'عرض كل المنتجات')} →</button>
+      </div>
+
+      <div class="gc-layout">
+        <aside class="gc-side">
+          <a href="#" class="gc-all-link" onclick="go('shop','all');return false">
+            <span>${t('All gift cards', 'كل بطاقات الهدايا')}</span>
+            <span>→</span>
+          </a>
+          ${GIFT_CARD_BRANDS.map(b => {
+            const label = state.lang === 'ar' ? b.nameAr : b.nameEn;
+            const active = b.id === brand.id ? 'active' : '';
+            return `
+              <button type="button" class="gc-brand-btn ${active}" onclick="selectGiftBrand('${b.id}')">
+                <span class="gc-brand-left">
+                  <span class="gc-dot" style="background:${b.color}"></span>
+                  <span>${escapeHtml(label)}</span>
+                </span>
+                <span>›</span>
+              </button>
+            `;
+          }).join('')}
+        </aside>
+
+        <section class="gc-panel">
+          <div class="gc-panel-head">
+            <h2>${escapeHtml(brandLabel)}</h2>
+            <a href="#" class="gc-see-all" onclick="selectGiftRegion('all');return false">
+              ${t('See all', 'عرض الكل')} →
+            </a>
+          </div>
+
+          <div class="gc-regions">
+            ${brand.regions.map(r => {
+              const active = state.giftHub.region.toLowerCase() === r.id.toLowerCase() ? 'active' : '';
+              return `
+                <button type="button" class="gc-region-btn ${active}" onclick="selectGiftRegion('${r.id}')">
+                  <span class="gc-flag">${r.flag}</span>
+                  <span>${escapeHtml(r.label)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="gc-results-head">
+            <div>
+              <b>${escapeHtml(brandLabel)}</b>
+              <span class="muted"> · ${state.giftHub.region === 'all' ? t('All Regions', 'كل المناطق') : escapeHtml(state.giftHub.region)}</span>
+            </div>
+            <span class="muted">${matched.length} ${t('items', 'منتج')}</span>
+          </div>
+
+          <div class="product-grid">
+            ${matched.length
+              ? matched.map(renderProductCard).join('')
+              : `<div class="empty-state" style="grid-column:1/-1">
+                  <div class="big">🎟️</div>
+                  <div>${t('No items listed for this region yet—check another region or add items in Admin.', 'لا توجد منتجات لهذه المنطقة حالياً—جرّب منطقة أخرى أو أضف منتجات من لوحة الإدارة.')}</div>
+                </div>`
+            }
+          </div>
+        </section>
+      </div>
+    </div>
+  `;
+}
 
 function loadJson(key, fallback) {
   try {
@@ -689,6 +942,7 @@ function applyChrome() {
 
   const catBar = document.getElementById('catBar');
   catBar.innerHTML =
+    `<a href="#" onclick="go('giftcards');return false">🎁 ${t('Gift Cards', 'بطاقات الهدايا')}</a>` +
     `<a href="#" onclick="go('shop','all');return false">${t('All Products', 'كل المنتجات')}</a>` +
     state.categories.map(c => `<a href="#" onclick="go('shop','${c.id}');return false">${escapeHtml(catName(c))}</a>`).join('');
 
@@ -716,8 +970,8 @@ function renderHome() {
             'بطاقات هدايا واشتراكات وشحن ألعاب بأسعار واضحة بالجنيه المصري مع دعم عبر إنستا باي وفودافون كاش وتيلدا.'
           )}</p>
           <div class="hero-actions">
-            <button class="btn primary" onclick="go('shop','all')">${t('Browse Store', 'تصفح المتجر')}</button>
-            <button class="btn" onclick="go('shop','psn-usa')">${t('PSN USA Cards', 'بطاقات PSN أمريكي')}</button>
+            <button class="btn primary" onclick="go('giftcards')">${t('Gift Cards Hub', 'بطاقات الهدايا')}</button>
+            <button class="btn" onclick="go('shop','all')">${t('Browse Store', 'تصفح المتجر')}</button>
           </div>
         </div>
         <div class="hero-art">
@@ -1632,6 +1886,7 @@ function renderAll() {
   const app = document.getElementById('app');
   if (!app) return;
   if (state.view === 'shop') app.innerHTML = renderShop();
+  else if (state.view === 'giftcards') app.innerHTML = renderGiftCardsHub();
   else if (state.view === 'detail') app.innerHTML = renderDetail();
   else if (state.view === 'cart') app.innerHTML = renderCart();
   else if (state.view === 'admin') app.innerHTML = renderAdmin();

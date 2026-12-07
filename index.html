@@ -17,7 +17,7 @@
 .nav2{display:flex;align-items:center;gap:12px;height:auto;padding:10px 0;flex-wrap:wrap}
 .nav2 .brand{margin-right:auto}
 .brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.6px;font-size:17px;white-space:nowrap}
-.brand-mark{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,#9b67ff,#426dff);font-size:20px;box-shadow:0 5px 22px #7549df55}
+.brand-mark{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,#9b67ff,#426dff);font-size:20px;box-shadow:0 5px 22px #7549df55;overflow:hidden;flex:0 0 39px}.brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
 .brand span:last-child{line-height:1.1}.brand small{display:block;font-size:8px;letter-spacing:2.5px;color:#a69abf;margin-top:4px}
 .hsearch{order:3;width:100%}.hsearch input{width:100%;background:#11141e;color:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 15px;outline:none}.hsearch input:focus{border-color:#8666dc}
 .nav-right{margin-left:0;display:flex;align-items:center;gap:9px}
@@ -124,7 +124,6 @@
     </div>
     <div class="nav-right">
       <button class="btn small ghost" onclick="toggleLang()" id="langBtn">العربية</button>
-      <button class="btn small" onclick="go('admin')" id="adminNavBtn">Admin</button>
       <button class="iconbtn" onclick="go('cart')" aria-label="Cart">
         🛒<span class="cart-count" id="cartCount">0</span>
       </button>
@@ -202,7 +201,7 @@
     </div>
     <div class="copyright">
       <span>© 2026 GHONEMY STORE. All rights reserved.</span>
-      <span>Prices in EGP</span>
+      <span>Prices in EGP · <a href="#admin" onclick="go('admin');return false" style="color:#6d758c">Admin</a></span>
     </div>
   </div>
 </footer>
@@ -241,6 +240,7 @@ const STORAGE_KEYS = {
 
 const DEFAULT_SETTINGS = {
   whatsapp: '',
+  logo: '',
   topBadge: 'LEVEL UP YOUR GAME',
   topSub: 'Digital gaming products in one place',
   topRight: 'Fast WhatsApp support · Prices in EGP',
@@ -393,6 +393,16 @@ function applyChromeSettings() {
   document.getElementById('topSub').textContent = state.settings.topSub || DEFAULT_SETTINGS.topSub;
   document.getElementById('topRight').textContent = state.settings.topRight || DEFAULT_SETTINGS.topRight;
   document.getElementById('footerDesc').textContent = state.settings.footerDesc || DEFAULT_SETTINGS.footerDesc;
+  const customLogo = (state.settings.logo || '').trim();
+  document.querySelectorAll('.brand-mark').forEach(mark => {
+    if (customLogo) {
+      mark.style.background = '#121522';
+      mark.innerHTML = `<img src="${escapeAttr(customLogo)}" alt="GHONEMY STORE Logo" onerror="this.parentElement.style.background='linear-gradient(140deg,#9b67ff,#426dff)';this.parentElement.textContent='G'">`;
+    } else {
+      mark.style.background = 'linear-gradient(140deg,#9b67ff,#426dff)';
+      mark.textContent = 'G';
+    }
+  });
 }
 
 function renderCatBarAndFooter() {
@@ -1210,6 +1220,22 @@ function renderAdminSettings() {
           <input id="setWa" type="text" value="${escapeAttr(state.settings.whatsapp || '')}" placeholder="2010xxxxxxxx">
         </div>
         <div class="field">
+          <label>Store Logo URL (PNG, JPG, SVG)</label>
+          <input id="setLogo" type="text" value="${escapeAttr(state.settings.logo || '')}" placeholder="https://example.com/logo.png" oninput="updateLogoPreview(this.value)">
+        </div>
+        <div class="field full">
+          <label>Or Upload Logo File</label>
+          <input type="file" accept="image/*" onchange="handleLogoFileUpload(event)">
+        </div>
+        <div class="field full">
+          <label>Logo Preview</label>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#090b12">
+            <img id="logoEditPreview" src="${escapeAttr(state.settings.logo || '')}" alt="Logo Preview" style="width:48px;height:48px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:${state.settings.logo ? 'block' : 'none'}">
+            <span id="logoEditNoImg" class="muted" style="font-size:12px;display:${state.settings.logo ? 'none' : 'inline'}">No custom logo set — showing default "G" mark</span>
+            <button class="btn small ghost" type="button" onclick="clearCustomLogo()">Reset Logo</button>
+          </div>
+        </div>
+        <div class="field">
           <label>Top Bar Badge</label>
           <input id="setBadge" type="text" value="${escapeAttr(state.settings.topBadge || '')}">
         </div>
@@ -1310,10 +1336,51 @@ function importBackupJson(event) {
   reader.readAsText(file);
 }
 
+function updateLogoPreview(val) {
+  const img = document.getElementById('logoEditPreview');
+  const empty = document.getElementById('logoEditNoImg');
+  if (!img || !empty) return;
+  const trimmed = (val || '').trim();
+  if (trimmed) {
+    img.src = trimmed;
+    img.style.display = 'block';
+    empty.style.display = 'none';
+  } else {
+    img.removeAttribute('src');
+    img.style.display = 'none';
+    empty.style.display = 'inline';
+  }
+}
+
+function handleLogoFileUpload(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = String(reader.result || '');
+    const input = document.getElementById('setLogo');
+    if (input) input.value = dataUrl;
+    updateLogoPreview(dataUrl);
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearCustomLogo() {
+  const input = document.getElementById('setLogo');
+  if (input) input.value = '';
+  state.settings.logo = '';
+  saveState();
+  updateLogoPreview('');
+  applyChromeSettings();
+  showToast('Logo reset to default');
+}
+
 function saveSettings(e) {
   e.preventDefault();
   state.settings = {
+    ...state.settings,
     whatsapp: document.getElementById('setWa').value.trim().replace(/[^\d]/g, ''),
+    logo: document.getElementById('setLogo').value.trim(),
     topBadge: document.getElementById('setBadge').value.trim(),
     topSub: document.getElementById('setSub').value.trim(),
     topRight: document.getElementById('setRight').value.trim(),
@@ -1325,18 +1392,18 @@ function saveSettings(e) {
 }
 
 function resetDemoData() {
-  [STORAGE_KEYS.cats, STORAGE_KEYS.products, STORAGE_KEYS.orders, STORAGE_KEYS.chats, STORAGE_KEYS.settings].forEach(k => localStorage.removeItem(k));
+  [STORAGE_KEYS.cats, STORAGE_KEYS.products, STORAGE_KEYS.orders, STORAGE_KEYS.settings].forEach(k => localStorage.removeItem(k));
   state.categories = structuredClone(DEFAULT_CATEGORIES);
   state.products = structuredClone(DEFAULT_PRODUCTS);
   state.orders = [];
-  state.chats = structuredClone(DEFAULT_CHATS);
   state.settings = structuredClone(DEFAULT_SETTINGS);
   state.cart = [];
   state.editingCatId = null;
   state.editingProdId = null;
+  saveState();
   applyChromeSettings();
   renderSupportBox();
-  showToast('Reset to default store data');
+  showToast('Reset store data (AI chats preserved)');
   renderAll();
 }
 

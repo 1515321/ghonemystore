@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090f">
+<meta name="description" content="GHONEMY STORE: PSN, Xbox, Steam, gift cards and digital games in Egypt, priced in EGP.">
+<title>GHONEMY STORE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#08090e;--surface:#10121b;--surface2:#151827;--line:#252a3b;--text:#f7f8ff;--muted:#9299ad;--purple:#8b5cf6;--blue:#477bff;--cyan:#42d9e8;--green:#36d399;--amber:#f59e0b;--danger:#ff627d;--radius:18px;--max:1280px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 Inter,Arial,sans-serif}body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 78% 0%,#31205a33,transparent 35%),radial-gradient(ellipse at 0% 35%,#132c5b22,transparent 30%);background-size:180% 180%;animation:ambientGlow 18s ease-in-out infinite alternate}@keyframes ambientGlow{0%{background-position:0% 0%}100%{background-position:100% 100%}}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.wrap{width:min(var(--max),95%);margin:auto}.muted{color:var(--muted)}.eyebrow{font-size:11px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;color:#b6a0ff}.display{font-family:"Barlow Condensed",Impact,sans-serif;text-transform:uppercase;letter-spacing:.2px;line-height:.94}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:#171a27;color:white;border-radius:11px;padding:11px 16px;font-weight:800;transition:.2s}.btn:hover{transform:translateY(-2px);border-color:#7160bd}.btn.primary{border:0;background:linear-gradient(110deg,var(--purple),var(--blue));box-shadow:0 8px 26px #7049dc35}.btn.ghost{background:transparent}.btn.danger{background:#3b1926;color:#ffb8c6;border-color:#6d2c42}.btn.success{background:#102d22;color:#8ef5c8;border-color:#266b50}.btn.small{padding:7px 11px;font-size:12px}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.topbar{background:#090b12;border-bottom:1px solid var(--line);font-size:11px;color:#aeb4c5}.topbar .wrap{display:flex;justify-content:space-between;padding:7px 0;gap:10px}.topbar strong{color:#d8ccff}
+.site-header{position:sticky;top:0;z-index:30;background:#090a10ed;backdrop-filter:blur(18px);border-bottom:1px solid #292c3d}
+.nav2{display:flex;align-items:center;gap:10px;height:auto;padding:10px 0;flex-wrap:wrap}
+.nav2 .brand{margin-right:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.5px;font-size:16px;white-space:nowrap}
+.brand-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,#9b67ff,#426dff);font-size:19px;box-shadow:0 5px 22px #7549df55;overflow:hidden;flex:0 0 38px}.brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
+.brand span:last-child{line-height:1.1}.brand small{display:block;font-size:8px;letter-spacing:2.4px;color:#a69abf;margin-top:4px}
+.hsearch{order:3;width:100%}.hsearch input{width:100%;background:#11141e;color:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;outline:none}.hsearch input:focus{border-color:#8666dc}
+.nav-right{margin-left:0;display:flex;align-items:center;gap:8px}
+.iconbtn{width:40px;height:40px;border:1px solid var(--line);border-radius:11px;background:#121522;color:white;position:relative;display:grid;place-items:center}
+.cart-count{position:absolute;right:-6px;top:-7px;background:var(--purple);border-radius:20px;min-width:18px;height:18px;font-size:10px;font-weight:900;display:grid;place-items:center;padding:0 4px}
+.catbar{border-top:1px solid #20243a;background:#0b0d14}.catbar .wrap{display:flex;gap:4px;overflow-x:auto;padding:4px 0;scrollbar-width:none}.catbar a{padding:9px 12px;font-weight:700;font-size:12px;color:#aab0c0;white-space:nowrap;border-radius:9px}.catbar a:hover{color:#fff;background:#1b1e30}
+
+.hero{padding:28px 0 22px}.hero-box{position:relative;overflow:hidden;min-height:380px;border:1px solid #35304e;border-radius:24px;background:linear-gradient(105deg,#111321 0%,#17152b 48%,#111522 100%);display:grid;grid-template-columns:1.08fr .92fr;align-items:center;padding:42px 5%;isolation:isolate}.hero-box:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 80% 48%,#8a5cf633,transparent 31%),linear-gradient(120deg,transparent 40%,#526dff0c)}.hero-copy{max-width:570px}.hero h1{font-size:clamp(42px,5.2vw,74px);margin:12px 0 14px}.hero h1 em{font-style:normal;color:#a78bfa}.hero-copy p{max-width:500px;color:#aeb3c4;font-size:14px;line-height:1.75}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.hero-art{position:relative;height:270px;display:grid;place-items:center}.orb{position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c7b5ff,#7146d8 34%,#24234f 70%,transparent 72%);filter:drop-shadow(0 0 55px #8b5cf655);opacity:.85}.console{position:relative;width:min(100%,350px);height:205px;transform:rotate(-11deg);border-radius:34px;background:linear-gradient(145deg,#30364b,#10131e 55%,#252b3c);border:1px solid #777b98;box-shadow:0 30px 50px #0009,inset 0 2px 8px #ffffff22;display:grid;place-items:center}.console:before{content:"";position:absolute;inset:14px;border:1px solid #ffffff1c;border-radius:25px}.console-screen{width:65%;height:66%;border-radius:13px;background:linear-gradient(135deg,#7650e8,#1e6bdc 60%,#31c4d1);box-shadow:0 0 35px #7650e855;display:grid;place-items:center;font-size:42px}.floating-chip{position:absolute;padding:9px 13px;border:1px solid #ffffff2b;background:#111525d9;backdrop-filter:blur(12px);border-radius:12px;font-size:11px;font-weight:800;box-shadow:0 12px 30px #0005}.chip-one{top:14px;right:3%}.chip-two{bottom:14px;left:0}
+
+.trust-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.trust-item{border:1px solid var(--line);border-radius:14px;background:#0f1119;padding:12px 14px;display:flex;align-items:center;gap:10px}.trust-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#27203f;color:#c2adff;display:grid;place-items:center;font-size:16px}.trust-item b{display:block;font-size:11.5px}.trust-item small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px;line-height:1.35}
+
+.section{padding:32px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}.section-title{font-size:34px;margin:4px 0 0}
+
+.category-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.category{position:relative;overflow:hidden;isolation:isolate;min-height:118px;padding:14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#151827,#0e1018);display:flex;align-items:center;gap:11px;transition:.2s;cursor:pointer}
+.category:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0c0e16f2,#0c0e16b8 62%,#0c0e164d),var(--cat-bg,none);background-position:center;background-size:cover;transition:transform .3s ease}
+.category:hover{transform:translateY(-3px);border-color:#7660bb}
+.category:hover:before{transform:scale(1.05)}
+.category-icon{flex:0 0 46px;width:46px;height:46px;border-radius:12px;background:#17152be6;border:1px solid #ffffff24;display:grid;place-items:center;font-size:20px;overflow:hidden;box-shadow:0 6px 18px #0007}
+.category-icon img{width:100%;height:100%;object-fit:cover}
+.category b{display:block;font-size:12px;line-height:1.25;text-shadow:0 2px 8px #000}.category small{color:#cfd4e2;font-size:10.5px;text-shadow:0 2px 8px #000}
+
+.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.product-card{overflow:hidden;background:linear-gradient(160deg,#151826,#10121b 70%);border:1px solid var(--line);border-radius:16px;transition:.22s;position:relative;cursor:pointer}.product-card:hover{transform:translateY(-4px);border-color:#62539a;box-shadow:0 15px 35px #0005}.product-visual{height:auto;aspect-ratio:8/5;background:radial-gradient(circle at 50% 30%,#3b2b6b,#171a2a 68%);display:grid;place-items:center;overflow:hidden;position:relative}.product-visual img{width:100%;height:100%;object-fit:cover;transition:.3s}.product-card:hover .product-visual img{transform:scale(1.05)}.product-placeholder{font-size:42px}.product-info{padding:13px}.product-info h3{font-size:13px;margin:4px 0 3px;line-height:1.35}.product-meta{font-size:10.5px;color:var(--muted);min-height:16px}.product-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.price{font-size:16px;font-weight:900}.price small{font-size:9.5px;color:var(--muted);font-weight:600}.add-btn{width:34px;height:34px;border:0;border-radius:10px;background:linear-gradient(130deg,var(--purple),var(--blue));color:white;font-size:19px;font-weight:700}
+.stock-pill{position:absolute;top:9px;left:9px;padding:4px 8px;border-radius:20px;font-size:9px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;backdrop-filter:blur(8px)}
+.stock-pill.out{background:#3b1420e6;border:1px solid #ff627d88;color:#ffb8c6}
+.stock-pill.low{background:#38260be6;border:1px solid #f59e0b88;color:#fde68a}
+.stock-pill.feat{background:#231847e6;border:1px solid #8b5cf688;color:#ddd6fe}
+
+.crumb{font-size:12px;color:var(--muted);margin:0 0 10px}.crumb a{color:#b9bfd2}.crumb a:hover{color:#fff}
+.shop-title{font-size:clamp(32px,5vw,50px);margin:4px 0 6px}
+.shop-layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:18px}
+.filters{background:#11131d;border:1px solid var(--line);border-radius:16px;padding:4px 14px;align-self:start}
+.filters summary{font-weight:800;padding:11px 0;cursor:pointer}
+.fgroup{border-top:1px solid var(--line);padding:10px 0}.fgroup h4{margin:0 0 6px;font-size:12px}
+.opt{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:12px;cursor:pointer;color:#cfd3e0}.opt input{accent-color:#8b5cf6;width:16px;height:16px;flex:none}.opt em{margin-inline-start:auto;font-style:normal;color:var(--muted)}
+.sortbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#11131d;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:12px}.sortbar .control{background:#0b0e17;color:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin-inline-start:6px}
+
+.footer{border-top:1px solid var(--line);margin-top:34px;padding:30px 0 20px;background:#090b11}.footer-grid{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:22px}.footer p,.footer a{font-size:11px;color:var(--muted)}.footer h4{font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:0 0 10px}.footer-links{display:grid;gap:8px}.footer-payments{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.payment-chip{border:1px solid var(--line);border-radius:7px;padding:6px 10px;color:#aeb4c5;font-size:9px;font-weight:800}.copyright{border-top:1px solid var(--line);margin-top:22px;padding-top:15px;color:#737b90;font-size:10px;display:flex;justify-content:space-between;gap:12px}
+
+.view{padding:28px 0;min-height:60vh}.page-heading{margin-bottom:18px}.page-heading h1{font-size:40px;margin:4px 0}.panel{padding:18px;border:1px solid var(--line);border-radius:16px;background:#11131d}
+.cart-layout{display:grid;grid-template-columns:1.45fr .85fr;gap:16px}.cart-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.cart-row b{font-size:13px}.cart-row small{display:block;color:var(--muted);font-size:10.5px}.qty{display:flex;align-items:center;gap:8px}.qty button{width:27px;height:27px;border:1px solid var(--line);background:#191c2a;color:white;border-radius:8px}.summary-line{display:flex;justify-content:space-between;margin:11px 0;font-size:12px}.summary-total{font-size:18px;font-weight:900;border-top:1px solid var(--line);padding-top:13px}.empty-state{text-align:center;padding:48px 14px;color:var(--muted)}.empty-state .big{font-size:40px;margin-bottom:8px}
+
+.detail-top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:24px;align-items:start}.detail-gallery{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#11131d}.detail-main-image{height:340px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#30275b,#10131e 70%)}.detail-main-image img{width:100%;height:100%;object-fit:cover}.detail-copy h1{font-size:clamp(30px,4vw,48px);margin:8px 0 10px}.detail-description{color:#c2c6d4;line-height:1.7}.detail-price{font-size:28px;font-weight:900;margin:14px 0}.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.detail-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}.detail-fact{border:1px solid var(--line);border-radius:12px;padding:11px;background:#11131b}.detail-fact small{display:block;color:var(--muted);font-size:10px}.detail-fact b{font-size:12px}
+.buyer-box{margin-top:14px;padding:14px;border:1px solid #353052;border-radius:14px;background:#0c0e17}
+.buyer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-error{color:#ff8fa3;font-size:11.5px;font-weight:700;margin-top:6px;display:none}
+.field-error.show{display:block}
+
+.admin-shell{display:grid;grid-template-columns:230px 1fr;gap:18px}.admin-side{padding:14px;border:1px solid var(--line);border-radius:16px;background:#10121b;height:max-content}.admin-side button{width:100%;text-align:left;margin:3px 0;background:transparent;border-color:transparent;color:#aab0c1}.admin-side button.active{background:#28203f;border-color:#544080;color:white}.admin-main{min-width:0}.admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.7px}.field input,.field select,.field textarea{width:100%;background:#090b12;color:white;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#8b5cf6}.field textarea{min-height:76px;resize:vertical}
+.checkline{display:flex;align-items:center;gap:9px;color:#cfd4e4;font-size:12px;padding-top:6px}
+.admin-item{display:grid;grid-template-columns:66px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.admin-item img.cat-thumb{width:66px;height:50px;border-radius:10px;object-fit:cover;background:#1a1e2e;border:1px solid var(--line)}.admin-item b{font-size:13px}.admin-item small{display:block;color:var(--muted);font-size:11px;word-break:break-all}.admin-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.notice{padding:12px 14px;border:1px solid #23664e;background:#10291f;color:#a9f5d2;border-radius:10px;margin:12px 0;font-size:12px}
+
+.badge-status{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:800;text-transform:uppercase}
+.badge-status.pending{background:#38260b;color:#fde68a;border:1px solid #f59e0b66}
+.badge-status.paid{background:#122b4a;color:#93c5fd;border:1px solid #3b82f666}
+.badge-status.delivered{background:#102d22;color:#8ef5c8;border:1px solid #10b98166}
+.badge-status.cancelled{background:#3b1926;color:#ffb8c6;border:1px solid #ff627d66}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat-card{border:1px solid var(--line);border-radius:14px;background:#0c0e17;padding:13px}
+.stat-card small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px}
+.stat-card b{display:block;font-size:21px;margin-top:4px}
+
+.login-box{max-width:440px;margin:24px auto;padding:24px;border:1px solid #363052;border-radius:20px;background:#11131d;box-shadow:0 20px 50px #0008}
+.chat-log-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#0b0e17}
+.chat-log-item.user{border-color:#5a468f;background:#171327}
+.chat-log-item small{color:var(--muted);display:block;margin-bottom:4px}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:100;background:#202538;border:1px solid #474d68;border-radius:12px;padding:12px 17px;box-shadow:0 12px 35px #0009;font-size:12px;max-width:92%;text-align:center}
+
+.support-launch{position:fixed;right:14px;bottom:14px;z-index:70;border:0;border-radius:50px;padding:12px 16px;color:white;font-weight:900;background:linear-gradient(120deg,#8656ee,#356ce8);box-shadow:0 10px 35px #0009}
+.support-panel{position:fixed;right:14px;bottom:70px;width:min(380px,calc(100vw - 28px));height:450px;max-height:74vh;z-index:75;background:#10131e;border:1px solid #48405f;border-radius:18px;box-shadow:0 20px 60px #000b;display:none;overflow:hidden}.support-panel.open{display:flex;flex-direction:column}.support-head{padding:13px 14px;background:linear-gradient(110deg,#302052,#172444);display:flex;justify-content:space-between;align-items:center}.support-messages{padding:12px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:9px}.support-msg{max-width:88%;padding:10px 12px;border-radius:12px;background:#202638;font-size:12.5px;line-height:1.5;white-space:pre-wrap}.support-msg.user{align-self:flex-end;background:#443477}.support-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.support-form input{flex:1;background:#080b13;color:white;border:1px solid var(--line);border-radius:10px;padding:10px}
+
+.rtl{direction:rtl;text-align:right}.rtl .nav2 .brand{margin-right:0;margin-left:auto}.rtl .admin-side button{text-align:right}.rtl .stock-pill{left:auto;right:10px}
+
+@media(min-width:900px){
+ .hsearch{order:0;width:auto;flex:1;max-width:520px}
+ .nav2{flex-wrap:nowrap;gap:22px}
+ .nav2 .brand{margin-right:0}
+ .nav-right{margin-left:auto}
+ .shop-layout{grid-template-columns:260px minmax(0,1fr)}
+ .shop .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1150px){.shop .product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.trust-row,.stat-grid{grid-template-columns:repeat(2,1fr)}.category-grid{grid-template-columns:repeat(3,1fr)}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-shell{grid-template-columns:1fr}.admin-side{display:flex;overflow:auto;gap:5px}.admin-side button{white-space:nowrap;width:auto}}
+@media(max-width:620px){
+ .wrap{width:97%}
+ .topbar .wrap{justify-content:center}
+ .topbar .wrap span:last-child{display:none}
+ .hero{padding:16px 0 14px}
+ .hero-box{grid-template-columns:1fr;padding:20px 16px 14px;min-height:0;border-radius:18px}
+ .hero h1{font-size:44px;margin:8px 0 10px}
+ .hero-copy p{font-size:13px;line-height:1.55}
+ .hero-actions{margin-top:14px;gap:8px}
+ .hero-actions .btn{flex:1 1 auto;padding:10px 12px;font-size:12.5px}
+ .hero-art{height:155px}
+ .orb{width:145px;height:145px}
+ .console{width:225px;height:132px;border-radius:22px}
+ .console-screen{font-size:32px}
+ .floating-chip{padding:7px 10px;font-size:10px}
+ .trust-row{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+ .trust-item{padding:10px;gap:8px;border-radius:11px}
+ .section{padding:22px 0}
+ .section-title{font-size:28px}
+ .category-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+ .category{min-height:84px;padding:10px;gap:8px;border-radius:13px}
+ .category-icon{width:36px;height:36px;flex-basis:36px;font-size:17px}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .product-info{padding:10px}
+ .product-info h3{font-size:12px}
+ .price{font-size:14.5px}
+ .add-btn{width:30px;height:30px;font-size:17px}
+ .cart-layout,.detail-top,.form-grid,.buyer-grid{grid-template-columns:1fr}
+ .footer-grid{grid-template-columns:1fr 1fr;gap:16px}
+ .admin-item{grid-template-columns:56px 1fr;gap:10px}
+ .admin-actions{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <span><strong id="topBadge">LEVEL UP YOUR GAME</strong> &nbsp; <span id="topSub">Digital gaming products in one place</span></span>
+    <span id="topRight">Fast WhatsApp support · Prices in EGP</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="wrap nav2">
+    <a class="brand" href="#" onclick="go('home');return false">
+      <div class="brand-mark">G</div>
+      <span>GHONEMY STORE<small>DIGITAL GAMING</small></span>
+    </a>
+    <div class="hsearch">
+      <input id="headerSearch" type="search" placeholder="Search PSN, Xbox, Steam, FC Points..." oninput="onHeaderSearch(this.value)">
+    </div>
+    <div class="nav-right">
+      <button class="btn small ghost" onclick="toggleLang()" id="langBtn">العربية</button>
+      <button class="iconbtn" onclick="go('cart')" aria-label="Cart">
+        🛒<span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+  <div class="catbar">
+    <div class="wrap" id="catBar"></div>
+  </div>
+</header>
+
+<main id="app" class="wrap"></main>
+
+<button class="support-launch" onclick="toggleSupport()">💬 Support</button>
+<div class="support-panel" id="supportPanel">
+  <div class="support-head">
+    <div>
+      <strong>GHONEMY Assistant</strong>
+      <small id="supportStatus">Smart Store AI · Instant Help</small>
+    </div>
+    <button class="btn small ghost" onclick="toggleSupport()">✕</button>
+  </div>
+  <div class="support-messages" id="supportMessages"></div>
+  <form class="support-form" onsubmit="sendSupport(event)">
+    <input id="supportInput" type="text" placeholder="Ask anything about games, prices, payments..." required>
+    <button class="btn small primary" type="submit">Send</button>
+  </form>
+</div>
+
+<div class="toast" id="toast" style="display:none"></div>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom:10px">
+          <div class="brand-mark">G</div>
+          <span>GHONEMY STORE<small>DIGITAL GAMING</small></span>
+        </div>
+        <p id="footerDesc">Digital gaming gift cards, subscriptions, and top-ups across Egypt with clear EGP pricing.</p>
+        <div class="footer-payments">
+          <span class="payment-chip">INSTAPAY</span>
+          <span class="payment-chip">VODAFONE CASH</span>
+          <span class="payment-chip">TELDA</span>
+          <span class="payment-chip">WHATSAPP</span>
+        </div>
+      </div>
+      <div>
+        <h4>Store</h4>
+        <div class="footer-links">
+          <a href="#" onclick="go('home');return false">Home</a>
+          <a href="#" onclick="go('shop');return false">All Products</a>
+          <a href="#" onclick="go('cart');return false">Cart</a>
+        </div>
+      </div>
+      <div>
+        <h4>Categories</h4>
+        <div class="footer-links" id="footerCats"></div>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <div class="footer-links">
+          <a href="#" onclick="openWhatsAppOrder();return false">WhatsApp Order</a>
+          <a href="#" onclick="toggleSupport();return false">Live AI Chat</a>
+        </div>
+      </div>
+      <div>
+        <h4>Payments</h4>
+        <div class="footer-links">
+          <span>InstaPay</span>
+          <span>Vodafone Cash</span>
+          <span>Telda</span>
+        </div>
+      </div>
+    </div>
+    <div class="copyright">
+      <span>© 2026 GHONEMY STORE. All rights reserved.</span>
+      <span>Prices in EGP · <a href="#admin" onclick="go('admin');return false" style="color:#6d758c">Admin</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+function makeArtPhoto(label, c1, c2, badge) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380" viewBox="0 0 600 380">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${c1}"/>
+        <stop offset="100%" stop-color="${c2}"/>
+      </linearGradient>
+    </defs>
+    <rect width="600" height="380" fill="url(#g)"/>
+    <circle cx="490" cy="70" r="130" fill="#ffffff" fill-opacity="0.08"/>
+    <circle cx="95" cy="330" r="150" fill="#000000" fill-opacity="0.22"/>
+    <rect x="38" y="38" width="524" height="304" rx="24" fill="#090b12" fill-opacity="0.35" stroke="#ffffff" stroke-opacity="0.18"/>
+    <text x="68" y="102" fill="#ffffff" fill-opacity="0.75" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="800" letter-spacing="3">${badge}</text>
+    <text x="68" y="210" fill="#ffffff" font-family="Barlow Condensed,Impact,sans-serif" font-size="62" font-weight="800">${label}</text>
+    <text x="68" y="266" fill="#e2e8f0" fill-opacity="0.85" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="600">GHONEMY DIGITAL STORE · EGP</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+}
+
+const STORAGE_KEYS = {
+  cats: 'ghonemy_categories_v3',
+  products: 'ghonemy_products_v3',
+  orders: 'ghonemy_orders_v3',
+  cart: 'ghonemy_cart_v3',
+  lang: 'ghonemy_lang_v3',
+  chats: 'ghonemy_chats_v3',
+  settings: 'ghonemy_settings_v3',
+  adminAuth: 'ghonemy_admin_auth_v3',
+  adminSession: 'ghonemy_admin_session_v3',
+  visitorId: 'ghonemy_visitor_id_v1'
+};
+
+const DEFAULT_SETTINGS = {
+  whatsapp: '201000000000',
+  logo: '',
+  supabaseUrl: '',
+  supabaseKey: '',
+  aiApiKey: '',
+  topBadge: 'LEVEL UP YOUR GAME',
+  topSub: 'Digital gaming products in one place',
+  topRight: 'Fast WhatsApp support · Prices in EGP',
+  footerDesc: 'Digital gaming gift cards, subscriptions, and top-ups across Egypt with clear EGP pricing.'
+};
+
+const DEFAULT_CATEGORIES = [
+  { id: 'psn-usa', nameEn: 'PlayStation Gift Cards (USA)', nameAr: 'بطاقات بلايستيشن (أمريكي)', icon: '🎫', image: makeArtPhoto('PSN USA', '#1d4ed8', '#312e81', 'PLAYSTATION US') },
+  { id: 'psn-uae', nameEn: 'PlayStation Gift Cards (UAE)', nameAr: 'بطاقات بلايستيشن (إماراتي)', icon: '🌍', image: makeArtPhoto('PSN UAE', '#0284c7', '#1e3a8a', 'PLAYSTATION UAE') },
+  { id: 'ps-plus', nameEn: 'PlayStation Plus', nameAr: 'بلايستيشن بلس', icon: '⭐', image: makeArtPhoto('PS PLUS', '#eab308', '#78350f', 'SUBSCRIPTION') },
+  { id: 'psn-cards', nameEn: 'PlayStation Network Cards', nameAr: 'بطاقات شبكة بلايستيشن', icon: '🎮', image: makeArtPhoto('PSN WALLET', '#4f46e5', '#0f172a', 'PS STORE') },
+  { id: 'xbox', nameEn: 'Xbox Gift Cards & Subscriptions', nameAr: 'بطاقات واشتراكات إكس بوكس', icon: '🟩', image: makeArtPhoto('XBOX', '#16a34a', '#064e3b', 'GAME PASS & CODES') },
+  { id: 'steam', nameEn: 'Steam Gift Cards', nameAr: 'بطاقات ستيم', icon: '🖥️', image: makeArtPhoto('STEAM', '#2563eb', '#0f172a', 'PC GAMING') },
+  { id: 'nintendo', nameEn: 'Nintendo eShop', nameAr: 'نينتندو إي شوب', icon: '🍄', image: makeArtPhoto('NINTENDO', '#e11d48', '#4c0519', 'ESHOP') },
+  { id: 'apple', nameEn: 'Apple & iTunes', nameAr: 'آبل وآيتونز', icon: '🍎', image: makeArtPhoto('APPLE ITUNES', '#ec4899', '#311042', 'APP & MEDIA') },
+  { id: 'google-play', nameEn: 'Google Play', nameAr: 'جوجل بلاي', icon: '▶️', image: makeArtPhoto('GOOGLE PLAY', '#06b6d4', '#0f172a', 'ANDROID & GAMES') },
+  { id: 'amazon', nameEn: 'Amazon Gift Cards', nameAr: 'بطاقات أمازون', icon: '📦', image: makeArtPhoto('AMAZON', '#f59e0b', '#1e293b', 'SHOPPING CARD') },
+  { id: 'roblox', nameEn: 'Roblox', nameAr: 'روبلوكس', icon: '🧱', image: makeArtPhoto('ROBLOX', '#ef4444', '#18181b', 'ROBUX') },
+  { id: 'pubg', nameEn: 'PUBG Mobile UC', nameAr: 'شدات ببجي موبايل', icon: '🎯', image: makeArtPhoto('PUBG UC', '#d97706', '#292524', 'MOBILE TOP-UP') },
+  { id: 'freefire', nameEn: 'Free Fire Diamonds', nameAr: 'جواهر فري فاير', icon: '🔥', image: makeArtPhoto('FREE FIRE', '#f97316', '#431407', 'DIAMONDS') },
+  { id: 'valorant', nameEn: 'Valorant Points', nameAr: 'نقاط فالورانت', icon: '💥', image: makeArtPhoto('VALORANT', '#f43f5e', '#1e1b4b', 'VP TOP-UP') },
+  { id: 'eafc', nameEn: 'EA SPORTS FC Points', nameAr: 'نقاط EA SPORTS FC', icon: '⚽', image: makeArtPhoto('EA FC POINTS', '#10b981', '#064e3b', 'FOOTBALL') },
+  { id: 'games', nameEn: 'Digital Games', nameAr: 'ألعاب رقمية', icon: '🕹️', image: makeArtPhoto('DIGITAL GAMES', '#7c3aed', '#1e1b4b', 'PC & CONSOLE KEYS') }
+];
+
+// All starter gift cards & digital games with +50 EGP markup
+const DEFAULT_PRODUCTS = [
+  { id: 'psn-usa-5', titleEn: 'PlayStation Gift Card $5 (USA)', titleAr: 'بطاقة بلايستيشن 5$ (أمريكي)', catId: 'psn-usa', region: 'USA', baseCostEgp: 399, price: 449, stock: 20, featured: true, image: makeArtPhoto('PSN $5 US', '#2563eb', '#1e1b4b', 'USA · PS4/PS5'), desc: 'Digital PlayStation Network wallet code for US accounts. Verify region before ordering.' },
+  { id: 'psn-usa-10', titleEn: 'PlayStation Gift Card $10 (USA)', titleAr: 'بطاقة بلايستيشن 10$ (أمريكي)', catId: 'psn-usa', region: 'USA', baseCostEgp: 649, price: 699, stock: 25, featured: true, image: makeArtPhoto('PSN $10 US', '#3b82f6', '#172554', 'USA · PS4/PS5'), desc: 'Digital PlayStation Network wallet code for US accounts.' },
+  { id: 'psn-usa-20', titleEn: 'PlayStation Gift Card $20 (USA)', titleAr: 'بطاقة بلايستيشن 20$ (أمريكي)', catId: 'psn-usa', region: 'USA', baseCostEgp: 1299, price: 1349, stock: 15, featured: false, image: makeArtPhoto('PSN $20 US', '#1d4ed8', '#0f172a', 'USA · PS4/PS5'), desc: 'Digital PlayStation Network wallet code for US accounts.' },
+  { id: 'psn-usa-25', titleEn: 'PlayStation Gift Card $25 (USA)', titleAr: 'بطاقة بلايستيشن 25$ (أمريكي)', catId: 'psn-usa', region: 'USA', baseCostEgp: 1599, price: 1649, stock: 15, featured: true, image: makeArtPhoto('PSN $25 US', '#2563eb', '#1e1b4b', 'USA · PS4/PS5'), desc: 'Instant digital code for US PlayStation Store.' },
+  { id: 'psn-usa-50', titleEn: 'PlayStation Gift Card $50 (USA)', titleAr: 'بطاقة بلايستيشن 50$ (أمريكي)', catId: 'psn-usa', region: 'USA', baseCostEgp: 3149, price: 3199, stock: 10, featured: false, image: makeArtPhoto('PSN $50 US', '#4338ca', '#0f172a', 'USA · PS4/PS5'), desc: 'Digital PlayStation Network wallet code for US accounts.' },
+
+  { id: 'steam-usa-5', titleEn: 'Steam Wallet Gift Card $5 (USA)', titleAr: 'بطاقة ستيم 5$ (أمريكي)', catId: 'steam', region: 'USA', baseCostEgp: 449, price: 499, stock: 20, featured: false, image: makeArtPhoto('STEAM $5 US', '#2563eb', '#0f172a', 'USA · STEAM'), desc: 'Digital Steam Wallet gift card for US accounts.' },
+  { id: 'steam-usa-10', titleEn: 'Steam Wallet Gift Card $10 (USA)', titleAr: 'بطاقة ستيم 10$ (أمريكي)', catId: 'steam', region: 'USA', baseCostEgp: 749, price: 799, stock: 20, featured: true, image: makeArtPhoto('STEAM $10 US', '#1d4ed8', '#111827', 'USA · STEAM'), desc: 'Digital Steam Wallet gift card for US accounts.' },
+  { id: 'steam-tr-20', titleEn: 'Steam Wallet Gift Card 20 USD (Turkey Key)', titleAr: 'بطاقة ستيم 20$ (مفتاح تركي)', catId: 'steam', region: 'Turkey', baseCostEgp: 1349, price: 1399, stock: 12, featured: false, image: makeArtPhoto('STEAM $20 TR', '#dc2626', '#1e1b4b', 'TURKEY · STEAM'), desc: 'Steam Wallet code for eligible Turkey-region accounts. Check account region first.' },
+  { id: 'steam-tr-50', titleEn: 'Steam Wallet Gift Card 50 USD (Turkey Key)', titleAr: 'بطاقة ستيم 50$ (مفتاح تركي)', catId: 'steam', region: 'Turkey', baseCostEgp: 3099, price: 3149, stock: 10, featured: false, image: makeArtPhoto('STEAM $50 TR', '#b91c1c', '#0f172a', 'TURKEY · STEAM'), desc: 'Steam Wallet code for eligible Turkey-region accounts. Check account region first.' },
+
+  { id: 'roblox-250', titleEn: 'Roblox Gift Card - 250 Robux', titleAr: 'بطاقة روبلوكس - 250 روبوكس', catId: 'roblox', region: 'Global', baseCostEgp: 349, price: 399, stock: 25, featured: true, image: makeArtPhoto('250 ROBUX', '#ef4444', '#18181b', 'GLOBAL · ROBLOX'), desc: 'Digital Roblox code for 250 Robux.' },
+  { id: 'val-usa-20', titleEn: 'Valorant Points (VP) - 20 USD (USA)', titleAr: 'نقاط فالورانت 20$ (أمريكي)', catId: 'valorant', region: 'USA', baseCostEgp: 1299, price: 1349, stock: 15, featured: false, image: makeArtPhoto('VAL $20 US', '#f43f5e', '#1e1b4b', 'USA · VALORANT'), desc: 'Valorant Points code for US Riot accounts.' },
+  { id: 'fn-1000', titleEn: 'Fortnite Gift Card - 1,000 V-Bucks (PC Epic Code)', titleAr: 'بطاقة فورتنايت - 1,000 فيبوكس (كود إبيك PC)', catId: 'games', region: 'Global', baseCostEgp: 2099, price: 2149, stock: 12, featured: false, image: makeArtPhoto('1,000 V-BUCKS', '#7c3aed', '#0f172a', 'PC / EPIC'), desc: '1,000 V-Bucks code for Epic Games / PC.' },
+
+  { id: 'fc26-2800-xb', titleEn: 'EA Sports FC 26 - 2,800 Points (Xbox Global)', titleAr: 'إي إيه سبورتس إف سي 26 - 2,800 نقطة (إكس بوكس)', catId: 'eafc', region: 'Global', baseCostEgp: 1299, price: 1349, stock: 20, featured: true, image: makeArtPhoto('FC26 2800 XB', '#10b981', '#064e3b', 'GLOBAL · XBOX'), desc: '2,800 EA Sports FC 26 Points for Xbox One / Series X|S.' },
+  { id: 'fc26-5900-xb', titleEn: 'EA Sports FC 26 - 5,900 Points (Xbox Global)', titleAr: 'إي إيه سبورتس إف سي 26 - 5,900 نقطة (إكس بوكس)', catId: 'eafc', region: 'Global', baseCostEgp: 2649, price: 2699, stock: 12, featured: false, image: makeArtPhoto('FC26 5900 XB', '#059669', '#022c22', 'GLOBAL · XBOX'), desc: '5,900 EA Sports FC 26 Points for Xbox One / Series X|S.' },
+
+  { id: 'razer-usa-50', titleEn: 'Razer Gold - $50 (USA)', titleAr: 'ريزر جولد 50$ (أمريكي)', catId: 'games', region: 'USA', baseCostEgp: 3449, price: 3499, stock: 10, featured: false, image: makeArtPhoto('RAZER $50 US', '#16a34a', '#09090b', 'USA · RAZER GOLD'), desc: 'Razer Gold $50 digital credit for US accounts.' },
+  { id: 'razer-usa-100', titleEn: 'Razer Gold - $100 (USA)', titleAr: 'ريزر جولد 100$ (أمريكي)', catId: 'games', region: 'USA', baseCostEgp: 6849, price: 6899, stock: 8, featured: false, image: makeArtPhoto('RAZER $100 US', '#22c55e', '#052e16', 'USA · RAZER GOLD'), desc: 'Razer Gold $100 digital credit for US accounts.' },
+
+  { id: 'supermarket-sim', titleEn: 'Supermarket Simulator (Steam)', titleAr: 'سوبر ماركت سيميولاتور (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 532, price: 582, stock: 15, featured: false, image: makeArtPhoto('SUPERMARKET SIM', '#0284c7', '#0f172a', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'mc-dungeons-std', titleEn: 'Minecraft Dungeons Standard Edition (Xbox Global Key)', titleAr: 'ماين كرافت دنجنز ستاندرد (مفتاح إكس بوكس)', catId: 'games', region: 'Global', baseCostEgp: 649, price: 699, stock: 15, featured: false, image: makeArtPhoto('MC DUNGEONS', '#16a34a', '#14532d', 'GLOBAL · XBOX'), desc: 'Minecraft Dungeons Standard Edition digital key for Xbox.' },
+  { id: 'mc-dungeons-ult', titleEn: 'Minecraft Dungeons Ultimate Edition (Xbox Global Key)', titleAr: 'ماين كرافت دنجنز ألتيميت (مفتاح إكس بوكس)', catId: 'games', region: 'Global', baseCostEgp: 1299, price: 1349, stock: 10, featured: false, image: makeArtPhoto('MC ULT EDITION', '#15803d', '#052e16', 'GLOBAL · XBOX'), desc: 'Minecraft Dungeons Ultimate Edition digital key for Xbox.' },
+  { id: 'hello-neighbor', titleEn: 'Hello Neighbor (Steam)', titleAr: 'هالو نيبر (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 1468, price: 1518, stock: 12, featured: false, image: makeArtPhoto('HELLO NEIGHBOR', '#ea580c', '#1e1b4b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'days-gone', titleEn: 'Days Gone (Steam)', titleAr: 'ديز جون (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 2130, price: 2180, stock: 12, featured: false, image: makeArtPhoto('DAYS GONE', '#475569', '#09090b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'sifu-steam', titleEn: 'Sifu (Steam)', titleAr: 'سيفو (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 2130, price: 2180, stock: 12, featured: false, image: makeArtPhoto('SIFU', '#b45309', '#18181b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'miles-morales', titleEn: "Marvel's Spider-Man: Miles Morales (Steam)", titleAr: 'سبايدر مان مايلز موراليس (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 2663, price: 2713, stock: 10, featured: false, image: makeArtPhoto('MILES MORALES', '#dc2626', '#18181b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'ratchet-rift', titleEn: 'Ratchet & Clank: Rift Apart (Steam)', titleAr: 'راتشيت آند كلانك ريفت أبارت (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 2663, price: 2713, stock: 10, featured: false, image: makeArtPhoto('RATCHET RIFT', '#7c3aed', '#1e1b4b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'no-mans-sky', titleEn: "No Man's Sky (Steam)", titleAr: 'نو مانز سكاي (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 2935, price: 2985, stock: 10, featured: false, image: makeArtPhoto("NO MAN'S SKY", '#0ea5e9', '#1e1b4b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'returnal-steam', titleEn: 'Returnal (Steam)', titleAr: 'ريتيرنال (ستيم)', catId: 'games', region: 'Global', baseCostEgp: 3195, price: 3245, stock: 10, featured: false, image: makeArtPhoto('RETURNAL', '#4f46e5', '#09090b', 'GLOBAL · STEAM'), desc: 'Digital PC game key for Steam.' },
+  { id: 'gears-eday', titleEn: 'Gears of War E-Day Standard Edition (Xbox Global Code)', titleAr: 'جيرز أوف وور إي داي ستاندرد (كود إكس بوكس)', catId: 'games', region: 'Global', baseCostEgp: 4399, price: 4449, stock: 8, featured: false, image: makeArtPhoto('GEARS E-DAY', '#991b1b', '#09090b', 'GLOBAL · XBOX'), desc: 'Gears of War E-Day Standard Edition digital code for Xbox.' },
+  { id: 'fh6-std', titleEn: 'Forza Horizon 6 Standard Edition (Xbox / PC)', titleAr: 'فورزا هورايزن 6 ستاندرد (إكس بوكس / PC)', catId: 'games', region: 'Global', baseCostEgp: 4449, price: 4499, stock: 8, featured: false, image: makeArtPhoto('FORZA HORIZON 6', '#06b6d4', '#1e1b4b', 'GLOBAL · XBOX/PC'), desc: 'Forza Horizon 6 Standard Edition digital code for Xbox / PC.' },
+  { id: 'cod-mw4-std', titleEn: 'Call of Duty: Modern Warfare 4 Standard Edition (Xbox Global Code)', titleAr: 'كول أوف ديوتي مودرن وورفير 4 ستاندرد (كود إكس بوكس)', catId: 'games', region: 'Global', baseCostEgp: 4449, price: 4499, stock: 8, featured: false, image: makeArtPhoto('COD MW4 STD', '#475569', '#0f172a', 'GLOBAL · XBOX'), desc: 'Call of Duty: Modern Warfare 4 Standard Edition digital code for Xbox.' },
+  { id: 'fh6-deluxe', titleEn: 'Forza Horizon 6 Deluxe Edition (Xbox / PC)', titleAr: 'فورزا هورايزن 6 ديلوكس (إكس بوكس / PC)', catId: 'games', region: 'Global', baseCostEgp: 6299, price: 6349, stock: 6, featured: false, image: makeArtPhoto('FH6 DELUXE', '#8b5cf6', '#0f172a', 'GLOBAL · XBOX/PC'), desc: 'Forza Horizon 6 Deluxe Edition digital code for Xbox / PC.' }
+];
+
+const DEFAULT_CHATS = [
+  { role: 'bot', visitor: 'System', text: 'Hey! Ask me anything—whether it is about PSN/Xbox/Steam/FC Points, prices in EGP, InstaPay/Vodafone Cash/Telda, or general questions.', time: 'Welcome' }
+];
+
+function getVisitorId() {
+  let id = localStorage.getItem(STORAGE_KEYS.visitorId);
+  if (!id) {
+    id = 'Visitor-' + Math.floor(1000 + Math.random() * 9000);
+    localStorage.setItem(STORAGE_KEYS.visitorId, id);
+  }
+  return id;
+}
+
+let sbClient = null;
+
+let state = {
+  view: window.location.hash === '#admin' ? 'admin' : 'home',
+  lang: localStorage.getItem(STORAGE_KEYS.lang) || 'en',
+  settings: { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_KEYS.settings, DEFAULT_SETTINGS) },
+  categories: loadJson(STORAGE_KEYS.cats, DEFAULT_CATEGORIES),
+  products: loadJson(STORAGE_KEYS.products, DEFAULT_PRODUCTS),
+  orders: loadJson(STORAGE_KEYS.orders, []),
+  cart: loadJson(STORAGE_KEYS.cart, []),
+  chats: loadJson(STORAGE_KEYS.chats, DEFAULT_CHATS),
+  adminCreds: loadJson(STORAGE_KEYS.adminAuth, null),
+  adminAuthed: sessionStorage.getItem(STORAGE_KEYS.adminSession) === '1',
+  shop: { cat: 'all', q: '', sort: 'featured' },
+  selectedProductId: null,
+  adminTab: 'orders',
+  editingCatId: null,
+  editingProdId: null,
+  checkoutPayment: 'InstaPay',
+  buyerName: '',
+  buyerPhone: '',
+  visitorId: getVisitorId(),
+  cloudConnected: false
+};
+
+function loadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : structuredClone(fallback);
+  } catch {
+    return structuredClone(fallback);
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEYS.lang, state.lang);
+  localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+  localStorage.setItem(STORAGE_KEYS.cats, JSON.stringify(state.categories));
+  localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(state.products));
+  localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
+  localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(state.cart));
+  localStorage.setItem(STORAGE_KEYS.chats, JSON.stringify(state.chats));
+  if (state.adminCreds) {
+    localStorage.setItem(STORAGE_KEYS.adminAuth, JSON.stringify(state.adminCreds));
+  }
+}
+
+function resetDefaultData() {
+  state.categories = structuredClone(DEFAULT_CATEGORIES);
+  state.products = structuredClone(DEFAULT_PRODUCTS);
+  state.cart = [];
+  saveState();
+  renderAll();
+  toast('Loaded all 30 starter gift cards & games (+50 EGP)!');
+}
+
+async function initSupabase(showToast = false) {
+  const url = (state.settings.supabaseUrl || '').trim();
+  const key = (state.settings.supabaseKey || '').trim();
+  if (!url || !key || !window.supabase) {
+    state.cloudConnected = false;
+    sbClient = null;
+    updateSupportStatus();
+    return false;
+  }
+  try {
+    sbClient = window.supabase.createClient(url, key);
+    await pullCloudData(false);
+    state.cloudConnected = true;
+    updateSupportStatus();
+    if (showToast) toast('Connected to Supabase Cloud!');
+    return true;
+  } catch (err) {
+    state.cloudConnected = false;
+    updateSupportStatus();
+    if (showToast) toast('Cloud connection issue: ' + (err.message || err));
+    return false;
+  }
+}
+
+async function pullCloudData(rerender = true) {
+  if (!sbClient) return;
+  try {
+    const { data: cloudOrders, error: ordErr } = await sbClient
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(200);
+
+    if (!ordErr && Array.isArray(cloudOrders)) {
+      const mappedOrders = cloudOrders.map(row => ({
+        id: row.order_code || row.id,
+        dbId: row.id,
+        date: row.created_label || (row.created_at ? new Date(row.created_at).toLocaleString() : ''),
+        buyerName: row.buyer_name || 'Customer',
+        buyerPhone: row.buyer_phone || '',
+        visitor: row.visitor_id || '',
+        payment: row.payment || 'InstaPay',
+        total: Number(row.total || 0),
+        status: row.status || 'pending',
+        items: Array.isArray(row.items) ? row.items : []
+      }));
+      state.orders = mappedOrders;
+      localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
+    }
+
+    const { data: cloudChats, error: chatErr } = await sbClient
+      .from('chats')
+      .select('*')
+      .order('created_at', { ascending: true })
+      .limit(300);
+
+    if (!chatErr && Array.isArray(cloudChats) && cloudChats.length) {
+      state.chats = cloudChats.map(row => ({
+        id: row.id,
+        role: row.role || 'bot',
+        visitor: row.visitor_id || 'Visitor',
+        text: row.message || '',
+        time: row.created_label || ''
+      }));
+      localStorage.setItem(STORAGE_KEYS.chats, JSON.stringify(state.chats));
+    }
+
+    state.cloudConnected = true;
+    updateSupportStatus();
+    if (rerender) renderAll();
+  } catch (e) {
+    console.warn('Pull cloud data error:', e);
+  }
+}
+
+async function pushOrderToCloud(order) {
+  if (!sbClient) return;
+  try {
+    const payload = {
+      order_code: order.id,
+      created_label: order.date,
+      buyer_name: order.buyerName,
+      buyer_phone: order.buyerPhone,
+      visitor_id: order.visitor || state.visitorId,
+      payment: order.payment,
+      total: order.total,
+      status: order.status,
+      items: order.items
+    };
+    const { data, error } = await sbClient.from('orders').insert([payload]).select();
+    if (!error && data && data[0]) {
+      order.dbId = data[0].id;
+      saveState();
+    }
+  } catch (e) {
+    console.warn('Push order error:', e);
+  }
+}
+
+async function updateOrderStatusInCloud(order, newStatus) {
+  if (!sbClient) return;
+  try {
+    if (order.dbId) {
+      await sbClient.from('orders').update({ status: newStatus }).eq('id', order.dbId);
+    } else {
+      await sbClient.from('orders').update({ status: newStatus }).eq('order_code', order.id);
+    }
+  } catch (e) {
+    console.warn('Update order status error:', e);
+  }
+}
+
+async function pushChatToCloud(role, text, timeLabel) {
+  if (!sbClient) return;
+  try {
+    await sbClient.from('chats').insert([{
+      visitor_id: state.visitorId,
+      role,
+      message: text,
+      created_label: timeLabel
+    }]);
+  } catch (e) {
+    console.warn('Push chat error:', e);
+  }
+}
+
+async function clearChatsInCloud() {
+  if (!sbClient) return;
+  try {
+    await sbClient.from('chats').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+  } catch (e) {
+    console.warn('Clear chats error:', e);
+  }
+}
+
+function updateSupportStatus() {
+  const el = document.getElementById('supportStatus');
+  if (!el) return;
+  const hasAI = Boolean((state.settings.aiApiKey || '').trim());
+  const hasCloud = Boolean(state.cloudConnected);
+  if (hasAI && hasCloud) el.textContent = 'Gemini AI + Cloud Sync Active';
+  else if (hasAI) el.textContent = 'Gemini AI Active · Local Save';
+  else if (hasCloud) el.textContent = 'Smart Store AI + Cloud Sync Active';
+  else el.textContent = 'Smart Store AI · Instant Help';
+}
+
+function hashPassword(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 'h_' + (h >>> 0).toString(16);
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.style.display = 'none'; }, 2600);
+}
+
+function t(en, ar) {
+  return state.lang === 'ar' ? ar : en;
+}
+
+function catName(c) {
+  return state.lang === 'ar' ? (c.nameAr || c.nameEn) : (c.nameEn || c.nameAr);
+}
+
+function prodTitle(p) {
+  return state.lang === 'ar' ? (p.titleAr || p.titleEn) : (p.titleEn || p.titleAr);
+}
+
+function formatEgp(n) {
+  return Number(n || 0).toLocaleString('en-US') + ' EGP';
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function go(view, param = null) {
+  state.view = view;
+  if (view === 'shop' && param) state.shop.cat = param;
+  if (view === 'detail' && param) state.selectedProductId = param;
+  if (view === 'admin') {
+    window.location.hash = '#admin';
+    if (state.cloudConnected) pullCloudData(false);
+  } else if (window.location.hash === '#admin') {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleLang() {
+  state.lang = state.lang === 'en' ? 'ar' : 'en';
+  saveState();
+  renderAll();
+}
+
+function onHeaderSearch(val) {
+  state.shop.q = val.trim();
+  if (state.view !== 'shop') {
+    state.view = 'shop';
+    renderAll();
+  } else {
+    renderShopProductsOnly();
+  }
+}
+
+function addToCart(prodId, qty = 1) {
+  const prod = state.products.find(p => p.id === prodId);
+  if (!prod) return;
+  if (Number(prod.stock) <= 0) {
+    toast(t('This item is currently out of stock.', 'هذا المنتج غير متوفر حالياً.'));
+    return;
+  }
+  const existing = state.cart.find(item => item.id === prodId);
+  const currentQty = existing ? existing.qty : 0;
+  if (currentQty + qty > Number(prod.stock)) {
+    toast(t('Not enough stock available.', 'الكمية المطلوبة أكبر من المتوفر.'));
+    return;
+  }
+  if (existing) existing.qty += qty;
+  else state.cart.push({ id: prodId, qty });
+  saveState();
+  updateCartBadge();
+  toast(t(`Added "${prodTitle(prod)}" to cart`, `تمت إضافة "${prodTitle(prod)}" إلى السلة`));
+}
+
+function changeCartQty(prodId, delta) {
+  const item = state.cart.find(i => i.id === prodId);
+  const prod = state.products.find(p => p.id === prodId);
+  if (!item) return;
+  const nextQty = item.qty + delta;
+  if (nextQty <= 0) {
+    state.cart = state.cart.filter(i => i.id !== prodId);
+  } else if (prod && nextQty > Number(prod.stock)) {
+    toast(t('Reached max stock for this item.', 'تم الوصول للحد الأقصى للمخزون.'));
+    return;
+  } else {
+    item.qty = nextQty;
+  }
+  saveState();
+  renderAll();
+}
+
+function removeFromCart(prodId) {
+  state.cart = state.cart.filter(i => i.id !== prodId);
+  saveState();
+  renderAll();
+}
+
+function updateCartBadge() {
+  const totalItems = state.cart.reduce((sum, i) => sum + i.qty, 0);
+  const badge = document.getElementById('cartCount');
+  if (badge) badge.textContent = totalItems;
+}
+
+function applyChrome() {
+  document.body.classList.toggle('rtl', state.lang === 'ar');
+  document.documentElement.lang = state.lang;
+  document.getElementById('langBtn').textContent = state.lang === 'en' ? 'العربية' : 'English';
+  document.getElementById('headerSearch').placeholder = t(
+    'Search PSN, Xbox, Steam, FC Points...',
+    'ابحث عن بلايستيشن، إكس بوكس، ستيم، نقاط FC...'
+  );
+  document.getElementById('topBadge').textContent = state.settings.topBadge || DEFAULT_SETTINGS.topBadge;
+  document.getElementById('topSub').textContent = state.settings.topSub || DEFAULT_SETTINGS.topSub;
+  document.getElementById('topRight').textContent = state.settings.topRight || DEFAULT_SETTINGS.topRight;
+  document.getElementById('footerDesc').textContent = state.settings.footerDesc || DEFAULT_SETTINGS.footerDesc;
+
+  document.querySelectorAll('.brand-mark').forEach(el => {
+    if (state.settings.logo) {
+      el.innerHTML = `<img src="${escapeHtml(state.settings.logo)}" alt="GHONEMY STORE">`;
+    } else {
+      el.textContent = 'G';
+    }
+  });
+
+  const catBar = document.getElementById('catBar');
+  catBar.innerHTML =
+    `<a href="#" onclick="go('shop','all');return false">${t('All Products', 'كل المنتجات')}</a>` +
+    state.categories.map(c => `<a href="#" onclick="go('shop','${c.id}');return false">${escapeHtml(catName(c))}</a>`).join('');
+
+  const footerCats = document.getElementById('footerCats');
+  footerCats.innerHTML = state.categories.slice(0, 5).map(c =>
+    `<a href="#" onclick="go('shop','${c.id}');return false">${escapeHtml(catName(c))}</a>`
+  ).join('');
+
+  updateCartBadge();
+  updateSupportStatus();
+}
+
+function renderHome() {
+  const featured = state.products.filter(p => p.featured);
+  const shownProds = (featured.length ? featured : state.products).slice(0, 8);
+
+  return `
+    <section class="hero">
+      <div class="hero-box">
+        <div class="hero-copy">
+          <div class="eyebrow">${t('DIGITAL GAMING STORE · EGYPT', 'متجر ألعاب رقمية · مصر')}</div>
+          <h1 class="display">${t('GET YOUR CODES <em>FAST</em>', 'اشحن ألعابك <em>بسرعة</em>')}</h1>
+          <p>${t(
+            'Gift cards, subscriptions, and game top-ups in clear EGP prices with support via InstaPay, Vodafone Cash, and Telda.',
+            'بطاقات هدايا واشتراكات وشحن ألعاب بأسعار واضحة بالجنيه المصري مع دعم عبر إنستا باي وفودافون كاش وتيلدا.'
+          )}</p>
+          <div class="hero-actions">
+            <button class="btn primary" onclick="go('shop','all')">${t('Browse Store', 'تصفح المتجر')}</button>
+            <button class="btn" onclick="go('shop','psn-usa')">${t('PSN USA Cards', 'بطاقات PSN أمريكي')}</button>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="orb"></div>
+          <div class="console">
+            <div class="console-screen">🎮</div>
+          </div>
+          <div class="floating-chip chip-one">⚡ EGP Instant Quote</div>
+          <div class="floating-chip chip-two">🛡️ Verified Codes</div>
+        </div>
+      </div>
+
+      <div class="trust-row">
+        <div class="trust-item"><div class="trust-icon">💳</div><div><b>${t('Local Payments', 'وسائل دفع محلية')}</b><small>${t('InstaPay, Vodafone Cash & Telda', 'إنستا باي، فودافون كاش وتيلدا')}</small></div></div>
+        <div class="trust-item"><div class="trust-icon">🌍</div><div><b>${t('Clear Regions', 'مناطق واضحة')}</b><small>${t('USA, Turkey & Global codes labeled', 'توضيح المنطقة لكل كود')}</small></div></div>
+        <div class="trust-item"><div class="trust-icon">💬</div><div><b>${t('Direct Support', 'دعم مباشر')}</b><small>${t('Fast help before & after order', 'مساعدة سريعة قبل وبعد الطلب')}</small></div></div>
+        <div class="trust-item"><div class="trust-icon">🇪🇬</div><div><b>${t('Priced in EGP', 'الأسعار بالجنيه')}</b><small>${t('No surprise currency math', 'أسعار واضحة بالجنيه المصري')}</small></div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">${t('CATEGORIES', 'الأقسام')}</div>
+          <h2 class="section-title display">${t('SHOP BY CATEGORY', 'تسوق حسب القسم')}</h2>
+        </div>
+        <button class="btn small ghost" onclick="go('shop','all')">${t('View All', 'عرض الكل')} →</button>
+      </div>
+      <div class="category-grid">
+        ${state.categories.map(c => {
+          const count = state.products.filter(p => p.catId === c.id).length;
+          const bgStyle = c.image ? `--cat-bg:url("${c.image.replace(/"/g, '%22')}")` : '';
+          return `
+            <div class="category" style="${bgStyle}" onclick="go('shop','${c.id}')">
+              <div class="category-icon">${c.image ? `<img src="${escapeHtml(c.image)}" alt="">` : escapeHtml(c.icon || '🎮')}</div>
+              <div>
+                <b>${escapeHtml(catName(c))}</b>
+                <small>${count} ${t('items', 'منتج')}</small>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">${t('FEATURED PICKS', 'منتجات مميزة')}</div>
+          <h2 class="section-title display">${t('POPULAR RIGHT NOW', 'الأكثر طلباً الآن')}</h2>
+        </div>
+        <button class="btn small ghost" onclick="go('shop','all')">${t('All Products', 'كل المنتجات')} →</button>
+      </div>
+      <div class="product-grid">
+        ${shownProds.map(renderProductCard).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderProductCard(p) {
+  const cat = state.categories.find(c => c.id === p.catId);
+  const stockNum = Number(p.stock);
+  let pill = '';
+  if (stockNum <= 0) pill = `<span class="stock-pill out">${t('Out of Stock', 'نفدت الكمية')}</span>`;
+  else if (stockNum <= 3) pill = `<span class="stock-pill low">${t('Low Stock', 'كمية محدودة')}</span>`;
+  else if (p.featured) pill = `<span class="stock-pill feat">${t('Featured', 'مميز')}</span>`;
+
+  return `
+    <div class="product-card" onclick="go('detail','${p.id}')">
+      <div class="product-visual">
+        ${pill}
+        ${p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(prodTitle(p))}">` : `<div class="product-placeholder">${escapeHtml(cat?.icon || '🎮')}</div>`}
+      </div>
+      <div class="product-info">
+        <div class="product-meta">${escapeHtml(cat ? catName(cat) : '')}${p.region ? ' · ' + escapeHtml(p.region) : ''}</div>
+        <h3>${escapeHtml(prodTitle(p))}</h3>
+        <div class="product-bottom">
+          <div class="price">${formatEgp(p.price)} <small>EGP</small></div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart('${p.id}',1)" ${stockNum <= 0 ? 'disabled' : ''} aria-label="Add to cart">+</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function getFilteredProducts() {
+  let list = [...state.products];
+  if (state.shop.cat && state.shop.cat !== 'all') {
+    list = list.filter(p => p.catId === state.shop.cat);
+  }
+  if (state.shop.q) {
+    const q = state.shop.q.toLowerCase();
+    list = list.filter(p =>
+      (p.titleEn || '').toLowerCase().includes(q) ||
+      (p.titleAr || '').toLowerCase().includes(q) ||
+      (p.region || '').toLowerCase().includes(q) ||
+      (p.desc || '').toLowerCase().includes(q)
+    );
+  }
+  if (state.shop.sort === 'price-asc') list.sort((a, b) => Number(a.price) - Number(b.price));
+  else if (state.shop.sort === 'price-desc') list.sort((a, b) => Number(b.price) - Number(a.price));
+  else list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+  return list;
+}
+
+function renderShopProductsOnly() {
+  const list = getFilteredProducts();
+  const grid = document.getElementById('shopGrid');
+  const countEl = document.getElementById('shopCount');
+  if (countEl) countEl.textContent = `${list.length} ${t('products', 'منتج')}`;
+  if (grid) {
+    grid.innerHTML = list.length
+      ? list.map(renderProductCard).join('')
+      : `<div class="empty-state" style="grid-column:1/-1"><div class="big">🔎</div><div>${t('No matching products found.', 'لا توجد منتجات مطابقة.')}</div></div>`;
+  }
+}
+
+function renderShop() {
+  const activeCat = state.categories.find(c => c.id === state.shop.cat);
+  const heading = activeCat ? catName(activeCat) : t('All Products', 'كل المنتجات');
+  const list = getFilteredProducts();
+
+  return `
+    <div class="view shop">
+      <div class="crumb">
+        <a href="#" onclick="go('home');return false">${t('Home', 'الرئيسية')}</a> / <span>${escapeHtml(heading)}</span>
+      </div>
+      <h1 class="shop-title display">${escapeHtml(heading)}</h1>
+
+      <div class="shop-layout">
+        <aside class="filters" open>
+          <details open>
+            <summary>${t('Categories', 'الأقسام')}</summary>
+            <div class="fgroup">
+              <label class="opt">
+                <input type="radio" name="fcat" ${state.shop.cat === 'all' ? 'checked' : ''} onchange="state.shop.cat='all';renderAll()">
+                <span>${t('All Products', 'كل المنتجات')}</span>
+                <em>${state.products.length}</em>
+              </label>
+              ${state.categories.map(c => {
+                const cnt = state.products.filter(p => p.catId === c.id).length;
+                return `
+                  <label class="opt">
+                    <input type="radio" name="fcat" ${state.shop.cat === c.id ? 'checked' : ''} onchange="state.shop.cat='${c.id}';renderAll()">
+                    <span>${escapeHtml(catName(c))}</span>
+                    <em>${cnt}</em>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </details>
+        </aside>
+
+        <div>
+          <div class="sortbar">
+            <span id="shopCount">${list.length} ${t('products', 'منتج')}</span>
+            <div>
+              <label for="sortSelect">${t('Sort:', 'ترتيب:')}</label>
+              <select id="sortSelect" class="control" onchange="state.shop.sort=this.value;renderShopProductsOnly()">
+                <option value="featured" ${state.shop.sort === 'featured' ? 'selected' : ''}>${t('Featured', 'المميز')}</option>
+                <option value="price-asc" ${state.shop.sort === 'price-asc' ? 'selected' : ''}>${t('Price: Low to High', 'السعر: من الأقل للأعلى')}</option>
+                <option value="price-desc" ${state.shop.sort === 'price-desc' ? 'selected' : ''}>${t('Price: High to Low', 'السعر: من الأعلى للأقل')}</option>
+              </select>
+            </div>
+          </div>
+          <div class="product-grid" id="shopGrid">
+            ${list.length ? list.map(renderProductCard).join('') : `<div class="empty-state" style="grid-column:1/-1"><div class="big">🔎</div><div>${t('No matching products found.', 'لا توجد منتجات مطابقة.')}</div></div>`}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderDetail() {
+  const p = state.products.find(x => x.id === state.selectedProductId) || state.products[0];
+  if (!p) return renderShop();
+  const cat = state.categories.find(c => c.id === p.catId);
+  const stockNum = Number(p.stock);
+
+  return `
+    <div class="view">
+      <div class="crumb">
+        <a href="#" onclick="go('home');return false">${t('Home', 'الرئيسية')}</a> /
+        <a href="#" onclick="go('shop','${p.catId}');return false">${escapeHtml(cat ? catName(cat) : t('Shop', 'المتجر'))}</a> /
+        <span>${escapeHtml(prodTitle(p))}</span>
+      </div>
+
+      <div class="detail-top">
+        <div class="detail-gallery">
+          <div class="detail-main-image">
+            ${p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(prodTitle(p))}">` : `<div style="font-size:72px">${escapeHtml(cat?.icon || '🎮')}</div>`}
+          </div>
+        </div>
+
+        <div class="detail-copy">
+          <div class="eyebrow">${escapeHtml(cat ? catName(cat) : 'DIGITAL CODE')}</div>
+          <h1 class="display">${escapeHtml(prodTitle(p))}</h1>
+          <p class="detail-description">${escapeHtml(p.desc || t('Digital gaming code delivered after payment confirmation.', 'كود رقمي يتم تسليمه بعد تأكيد الدفع.'))}</p>
+          <div class="detail-price">${formatEgp(p.price)}</div>
+
+          <div class="detail-actions">
+            <button class="btn primary" onclick="addToCart('${p.id}',1)" ${stockNum <= 0 ? 'disabled' : ''}>
+              ${stockNum > 0 ? t('Add to Cart', 'أضف إلى السلة') : t('Out of Stock', 'نفدت الكمية')}
+            </button>
+            <button class="btn" onclick="go('cart')">${t('Go to Cart', 'الذهاب للسلة')}</button>
+          </div>
+
+          <div class="detail-facts">
+            <div class="detail-fact"><small>${t('Region', 'المنطقة')}</small><b>${escapeHtml(p.region || 'Global')}</b></div>
+            <div class="detail-fact"><small>${t('Availability', 'التوفر')}</small><b>${stockNum > 0 ? `${stockNum} ${t('in stock', 'متوفر')}` : t('Out of stock', 'غير متوفر')}</b></div>
+            <div class="detail-fact"><small>${t('Delivery', 'التسليم')}</small><b>${t('Digital Code / WhatsApp', 'كود رقمي / واتساب')}</b></div>
+            <div class="detail-fact"><small>${t('Payments', 'طرق الدفع')}</small><b>InstaPay · Vodafone Cash · Telda</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCart() {
+  const detailedItems = state.cart.map(ci => {
+    const prod = state.products.find(p => p.id === ci.id);
+    return prod ? { ...ci, prod, lineTotal: Number(prod.price) * ci.qty } : null;
+  }).filter(Boolean);
+
+  const subtotal = detailedItems.reduce((sum, x) => sum + x.lineTotal, 0);
+
+  return `
+    <div class="view">
+      <div class="page-heading">
+        <div class="eyebrow">${t('YOUR ORDER', 'طلبك')}</div>
+        <h1 class="display">${t('SHOPPING CART', 'سلة المشتريات')}</h1>
+      </div>
+
+      ${!detailedItems.length ? `
+        <div class="panel empty-state">
+          <div class="big">🛒</div>
+          <div>${t('Your cart is currently empty.', 'سلة المشتريات فارغة حالياً.')}</div>
+          <div style="margin-top:14px"><button class="btn primary" onclick="go('shop','all')">${t('Browse Products', 'تصفح المنتجات')}</button></div>
+        </div>
+      ` : `
+        <div class="cart-layout">
+          <div class="panel">
+            ${detailedItems.map(item => `
+              <div class="cart-row">
+                <div>
+                  <b>${escapeHtml(prodTitle(item.prod))}</b>
+                  <small>${formatEgp(item.prod.price)} ${t('each', 'للقطعة')} · ${escapeHtml(item.prod.region || 'Global')}</small>
+                </div>
+                <div class="qty">
+                  <button onclick="changeCartQty('${item.id}',-1)">-</button>
+                  <span>${item.qty}</span>
+                  <button onclick="changeCartQty('${item.id}',1)">+</button>
+                </div>
+                <div style="text-align:right">
+                  <b>${formatEgp(item.lineTotal)}</b>
+                  <div><a href="#" onclick="removeFromCart('${item.id}');return false" style="color:var(--danger);font-size:11px">${t('Remove', 'حذف')}</a></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="panel">
+            <h3 style="margin-top:0">${t('Order Summary & Checkout', 'ملخص الطلب وإتمام الشراء')}</h3>
+            <div class="summary-line"><span>${t('Subtotal', 'المجموع الفرعي')}</span><b>${formatEgp(subtotal)}</b></div>
+            <div class="summary-line summary-total"><span>${t('Total', 'الإجمالي')}</span><span>${formatEgp(subtotal)}</span></div>
+
+            <div class="buyer-box">
+              <div class="buyer-grid">
+                <div class="field">
+                  <label>${t('Your Name', 'الاسم')}</label>
+                  <input id="buyerNameInput" type="text" value="${escapeHtml(state.buyerName)}" oninput="state.buyerName=this.value" placeholder="${t('Full name', 'الاسم الكامل')}">
+                </div>
+                <div class="field">
+                  <label>${t('Phone / WhatsApp', 'رقم الهاتف / واتساب')}</label>
+                  <input id="buyerPhoneInput" type="text" value="${escapeHtml(state.buyerPhone)}" oninput="state.buyerPhone=this.value" placeholder="01xxxxxxxxx">
+                </div>
+                <div class="field full">
+                  <label>${t('Payment Method', 'طريقة الدفع')}</label>
+                  <select id="checkoutPaySelect" onchange="state.checkoutPayment=this.value">
+                    <option value="InstaPay" ${state.checkoutPayment === 'InstaPay' ? 'selected' : ''}>InstaPay</option>
+                    <option value="Vodafone Cash" ${state.checkoutPayment === 'Vodafone Cash' ? 'selected' : ''}>Vodafone Cash</option>
+                    <option value="Telda" ${state.checkoutPayment === 'Telda' ? 'selected' : ''}>Telda</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-error" id="checkoutError"></div>
+            </div>
+
+            <div class="detail-actions">
+              <button class="btn primary" style="width:100%" onclick="placeOrder()">${t('Place Order & Send on WhatsApp', 'تأكيد الطلب وإرساله عبر واتساب')}</button>
+            </div>
+          </div>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+async function placeOrder() {
+  const name = (state.buyerName || document.getElementById('buyerNameInput')?.value || '').trim();
+  const phone = (state.buyerPhone || document.getElementById('buyerPhoneInput')?.value || '').trim();
+  const payment = document.getElementById('checkoutPaySelect')?.value || state.checkoutPayment || 'InstaPay';
+  const errEl = document.getElementById('checkoutError');
+
+  if (!name || !phone) {
+    if (errEl) {
+      errEl.textContent = t('Please enter your name and WhatsApp/phone number.', 'يرجى إدخال الاسم ورقم الهاتف أو واتساب.');
+      errEl.classList.add('show');
+    }
+    return;
+  }
+  if (errEl) errEl.classList.remove('show');
+
+  const items = state.cart.map(ci => {
+    const p = state.products.find(x => x.id === ci.id);
+    return p ? { id: p.id, title: prodTitle(p), qty: ci.qty, price: Number(p.price), region: p.region || 'Global' } : null;
+  }).filter(Boolean);
+
+  if (!items.length) return;
+
+  const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const order = {
+    id: 'GH-' + Math.floor(100000 + Math.random() * 900000),
+    date: new Date().toLocaleString(),
+    buyerName: name,
+    buyerPhone: phone,
+    visitor: state.visitorId,
+    payment,
+    total,
+    status: 'pending',
+    items
+  };
+
+  items.forEach(it => {
+    const prod = state.products.find(x => x.id === it.id);
+    if (prod) prod.stock = Math.max(0, Number(prod.stock) - it.qty);
+  });
+
+  state.orders.unshift(order);
+  state.cart = [];
+  saveState();
+  await pushOrderToCloud(order);
+  renderAll();
+  toast(t('Order created!', 'تم إنشاء الطلب!'));
+
+  const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
+  if (wa) {
+    const lines = items.map(i => `• ${i.title} x${i.qty} (${formatEgp(i.price * i.qty)})`).join('\n');
+    const msg = `New Order #${order.id}\nName: ${name}\nPhone: ${phone}\nPayment: ${payment}\n${lines}\nTotal: ${formatEgp(total)}`;
+    window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  }
+}
+
+function openWhatsAppOrder() {
+  const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
+  if (!wa) {
+    toast(t('WhatsApp number is not set yet in Admin.', 'لم يتم ضبط رقم واتساب في لوحة الإدارة بعد.'));
+    return;
+  }
+  window.open(`https://wa.me/${wa}?text=${encodeURIComponent('Hello GHONEMY STORE, I would like to ask about an order.')}`, '_blank', 'noopener');
+}
+
+function toggleSupport(forceState = null) {
+  const panel = document.getElementById('supportPanel');
+  const open = typeof forceState === 'boolean' ? forceState : !panel.classList.contains('open');
+  panel.classList.toggle('open', open);
+  if (open) {
+    renderSupportMessages();
+    setTimeout(() => document.getElementById('supportInput')?.focus(), 50);
+  }
+}
+
+function renderSupportMessages() {
+  const box = document.getElementById('supportMessages');
+  if (!box) return;
+  box.innerHTML = state.chats.map(m => `
+    <div class="support-msg ${m.role === 'user' ? 'user' : ''}">${escapeHtml(m.text)}</div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function buildLocalReply(userText) {
+  const q = userText.toLowerCase();
+  if (q.includes('pay') || q.includes('instapay') || q.includes('vodafone') || q.includes('telda') || q.includes('دفع') || q.includes('انستا')) {
+    return t(
+      'We accept InstaPay, Vodafone Cash, and Telda. Once your order is placed, confirm payment details via WhatsApp to receive your code.',
+      'نقبل الدفع عبر إنستا باي وفودافون كاش وتيلدا. بعد إنشاء الطلب، يتم تأكيد الدفع عبر واتساب لتسليم الكود.'
+    );
+  }
+  const matched = state.products.filter(p =>
+    (p.titleEn || '').toLowerCase().includes(q) ||
+    (p.titleAr || '').toLowerCase().includes(q) ||
+    (p.region || '').toLowerCase().includes(q)
+  ).slice(0, 4);
+  if (matched.length) {
+    return t('Matching items in GHONEMY STORE:\n', 'منتجات مطابقة في المتجر:\n') +
+      matched.map(p => `• ${prodTitle(p)} — ${formatEgp(p.price)} (${p.region || 'Global'})`).join('\n');
+  }
+  return t(
+    `GHONEMY STORE currently lists ${state.products.length} gift cards and digital games in EGP. Tell me which game, card, or region you are looking for!`,
+    `يحتوي متجر GHONEMY STORE حالياً على ${state.products.length} بطاقة ولعبة رقمية بالجنيه المصري. اكتب اسم اللعبة أو البطاقة التي تبحث عنها!`
+  );
+}
+
+async function askGeminiIfConfigured(userText) {
+  const apiKey = (state.settings.aiApiKey || '').trim();
+  if (!apiKey) return null;
+  try {
+    const catalogSummary = state.products.slice(0, 20).map(p => `${p.titleEn} (${p.price} EGP, ${p.region || 'Global'})`).join('; ');
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          role: 'user',
+          parts: [{
+            text: `You are GHONEMY Assistant for GHONEMY STORE in Egypt (payments: InstaPay, Vodafone Cash, Telda; currency: EGP). Sample catalog: ${catalogSummary}. Answer briefly and helpfully in the user's language: ${userText}`
+          }]
+        }]
+      })
+    });
+    const data = await res.json();
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    return reply ? reply.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function sendSupport(e) {
+  e.preventDefault();
+  const input = document.getElementById('supportInput');
+  const text = (input?.value || '').trim();
+  if (!text) return;
+  input.value = '';
+
+  const nowLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const userMsg = { role: 'user', visitor: state.visitorId, text, time: nowLabel };
+  state.chats.push(userMsg);
+  saveState();
+  renderSupportMessages();
+  await pushChatToCloud('user', text, nowLabel);
+
+  let botReply = await askGeminiIfConfigured(text);
+  if (!botReply) botReply = buildLocalReply(text);
+
+  const botLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const botMsg = { role: 'bot', visitor: state.visitorId, text: botReply, time: botLabel };
+  state.chats.push(botMsg);
+  saveState();
+  renderSupportMessages();
+  await pushChatToCloud('bot', botReply, botLabel);
+}
+
+function renderAdmin() {
+  if (!state.adminAuthed) {
+    const isSetup = !state.adminCreds;
+    return `
+      <div class="view">
+        <div class="login-box">
+          <div class="eyebrow">${t('STORE ADMIN', 'إدارة المتجر')}</div>
+          <h1 class="display" style="font-size:34px;margin:6px 0 10px">${isSetup ? t('Set Admin Credentials', 'إعداد بيانات الدخول') : t('Admin Login', 'دخول الإدارة')}</h1>
+          <p class="muted" style="font-size:12px">${isSetup ? t('Create your admin email and password for this browser.', 'أنشئ بريد وكلمة مرور للإدارة في هذا المتصفح.') : t('Sign in to manage products, orders, chats, and settings.', 'سجل الدخول لإدارة المنتجات والطلبات والمحادثات والإعدادات.')}</p>
+          <form onsubmit="handleAdminLogin(event,${isSetup})">
+            <div class="field" style="margin-bottom:10px">
+              <label>${t('Email', 'البريد الإلكتروني')}</label>
+              <input id="adminLoginEmail" type="email" value="${escapeHtml(state.adminCreds?.email || '')}" required>
+            </div>
+            <div class="field" style="margin-bottom:14px">
+              <label>${t('Password', 'كلمة المرور')}</label>
+              <input id="adminLoginPass" type="password" required>
+            </div>
+            <div class="field-error" id="adminLoginErr"></div>
+            <button class="btn primary" style="width:100%" type="submit">${isSetup ? t('Save & Enter Admin', 'حفظ والدخول') : t('Sign In', 'تسجيل الدخول')}</button>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  const totalRevenue = state.orders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + Number(o.total || 0), 0);
+
+  return `
+    <div class="view">
+      <div class="admin-top">
+        <div>
+          <div class="eyebrow">GHONEMY STORE DASHBOARD</div>
+          <h1 class="display" style="font-size:38px;margin:4px 0 0">${t('Admin Panel', 'لوحة التحكم')}</h1>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn small" onclick="pullCloudData(true)">🔄 ${t('Refresh Cloud', 'تحديث السحابة')}</button>
+          <button class="btn small ghost" onclick="logoutAdmin()">${t('Logout', 'تسجيل الخروج')}</button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><small>${t('Products', 'المنتجات')}</small><b>${state.products.length}</b></div>
+        <div class="stat-card"><small>${t('Categories', 'الأقسام')}</small><b>${state.categories.length}</b></div>
+        <div class="stat-card"><small>${t('Orders', 'الطلبات')}</small><b>${state.orders.length}</b></div>
+        <div class="stat-card"><small>${t('Active Sales', 'المبيعات النشطة')}</small><b>${formatEgp(totalRevenue)}</b></div>
+      </div>
+
+      <div class="admin-shell">
+        <aside class="admin-side">
+          <button class="btn small ${state.adminTab === 'orders' ? 'active' : ''}" onclick="state.adminTab='orders';renderAll()">📦 ${t('Orders', 'الطلبات')}</button>
+          <button class="btn small ${state.adminTab === 'products' ? 'active' : ''}" onclick="state.adminTab='products';renderAll()">🎮 ${t('Products', 'المنتجات')}</button>
+          <button class="btn small ${state.adminTab === 'categories' ? 'active' : ''}" onclick="state.adminTab='categories';renderAll()">🗂️ ${t('Categories', 'الأقسام')}</button>
+          <button class="btn small ${state.adminTab === 'chats' ? 'active' : ''}" onclick="state.adminTab='chats';renderAll()">💬 ${t('Chats', 'المحادثات')}</button>
+          <button class="btn small ${state.adminTab === 'settings' ? 'active' : ''}" onclick="state.adminTab='settings';renderAll()">⚙️ ${t('Settings & Cloud', 'الإعدادات والسحابة')}</button>
+        </aside>
+        <section class="admin-main">
+          ${renderAdminTabContent()}
+        </section>
+      </div>
+    </div>
+  `;
+}
+
+function handleAdminLogin(e, isSetup) {
+  e.preventDefault();
+  const email = (document.getElementById('adminLoginEmail')?.value || '').trim();
+  const pass = document.getElementById('adminLoginPass')?.value || '';
+  const errEl = document.getElementById('adminLoginErr');
+  const passHash = hashPassword(pass);
+
+  if (isSetup) {
+    state.adminCreds = { email, passHash };
+    state.adminAuthed = true;
+    sessionStorage.setItem(STORAGE_KEYS.adminSession, '1');
+    saveState();
+    renderAll();
+    return;
+  }
+
+  if (state.adminCreds && state.adminCreds.email.toLowerCase() === email.toLowerCase() && state.adminCreds.passHash === passHash) {
+    state.adminAuthed = true;
+    sessionStorage.setItem(STORAGE_KEYS.adminSession, '1');
+    renderAll();
+  } else if (errEl) {
+    errEl.textContent = t('Invalid email or password.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+    errEl.classList.add('show');
+  }
+}
+
+function logoutAdmin() {
+  state.adminAuthed = false;
+  sessionStorage.removeItem(STORAGE_KEYS.adminSession);
+  renderAll();
+}
+
+function renderAdminTabContent() {
+  if (state.adminTab === 'orders') {
+    if (!state.orders.length) {
+      return `<div class="panel empty-state"><div class="big">📦</div><div>${t('No orders yet.', 'لا توجد طلبات حتى الآن.')}</div></div>`;
+    }
+    return `
+      <div class="panel">
+        <h3 style="margin-top:0">${t('Orders', 'الطلبات')} (${state.orders.length})</h3>
+        ${state.orders.map((o, idx) => `
+          <div class="admin-item" style="grid-template-columns:1fr auto">
+            <div>
+              <b>#${escapeHtml(o.id)} · ${escapeHtml(o.buyerName || 'Customer')}</b>
+              <small>${escapeHtml(o.date || '')} · ${escapeHtml(o.buyerPhone || '')} · ${escapeHtml(o.payment || '')} · <b>${formatEgp(o.total)}</b></small>
+              <small>${(o.items || []).map(i => `${escapeHtml(i.title)} x${i.qty}`).join(', ')}</small>
+            </div>
+            <div class="admin-actions">
+              <span class="badge-status ${escapeHtml(o.status || 'pending')}">${escapeHtml(o.status || 'pending')}</span>
+              <select onchange="changeOrderStatus(${idx},this.value)" style="background:#090b12;color:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px">
+                <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>pending</option>
+                <option value="paid" ${o.status === 'paid' ? 'selected' : ''}>paid</option>
+                <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>delivered</option>
+                <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>cancelled</option>
+              </select>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  if (state.adminTab === 'products') {
+    const editing = state.editingProdId ? state.products.find(p => p.id === state.editingProdId) : null;
+    return `
+      <div class="panel" style="margin-bottom:16px">
+        <h3 style="margin-top:0">${editing ? t('Edit Product', 'تعديل منتج') : t('Add New Product', 'إضافة منتج جديد')}</h3>
+        <form class="form-grid" onsubmit="saveProduct(event)">
+          <div class="field">
+            <label>${t('Title (English)', 'الاسم (إنجليزي)')}</label>
+            <input id="prodTitleEn" type="text" value="${escapeHtml(editing?.titleEn || '')}" required>
+          </div>
+          <div class="field">
+            <label>${t('Title (Arabic)', 'الاسم (عربي)')}</label>
+            <input id="prodTitleAr" type="text" value="${escapeHtml(editing?.titleAr || '')}">
+          </div>
+          <div class="field">
+            <label>${t('Category', 'القسم')}</label>
+            <select id="prodCat">
+              ${state.categories.map(c => `<option value="${c.id}" ${(editing?.catId || state.categories[0]?.id) === c.id ? 'selected' : ''}>${escapeHtml(catName(c))}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>${t('Region', 'المنطقة')}</label>
+            <input id="prodRegion" type="text" value="${escapeHtml(editing?.region || 'Global')}" placeholder="USA, Turkey, Global">
+          </div>
+          <div class="field">
+            <label>${t('Price (EGP)', 'السعر (جنيه)')}</label>
+            <input id="prodPrice" type="number" min="0" step="1" value="${editing ? Number(editing.price) : ''}" required>
+          </div>
+          <div class="field">
+            <label>${t('Stock', 'الكمية')}</label>
+            <input id="prodStock" type="number" min="0" step="1" value="${editing ? Number(editing.stock) : 15}" required>
+          </div>
+          <div class="field full">
+            <label>${t('Image URL or Data URI', 'رابط الصورة')}</label>
+            <input id="prodImage" type="text" value="${escapeHtml(editing?.image || '')}" placeholder="https://... or leave blank for auto card">
+          </div>
+          <div class="field full">
+            <label>${t('Description', 'الوصف')}</label>
+            <textarea id="prodDesc">${escapeHtml(editing?.desc || '')}</textarea>
+          </div>
+          <div class="field full">
+            <label class="checkline"><input id="prodFeatured" type="checkbox" ${editing?.featured ? 'checked' : ''}> ${t('Featured on Home', 'مميز في الصفحة الرئيسية')}</label>
+          </div>
+          <div class="field full" style="flex-direction:row;gap:8px;flex-wrap:wrap">
+            <button class="btn primary" type="submit">${editing ? t('Update Product', 'تحديث المنتج') : t('Save Product', 'حفظ المنتج')}</button>
+            ${editing ? `<button class="btn ghost" type="button" onclick="state.editingProdId=null;renderAll()">${t('Cancel', 'إلغاء')}</button>` : ''}
+            <button class="btn small" type="button" onclick="resetDefaultData()">↻ ${t('Load All 30 Starter Items', 'تحميل الـ 30 منتج الأساسي')}</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0">${t('Catalog', 'الكتالوج')} (${state.products.length})</h3>
+        ${state.products.map(p => {
+          const cat = state.categories.find(c => c.id === p.catId);
+          return `
+            <div class="admin-item">
+              ${p.image ? `<img class="cat-thumb" src="${escapeHtml(p.image)}" alt="">` : `<div class="cat-thumb" style="display:grid;place-items:center">🎮</div>`}
+              <div>
+                <b>${escapeHtml(prodTitle(p))}</b>
+                <small>${escapeHtml(cat ? catName(cat) : p.catId)} · ${escapeHtml(p.region || 'Global')} · <b>${formatEgp(p.price)}</b> · ${t('Stock', 'المخزون')}: ${p.stock}</small>
+              </div>
+              <div class="admin-actions">
+                <button class="btn small" onclick="state.editingProdId='${p.id}';renderAll()">${t('Edit', 'تعديل')}</button>
+                <button class="btn small danger" onclick="deleteProduct('${p.id}')">${t('Delete', 'حذف')}</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  if (state.adminTab === 'categories') {
+    const editing = state.editingCatId ? state.categories.find(c => c.id === state.editingCatId) : null;
+    return `
+      <div class="panel" style="margin-bottom:16px">
+        <h3 style="margin-top:0">${editing ? t('Edit Category', 'تعديل قسم') : t('Add Category', 'إضافة قسم')}</h3>
+        <form class="form-grid" onsubmit="saveCategory(event)">
+          <div class="field">
+            <label>${t('Name (English)', 'الاسم (إنجليزي)')}</label>
+            <input id="catNameEn" type="text" value="${escapeHtml(editing?.nameEn || '')}" required>
+          </div>
+          <div class="field">
+            <label>${t('Name (Arabic)', 'الاسم (عربي)')}</label>
+            <input id="catNameAr" type="text" value="${escapeHtml(editing?.nameAr || '')}">
+          </div>
+          <div class="field">
+            <label>${t('Icon Emoji', 'أيقونة')}</label>
+            <input id="catIcon" type="text" value="${escapeHtml(editing?.icon || '🎮')}">
+          </div>
+          <div class="field">
+            <label>${t('Image URL', 'رابط صورة القسم')}</label>
+            <input id="catImage" type="text" value="${escapeHtml(editing?.image || '')}">
+          </div>
+          <div class="field full" style="flex-direction:row;gap:8px">
+            <button class="btn primary" type="submit">${editing ? t('Update Category', 'تحديث القسم') : t('Add Category', 'إضافة القسم')}</button>
+            ${editing ? `<button class="btn ghost" type="button" onclick="state.editingCatId=null;renderAll()">${t('Cancel', 'إلغاء')}</button>` : ''}
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0">${t('Categories', 'الأقسام')} (${state.categories.length})</h3>
+        ${state.categories.map(c => `
+          <div class="admin-item">
+            ${c.image ? `<img class="cat-thumb" src="${escapeHtml(c.image)}" alt="">` : `<div class="cat-thumb" style="display:grid;place-items:center">${escapeHtml(c.icon || '🎮')}</div>`}
+            <div>
+              <b>${escapeHtml(catName(c))}</b>
+              <small>ID: ${escapeHtml(c.id)}</small>
+            </div>
+            <div class="admin-actions">
+              <button class="btn small" onclick="state.editingCatId='${c.id}';renderAll()">${t('Edit', 'تعديل')}</button>
+              <button class="btn small danger" onclick="deleteCategory('${c.id}')">${t('Delete', 'حذف')}</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  if (state.adminTab === 'chats') {
+    return `
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+          <h3 style="margin:0">${t('Chat Logs', 'سجل المحادثات')} (${state.chats.length})</h3>
+          <button class="btn small danger" onclick="clearChats()">${t('Clear Chats', 'مسح المحادثات')}</button>
+        </div>
+        ${state.chats.map(m => `
+          <div class="chat-log-item ${m.role === 'user' ? 'user' : ''}">
+            <small><b>${escapeHtml(m.role.toUpperCase())}</b> · ${escapeHtml(m.visitor || '')} · ${escapeHtml(m.time || '')}</small>
+            <div>${escapeHtml(m.text)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="panel">
+      <h3 style="margin-top:0">${t('Store Settings & Cloud Sync', 'إعدادات المتجر والمزامنة')}</h3>
+      <form class="form-grid" onsubmit="saveSettings(event)">
+        <div class="field">
+          <label>${t('WhatsApp Number (with country code)', 'رقم واتساب (مع كود الدولة)')}</label>
+          <input id="setWhatsapp" type="text" value="${escapeHtml(state.settings.whatsapp || '')}" placeholder="2010xxxxxxxxx">
+        </div>
+        <div class="field">
+          <label>${t('Top Bar Badge', 'شريط العنوان')}</label>
+          <input id="setTopBadge" type="text" value="${escapeHtml(state.settings.topBadge || '')}">
+        </div>
+        <div class="field">
+          <label>Supabase Project URL</label>
+          <input id="setSbUrl" type="text" value="${escapeHtml(state.settings.supabaseUrl || '')}" placeholder="https://xxxx.supabase.co">
+        </div>
+        <div class="field">
+          <label>Supabase Anon Public Key</label>
+          <input id="setSbKey" type="text" value="${escapeHtml(state.settings.supabaseKey || '')}" placeholder="eyJ...">
+        </div>
+        <div class="field full">
+          <label>Gemini API Key (Optional)</label>
+          <input id="setAiKey" type="password" value="${escapeHtml(state.settings.aiApiKey || '')}">
+        </div>
+        <div class="field full" style="flex-direction:row;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" type="submit">${t('Save Settings', 'حفظ الإعدادات')}</button>
+        </div>
+      </form>
+    </div>
+  `;
+}
+
+async function changeOrderStatus(idx, newStatus) {
+  const order = state.orders[idx];
+  if (!order) return;
+  order.status = newStatus;
+  saveState();
+  await updateOrderStatusInCloud(order, newStatus);
+  renderAll();
+  toast(t('Order status updated.', 'تم تحديث حالة الطلب.'));
+}
+
+function saveProduct(e) {
+  e.preventDefault();
+  const titleEn = document.getElementById('prodTitleEn').value.trim();
+  const titleAr = (document.getElementById('prodTitleAr').value || '').trim() || titleEn;
+  const catId = document.getElementById('prodCat').value;
+  const region = (document.getElementById('prodRegion').value || 'Global').trim();
+  const price = Number(document.getElementById('prodPrice').value || 0);
+  const stock = Number(document.getElementById('prodStock').value || 0);
+  const image = (document.getElementById('prodImage').value || '').trim();
+  const desc = (document.getElementById('prodDesc').value || '').trim();
+  const featured = document.getElementById('prodFeatured').checked;
+
+  if (state.editingProdId) {
+    const idx = state.products.findIndex(p => p.id === state.editingProdId);
+    if (idx !== -1) {
+      state.products[idx] = { ...state.products[idx], titleEn, titleAr, catId, region, price, stock, image, desc, featured };
+    }
+    state.editingProdId = null;
+  } else {
+    state.products.unshift({
+      id: 'p_' + Date.now(),
+      titleEn,
+      titleAr,
+      catId,
+      region,
+      price,
+      stock,
+      image,
+      desc,
+      featured
+    });
+  }
+  saveState();
+  renderAll();
+  toast(t('Product saved!', 'تم حفظ المنتج!'));
+}
+
+function deleteProduct(id) {
+  state.products = state.products.filter(p => p.id !== id);
+  state.cart = state.cart.filter(c => c.id !== id);
+  saveState();
+  renderAll();
+  toast(t('Product deleted.', 'تم حذف المنتج.'));
+}
+
+function saveCategory(e) {
+  e.preventDefault();
+  const nameEn = document.getElementById('catNameEn').value.trim();
+  const nameAr = (document.getElementById('catNameAr').value || '').trim() || nameEn;
+  const icon = (document.getElementById('catIcon').value || '🎮').trim();
+  const image = (document.getElementById('catImage').value || '').trim();
+
+  if (state.editingCatId) {
+    const idx = state.categories.findIndex(c => c.id === state.editingCatId);
+    if (idx !== -1) {
+      state.categories[idx] = { ...state.categories[idx], nameEn, nameAr, icon, image };
+    }
+    state.editingCatId = null;
+  } else {
+    state.categories.push({
+      id: 'cat_' + Date.now(),
+      nameEn,
+      nameAr,
+      icon,
+      image
+    });
+  }
+  saveState();
+  renderAll();
+  toast(t('Category saved!', 'تم حفظ القسم!'));
+}
+
+function deleteCategory(id) {
+  if (state.categories.length <= 1) {
+    toast(t('Keep at least one category.', 'يجب الإبقاء على قسم واحد على الأقل.'));
+    return;
+  }
+  state.categories = state.categories.filter(c => c.id !== id);
+  saveState();
+  renderAll();
+  toast(t('Category deleted.', 'تم حذف القسم.'));
+}
+
+async function clearChats() {
+  state.chats = structuredClone(DEFAULT_CHATS);
+  saveState();
+  await clearChatsInCloud();
+  renderAll();
+  renderSupportMessages();
+  toast(t('Chats cleared.', 'تم مسح المحادثات.'));
+}
+
+async function saveSettings(e) {
+  e.preventDefault();
+  state.settings.whatsapp = (document.getElementById('setWhatsapp').value || '').trim();
+  state.settings.topBadge = (document.getElementById('setTopBadge').value || DEFAULT_SETTINGS.topBadge).trim();
+  state.settings.supabaseUrl = (document.getElementById('setSbUrl').value || '').trim();
+  state.settings.supabaseKey = (document.getElementById('setSbKey').value || '').trim();
+  state.settings.aiApiKey = (document.getElementById('setAiKey').value || '').trim();
+  saveState();
+  await initSupabase(true);
+  renderAll();
+}
+
+function renderAll() {
+  applyChrome();
+  const app = document.getElementById('app');
+  if (!app) return;
+  if (state.view === 'shop') app.innerHTML = renderShop();
+  else if (state.view === 'detail') app.innerHTML = renderDetail();
+  else if (state.view === 'cart') app.innerHTML = renderCart();
+  else if (state.view === 'admin') app.innerHTML = renderAdmin();
+  else app.innerHTML = renderHome();
+}
+
+window.addEventListener('hashchange', () => {
+  if (window.location.hash === '#admin') {
+    state.view = 'admin';
+    renderAll();
+  }
+});
+
+renderAll();
+initSupabase(false);
+</script>
+</body>
+</html>

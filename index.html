@@ -72,6 +72,13 @@
 .gc-panel-head h2{margin:0;font-size:24px;font-weight:800}
 .gc-see-all{font-size:12px;font-weight:700;color:#b6a0ff;display:inline-flex;align-items:center;gap:4px}
 .gc-see-all:hover{color:#fff}
+.gc-coverage-note{display:flex;align-items:center;gap:14px;margin:0 0 22px;padding:16px 18px;border:1px solid rgba(99,155,255,.2);border-radius:16px;background:linear-gradient(115deg,rgba(37,99,235,.12),rgba(15,23,42,.45));}
+.gc-coverage-note .gc-coverage-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(59,130,246,.16);font-size:21px;flex:0 0 auto}
+.gc-coverage-note div:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+.gc-coverage-note strong{font-size:14px;color:var(--text,#fff)}
+.gc-coverage-note span{font-size:12px;line-height:1.55;color:var(--muted,#aab4c5)}
+.gc-coverage-note>b{font-size:12px;white-space:nowrap;padding:7px 10px;border-radius:999px;background:rgba(59,130,246,.15);color:#93c5fd}
+@media(max-width:600px){.gc-coverage-note{align-items:flex-start;gap:10px;padding:13px}.gc-coverage-note>b{font-size:10px;padding:6px 8px}}
 .gc-regions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .gc-region-btn{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#151825;color:#eef1ff;font-weight:700;font-size:13px;text-align:left;transition:.18s}
 .gc-region-btn:hover{border-color:#7862c4;background:#1b1f31;transform:translateY(-1px)}
@@ -585,16 +592,47 @@ const GIFT_CARD_BRANDS = [
     regions: [
       { id: 'USA', label: 'USA', flag: '🇺🇸' },
       { id: 'UAE', label: 'UAE', flag: '🇦🇪' },
-      { id: 'KSA', label: 'KSA', flag: '🇸🇦' },
-      { id: 'UK', label: 'UK', flag: '🇬🇧' },
+      { id: 'KSA', label: 'Saudi Arabia', flag: '🇸🇦' },
+      { id: 'UK', label: 'United Kingdom', flag: '🇬🇧' },
       { id: 'Turkey', label: 'Turkey', flag: '🇹🇷' },
       { id: 'Kuwait', label: 'Kuwait', flag: '🇰🇼' },
       { id: 'Qatar', label: 'Qatar', flag: '🇶🇦' },
       { id: 'Bahrain', label: 'Bahrain', flag: '🇧🇭' },
+      { id: 'Oman', label: 'Oman', flag: '🇴🇲' },
       { id: 'Lebanon', label: 'Lebanon', flag: '🇱🇧' },
       { id: 'Canada', label: 'Canada', flag: '🇨🇦' },
       { id: 'France', label: 'France', flag: '🇫🇷' },
-      { id: 'Oman', label: 'Oman', flag: '🇴🇲' }
+      { id: 'Germany', label: 'Germany', flag: '🇩🇪' },
+      { id: 'Italy', label: 'Italy', flag: '🇮🇹' },
+      { id: 'Japan', label: 'Japan', flag: '🇯🇵' },
+      { id: 'Australia', label: 'Australia', flag: '🇦🇺' },
+      { id: 'New Zealand', label: 'New Zealand', flag: '🇳🇿' },
+      { id: 'South Africa', label: 'South Africa', flag: '🇿🇦' },
+      { id: 'Brazil', label: 'Brazil', flag: '🇧🇷' },
+      { id: 'Thailand', label: 'Thailand', flag: '🇹🇭' },
+      { id: 'Czech Republic', label: 'Czech Republic', flag: '🇨🇿' },
+      { id: 'Colombia', label: 'Colombia', flag: '🇨🇴' },
+      { id: 'Austria', label: 'Austria', flag: '🇦🇹' },
+      { id: 'Greece', label: 'Greece', flag: '🇬🇷' },
+      { id: 'Argentina', label: 'Argentina', flag: '🇦🇷' },
+      { id: 'Singapore', label: 'Singapore', flag: '🇸🇬' },
+      { id: 'Belgium', label: 'Belgium', flag: '🇧🇪' },
+      { id: 'Norway', label: 'Norway', flag: '🇳🇴' },
+      { id: 'Spain', label: 'Spain', flag: '🇪🇸' },
+      { id: 'Poland', label: 'Poland', flag: '🇵🇱' },
+      { id: 'Finland', label: 'Finland', flag: '🇫🇮' },
+      { id: 'Malaysia', label: 'Malaysia', flag: '🇲🇾' },
+      { id: 'Netherlands', label: 'Netherlands', flag: '🇳🇱' },
+      { id: 'Indonesia', label: 'Indonesia', flag: '🇮🇩' },
+      { id: 'Taiwan', label: 'Taiwan', flag: '🇹🇼' },
+      { id: 'Romania', label: 'Romania', flag: '🇷🇴' },
+      { id: 'Slovakia', label: 'Slovakia', flag: '🇸🇰' },
+      { id: 'Mexico', label: 'Mexico', flag: '🇲🇽' },
+      { id: 'Croatia', label: 'Croatia', flag: '🇭🇷' },
+      { id: 'Hungary', label: 'Hungary', flag: '🇭🇺' },
+      { id: 'Hong Kong', label: 'Hong Kong', flag: '🇭🇰' },
+      { id: 'Switzerland', label: 'Switzerland', flag: '🇨🇭' },
+      { id: 'India', label: 'India', flag: '🇮🇳' }
     ]
   }
 ];
@@ -641,6 +679,15 @@ function renderGiftCardsHub() {
           <small>${t('Every brand and region in EGP · Select a brand on the left and a region on the right', 'اختر العلامة التجارية من اليسار والمنطقة من اليمين بالأسعار بالجنيه')}</small>
         </div>
         <button class="btn small primary" onclick="go('shop','all')">${t('Shop all products', 'عرض كل المنتجات')} →</button>
+      </div>
+
+      <div class="gc-coverage-note">
+        <div class="gc-coverage-icon">🌍</div>
+        <div>
+          <strong>${t('Explore PlayStation Store regions', 'استكشف مناطق متجر بلايستيشن')}</strong>
+          <span>${t('Choose the country that matches your PSN account. New regions and denominations are added as supplier listings are verified.', 'اختر الدولة المطابقة لحسابك. نضيف المناطق والفئات بعد التأكد من بيانات المورد.')}</span>
+        </div>
+        <b>43 ${t('regions', 'منطقة')}</b>
       </div>
 
       <div class="gc-layout">

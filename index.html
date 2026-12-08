@@ -371,8 +371,8 @@ const DEFAULT_SETTINGS = {
   aiApiKey: '',
   topBadge: 'LEVEL UP YOUR GAME',
   topSub: 'PlayStation Network Gift Cards · Multiple Regions',
-  topRight: 'Fast WhatsApp support · Prices in EGP',
-  footerDesc: 'PlayStation Network gift cards for multiple regions, with clear EGP pricing and WhatsApp support.'
+  topRight: 'PSN wallet codes · Prices in EGP',
+  footerDesc: 'PlayStation Network wallet gift cards for multiple regions, with clear EGP pricing and WhatsApp support.'
 };
 
 const DEFAULT_CATEGORIES = [
@@ -381,20 +381,7 @@ const DEFAULT_CATEGORIES = [
   { id: 'psn-ksa', nameEn: 'PlayStation Gift Cards (KSA)', nameAr: 'بطاقات بلايستيشن (سعودي)', icon: '🇸🇦', image: makeArtPhoto('PSN KSA', '#059669', '#064e3b', 'PLAYSTATION KSA') },
   { id: 'psn-uk', nameEn: 'PlayStation Gift Cards (UK)', nameAr: 'بطاقات بلايستيشن (بريطاني)', icon: '🇬🇧', image: makeArtPhoto('PSN UK', '#2563eb', '#1e1b4b', 'PLAYSTATION UK') },
   { id: 'psn-turkey', nameEn: 'PlayStation Gift Cards (Turkey)', nameAr: 'بطاقات بلايستيشن (تركي)', icon: '🇹🇷', image: makeArtPhoto('PSN TURKEY', '#dc2626', '#450a0a', 'PLAYSTATION TR') },
-  { id: 'psn-gulf', nameEn: 'PSN Gulf & Other Regions', nameAr: 'بلايستيشن الخليج ومناطق أخرى', icon: '🌍', image: makeArtPhoto('PSN REGIONS', '#4f46e5', '#0f172a', 'KW · QA · BH · LB · CA · FR · OM') },
-  { id: 'ps-plus', nameEn: 'PlayStation Plus', nameAr: 'بلايستيشن بلس', icon: '⭐', image: makeArtPhoto('PS PLUS', '#eab308', '#78350f', 'SUBSCRIPTION') },
-  { id: 'xbox', nameEn: 'Xbox Gift Cards & Subscriptions', nameAr: 'بطاقات واشتراكات إكس بوكس', icon: '🟩', image: makeArtPhoto('XBOX', '#16a34a', '#064e3b', 'GAME PASS & CODES') },
-  { id: 'steam', nameEn: 'Steam Gift Cards', nameAr: 'بطاقات ستيم', icon: '🖥️', image: makeArtPhoto('STEAM', '#2563eb', '#0f172a', 'PC GAMING') },
-  { id: 'nintendo', nameEn: 'Nintendo eShop', nameAr: 'نينتندو إي شوب', icon: '🍄', image: makeArtPhoto('NINTENDO', '#e11d48', '#4c0519', 'ESHOP') },
-  { id: 'apple', nameEn: 'Apple & iTunes', nameAr: 'آبل وآيتونز', icon: '🍎', image: makeArtPhoto('APPLE ITUNES', '#ec4899', '#311042', 'APP & MEDIA') },
-  { id: 'google-play', nameEn: 'Google Play', nameAr: 'جوجل بلاي', icon: '▶️', image: makeArtPhoto('GOOGLE PLAY', '#06b6d4', '#0f172a', 'ANDROID & GAMES') },
-  { id: 'amazon', nameEn: 'Amazon Gift Cards', nameAr: 'بطاقات أمازون', icon: '📦', image: makeArtPhoto('AMAZON', '#f59e0b', '#1e293b', 'SHOPPING CARD') },
-  { id: 'roblox', nameEn: 'Roblox', nameAr: 'روبلوكس', icon: '🧱', image: makeArtPhoto('ROBLOX', '#ef4444', '#18181b', 'ROBUX') },
-  { id: 'pubg', nameEn: 'PUBG Mobile UC', nameAr: 'شدات ببجي موبايل', icon: '🎯', image: makeArtPhoto('PUBG UC', '#d97706', '#292524', 'MOBILE TOP-UP') },
-  { id: 'freefire', nameEn: 'Free Fire Diamonds', nameAr: 'جواهر فري فاير', icon: '🔥', image: makeArtPhoto('FREE FIRE', '#f97316', '#431407', 'DIAMONDS') },
-  { id: 'valorant', nameEn: 'Valorant Points', nameAr: 'نقاط فالورانت', icon: '💥', image: makeArtPhoto('VALORANT', '#f43f5e', '#1e1b4b', 'VP TOP-UP') },
-  { id: 'eafc', nameEn: 'EA SPORTS FC Points', nameAr: 'نقاط EA SPORTS FC', icon: '⚽', image: makeArtPhoto('EA FC POINTS', '#10b981', '#064e3b', 'FOOTBALL') },
-  { id: 'games', nameEn: 'Digital Games', nameAr: 'ألعاب رقمية', icon: '🕹️', image: makeArtPhoto('DIGITAL GAMES', '#7c3aed', '#1e1b4b', 'PC & CONSOLE KEYS') }
+  { id: 'psn-gulf', nameEn: 'PSN Gulf & Other Regions', nameAr: 'بلايستيشن الخليج ومناطق أخرى', icon: '🌍', image: makeArtPhoto('PSN REGIONS', '#4f46e5', '#0f172a', 'KW · QA · BH · LB · CA · FR · OM') }
 ];
 
 const REGION_STYLE = {
@@ -499,7 +486,7 @@ const DEFAULT_PRODUCTS = [
 ];
 
 const DEFAULT_CHATS = [
-  { role: 'bot', visitor: 'System', text: 'Hey! Ask me anything about PSN/Xbox/Steam/FC Points, prices in EGP, InstaPay/Vodafone Cash/Telda, or orders.', time: 'Welcome' }
+  { role: 'bot', visitor: 'System', text: 'Welcome to GHONEMY STORE! Ask me about PSN gift cards, regions, prices in EGP, payment options, or an order.', time: 'Welcome' }
 ];
 
 function getVisitorId() {
@@ -526,8 +513,8 @@ let state = {
   view: window.location.hash === '#admin' ? 'admin' : 'home',
   lang: localStorage.getItem(STORAGE_KEYS.lang) || 'en',
   settings: { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_KEYS.settings, DEFAULT_SETTINGS) },
-  categories: loadJson(STORAGE_KEYS.cats, DEFAULT_CATEGORIES),
-  products: loadJson(STORAGE_KEYS.products, DEFAULT_PRODUCTS),
+  categories: loadJson(STORAGE_KEYS.cats, DEFAULT_CATEGORIES).filter(c => /^psn-/.test(String(c.id || ''))),
+  products: loadJson(STORAGE_KEYS.products, DEFAULT_PRODUCTS).filter(p => /^psn-/.test(String(p.catId || '')) && /psn|playstation/i.test(String(p.titleEn || ''))),
   orders: loadJson(STORAGE_KEYS.orders, []),
   cart: loadJson(STORAGE_KEYS.cart, []),
   chats: loadJson(STORAGE_KEYS.chats, DEFAULT_CHATS),
@@ -553,10 +540,10 @@ if (!state.settings.supabaseKey) state.settings.supabaseKey = DEFAULT_SETTINGS.s
 const GIFT_CARD_BRANDS = [
   {
     id: 'playstation',
-    nameEn: 'PlayStation',
-    nameAr: 'بلايستيشن',
+    nameEn: 'PlayStation Gift Cards',
+    nameAr: 'بطاقات بلايستيشن',
     color: '#3b82f6',
-    keywords: ['psn', 'playstation', 'ps plus', 'ps4', 'ps5'],
+    keywords: ['psn', 'playstation'],
     regions: [
       { id: 'USA', label: 'USA', flag: '🇺🇸' },
       { id: 'UAE', label: 'UAE', flag: '🇦🇪' },
@@ -571,101 +558,6 @@ const GIFT_CARD_BRANDS = [
       { id: 'France', label: 'France', flag: '🇫🇷' },
       { id: 'Oman', label: 'Oman', flag: '🇴🇲' }
     ]
-  },
-  {
-    id: 'xbox',
-    nameEn: 'Xbox',
-    nameAr: 'إكس بوكس',
-    color: '#22c55e',
-    keywords: ['xbox', 'game pass', 'fc 26', 'fc26', 'gears', 'forza', 'modern warfare', 'minecraft dungeons'],
-    regions: [
-      { id: 'Global', label: 'Global', flag: '🌐' },
-      { id: 'USA', label: 'USA', flag: '🇺🇸' },
-      { id: 'Turkey', label: 'Turkey', flag: '🇹🇷' },
-      { id: 'UK', label: 'UK', flag: '🇬🇧' }
-    ]
-  },
-  {
-    id: 'nintendo',
-    nameEn: 'Nintendo',
-    nameAr: 'نينتندو',
-    color: '#f43f5e',
-    keywords: ['nintendo', 'eshop', 'switch'],
-    regions: [
-      { id: 'USA', label: 'USA', flag: '🇺🇸' },
-      { id: 'Global', label: 'Global', flag: '🌐' },
-      { id: 'UK', label: 'UK', flag: '🇬🇧' }
-    ]
-  },
-  {
-    id: 'steam',
-    nameEn: 'Steam',
-    nameAr: 'ستيم',
-    color: '#38bdf8',
-    keywords: ['steam', 'supermarket simulator', 'hello neighbor', 'days gone', 'sifu', 'spider-man', 'ratchet', "no man's sky", 'returnal'],
-    regions: [
-      { id: 'USA', label: 'USA', flag: '🇺🇸' },
-      { id: 'Turkey', label: 'Turkey', flag: '🇹🇷' },
-      { id: 'Global', label: 'Global', flag: '🌐' }
-    ]
-  },
-  {
-    id: 'apple',
-    nameEn: 'Apple iTunes',
-    nameAr: 'آبل وآيتونز',
-    color: '#e5e7eb',
-    keywords: ['apple', 'itunes', 'app store'],
-    regions: [
-      { id: 'USA', label: 'USA', flag: '🇺🇸' },
-      { id: 'UAE', label: 'UAE', flag: '🇦🇪' },
-      { id: 'KSA', label: 'KSA', flag: '🇸🇦' }
-    ]
-  },
-  {
-    id: 'google',
-    nameEn: 'Google Play',
-    nameAr: 'جوجل بلاي',
-    color: '#16a34a',
-    keywords: ['google play', 'android'],
-    regions: [
-      { id: 'USA', label: 'USA', flag: '🇺🇸' },
-      { id: 'Global', label: 'Global', flag: '🌐' }
-    ]
-  },
-  {
-    id: 'amazon',
-    nameEn: 'Amazon',
-    nameAr: 'أمازون',
-    color: '#f59e0b',
-    keywords: ['amazon'],
-    regions: [
-      { id: 'USA', label: 'USA', flag: '🇺🇸' },
-      { id: 'UAE', label: 'UAE', flag: '🇦🇪' },
-      { id: 'KSA', label: 'KSA', flag: '🇸🇦' }
-    ]
-  },
-  {
-    id: 'topups',
-    nameEn: 'Game top-ups',
-    nameAr: 'شحن الألعاب',
-    color: '#eab308',
-    keywords: ['roblox', 'robux', 'valorant', 'fortnite', 'v-bucks', 'pubg', 'free fire', 'fc points'],
-    regions: [
-      { id: 'Global', label: 'Global', flag: '🌐' },
-      { id: 'USA', label: 'USA', flag: '🇺🇸' }
-    ]
-  },
-  {
-    id: 'pc',
-    nameEn: 'PC digital',
-    nameAr: 'ألعاب ومنصات PC',
-    color: '#f59e0b',
-    keywords: ['steam', 'razer', 'fortnite', 'forza', 'pc'],
-    regions: [
-      { id: 'Global', label: 'Global', flag: '🌐' },
-      { id: 'USA', label: 'USA', flag: '🇺🇸' },
-      { id: 'Turkey', label: 'Turkey', flag: '🇹🇷' }
-    ]
   }
 ];
 
@@ -675,7 +567,7 @@ function getGiftHubBrand() {
 
 function getGiftHubProducts() {
   const brand = getGiftHubBrand();
-  const byBrand = state.products.filter(p => {
+  const byBrand = state.products.filter(p => /^psn-/.test(String(p.catId || '')) && /psn|playstation/i.test(String(p.titleEn || ''))).filter(p => {
     const hay = `${p.titleEn || ''} ${p.titleAr || ''} ${p.catId || ''} ${p.desc || ''}`.toLowerCase();
     return brand.keywords.some(kw => hay.includes(kw));
   });
@@ -833,13 +725,13 @@ async function pullCloudData(rerender = true) {
     const { data: categoryRow, error: categoryError } = await sbClient
       .from('store_settings').select('value').eq('key', 'categories').maybeSingle();
     if (!categoryError && Array.isArray(categoryRow?.value) && categoryRow.value.length) {
-      state.categories = categoryRow.value;
+      state.categories = categoryRow.value.filter(c => /^psn-/.test(String(c.id || '')));
       localStorage.setItem(STORAGE_KEYS.cats, JSON.stringify(state.categories));
     }
     const { data: cloudProducts, error: productError } = await sbClient
       .from('products').select('*').eq('is_active', true).order('sort_order', { ascending: true });
     if (!productError && Array.isArray(cloudProducts) && cloudProducts.length) {
-      state.products = cloudProducts.map(row => {
+      state.products = cloudProducts.filter(row => /^psn-/.test(String(row.category || '')) && /psn|playstation/i.test(String(row.name || ''))).map(row => {
         const title = row.name || 'Digital product';
         const region = row.region || 'Global';
         const style = REGION_STYLE[region] || REGION_STYLE.Global;
@@ -1101,14 +993,14 @@ function renderHome() {
     <section class="hero">
       <div class="hero-box">
         <div class="hero-copy">
-          <div class="eyebrow">${t('DIGITAL GAMING STORE · EGYPT', 'متجر ألعاب رقمية · مصر')}</div>
-          <h1 class="display">${t('GET YOUR CODES <em>FAST</em>', 'اشحن ألعابك <em>بسرعة</em>')}</h1>
+          <div class="eyebrow">${t('PLAYSTATION GIFT CARD STORE · EGYPT', 'متجر ألعاب رقمية · مصر')}</div>
+          <h1 class="display">${t('TOP UP YOUR PSN WALLET <em>FAST</em>', 'اشحن ألعابك <em>بسرعة</em>')}</h1>
           <p>${t(
-            'Gift cards, subscriptions, and game top-ups with clear EGP prices. Confirm availability and payment details with us on WhatsApp.',
+            'PlayStation Store wallet gift cards for multiple account regions, with clear prices in Egyptian pounds. Choose your region and denomination, then confirm your order on WhatsApp.',
             'بطاقات هدايا واشتراكات وشحن ألعاب بأسعار واضحة بالجنيه. أكد التوفر وتفاصيل الدفع معنا عبر واتساب.'
           )}</p>
           <div class="hero-actions">
-            <button class="btn primary" onclick="go('giftcards')">${t('Gift Cards Hub', 'بطاقات الهدايا')}</button>
+            <button class="btn primary" onclick="go('giftcards')">${t('Shop PSN Cards', 'بطاقات الهدايا')}</button>
             <button class="btn" onclick="go('shop','all')">${t('Browse Store', 'تصفح المتجر')}</button>
           </div>
         </div>
@@ -1124,7 +1016,7 @@ function renderHome() {
 
       <div class="trust-row">
         <div class="trust-item"><div class="trust-icon">💳</div><div><b>${t('Payment Options', 'خيارات الدفع')}</b><small>${t('Details confirmed on WhatsApp', 'تأكيد التفاصيل عبر واتساب')}</small></div></div>
-        <div class="trust-item"><div class="trust-icon">🌍</div><div><b>${t('Clear Regions', 'مناطق واضحة')}</b><small>${t('USA, Turkey & Global codes labeled', 'توضيح المنطقة لكل كود')}</small></div></div>
+        <div class="trust-item"><div class="trust-icon">🌍</div><div><b>${t('Clear Regions', 'مناطق واضحة')}</b><small>${t('USA, UK, UAE, KSA & more', 'توضيح المنطقة لكل كود')}</small></div></div>
         <div class="trust-item"><div class="trust-icon">💬</div><div><b>${t('Direct Support', 'دعم مباشر')}</b><small>${t('Fast help before & after order', 'مساعدة سريعة قبل وبعد الطلب')}</small></div></div>
         <div class="trust-item"><div class="trust-icon">🇪🇬</div><div><b>${t('Priced in EGP', 'الأسعار بالجنيه')}</b><small>${t('No surprise currency math', 'أسعار واضحة بالجنيه المصري')}</small></div></div>
       </div>

@@ -79,6 +79,16 @@
 .gc-coverage-note span{font-size:12px;line-height:1.55;color:var(--muted,#aab4c5)}
 .gc-coverage-note>b{font-size:12px;white-space:nowrap;padding:7px 10px;border-radius:999px;background:rgba(59,130,246,.15);color:#93c5fd}
 @media(max-width:600px){.gc-coverage-note{align-items:flex-start;gap:10px;padding:13px}.gc-coverage-note>b{font-size:10px;padding:6px 8px}}
+.gc-region-tools{display:flex;gap:10px;align-items:center;margin:0 0 14px}
+.gc-region-search{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:0 13px;height:44px;border:1px solid rgba(148,163,184,.2);border-radius:12px;background:rgba(15,23,42,.55);color:#94a3b8}
+.gc-region-search>span{font-size:22px;line-height:1}
+.gc-region-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:13px}
+.gc-region-search input::placeholder{color:#8290a5}
+.gc-region-reset{height:44px;padding:0 14px;border:1px solid rgba(148,163,184,.2);border-radius:12px;background:rgba(148,163,184,.07);color:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.gc-region-no-results{grid-column:1/-1;padding:16px;border:1px dashed rgba(148,163,184,.25);border-radius:12px;color:#94a3b8;font-size:13px;text-align:center}
+.gc-region-guidance{display:flex;gap:9px;align-items:flex-start;margin:14px 0 18px;padding:12px 14px;border-radius:12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.16);color:#d6bd88;font-size:12px;line-height:1.55}
+.gc-region-guidance>span{font-size:15px;line-height:1}
+@media(max-width:480px){.gc-region-tools{align-items:stretch}.gc-region-reset{padding:0 10px;font-size:11px}.gc-region-search{height:42px}.gc-region-reset{height:42px}}
 .gc-regions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .gc-region-btn{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#151825;color:#eef1ff;font-weight:700;font-size:13px;text-align:left;transition:.18s}
 .gc-region-btn:hover{border-color:#7862c4;background:#1b1f31;transform:translateY(-1px)}
@@ -566,7 +576,7 @@ let state = {
   adminCreds: null,
   adminAuthed: false,
   shop: { cat: 'all', q: '', sort: 'featured' },
-  giftHub: { brand: 'playstation', region: 'all' },
+  giftHub: { brand: 'playstation', region: 'all', regionQuery: '' },
   selectedProductId: null,
   adminTab: 'products',
   editingCatId: null,
@@ -666,6 +676,8 @@ function renderGiftCardsHub() {
   const brand = getGiftHubBrand();
   const brandLabel = state.lang === 'ar' ? brand.nameAr : brand.nameEn;
   const matched = getGiftHubProducts();
+  const regionQuery = String(state.giftHub.regionQuery || '').trim().toLowerCase();
+  const visibleRegions = brand.regions.filter(r => !regionQuery || r.label.toLowerCase().includes(regionQuery) || r.id.toLowerCase().includes(regionQuery));
 
   return `
     <div class="view">
@@ -687,7 +699,7 @@ function renderGiftCardsHub() {
           <strong>${t('Explore PlayStation Store regions', 'استكشف مناطق متجر بلايستيشن')}</strong>
           <span>${t('Choose the country that matches your PSN account. New regions and denominations are added as supplier listings are verified.', 'اختر الدولة المطابقة لحسابك. نضيف المناطق والفئات بعد التأكد من بيانات المورد.')}</span>
         </div>
-        <b>43 ${t('regions', 'منطقة')}</b>
+        <b>${brand.regions.length} ${t('regions', 'منطقة')}</b>
       </div>
 
       <div class="gc-layout">
@@ -719,8 +731,16 @@ function renderGiftCardsHub() {
             </a>
           </div>
 
+          <div class="gc-region-tools">
+            <label class="gc-region-search">
+              <span aria-hidden="true">⌕</span>
+              <input type="search" value="${escapeHtml(state.giftHub.regionQuery || '')}" placeholder="${t('Search countries and regions…', 'ابحث عن دولة أو منطقة...')}" aria-label="${t('Search countries and regions', 'ابحث عن الدول والمناطق')}" onchange="state.giftHub.regionQuery=this.value;renderAll()">
+            </label>
+            <button type="button" class="gc-region-reset" onclick="state.giftHub.regionQuery='';selectGiftRegion('all')">${t('All regions', 'كل المناطق')}</button>
+          </div>
+
           <div class="gc-regions">
-            ${brand.regions.map(r => {
+            ${visibleRegions.map(r => {
               const active = state.giftHub.region.toLowerCase() === r.id.toLowerCase() ? 'active' : '';
               return `
                 <button type="button" class="gc-region-btn ${active}" onclick="selectGiftRegion('${r.id}')">
@@ -729,6 +749,12 @@ function renderGiftCardsHub() {
                 </button>
               `;
             }).join('')}
+            ${visibleRegions.length ? '' : `<div class="gc-region-no-results">${t('No matching region. Try another country name.', 'لا توجد منطقة مطابقة. جرب اسم دولة آخر.')}</div>`}
+          </div>
+
+          <div class="gc-region-guidance">
+            <span>ⓘ</span>
+            ${t('Your PSN account country must match the gift card region. Check your account before ordering.', 'يجب أن تطابق دولة حساب PSN منطقة البطاقة. تأكد من حسابك قبل الطلب.')}
           </div>
 
           <div class="gc-results-head">

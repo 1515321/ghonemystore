@@ -1879,6 +1879,59 @@ function bulkImportProducts(e) {
     toast(t(`Imported ${added} products (+${defaultMarkup} EGP)!`, `تمت إضافة ${added} منتج (+${defaultMarkup} جنيه)!`));
   }
 }
+ function bulkImportProducts(e) {
+  e.preventDefault();
+  const raw = (document.getElementById('bulkImportText')?.value || '').trim();
+  const defaultMarkup = Number(document.getElementById('bulkMarkupEgp')?.value ?? 50);
+  const defaultCat = document.getElementById('bulkDefaultCat')?.value || (state.categories[0]?.id || 'psn-cards');
+  const defaultRegion = (document.getElementById('bulkDefaultRegion')?.value || 'UAE').trim();
+
+  if (!raw) {
+    toast(t('Paste at least one product line first.', 'الصق منتجاً واحداً على الأقل أولاً.'));
+    return;
+  }
+
+  const validCats = new Set(state.categories.map(c => c.id));
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let added = 0;
+
+  lines.forEach((line, idx) => {
+    // Format: Title EN | Title AR | Region | BaseCostEGP | CatId (optional) | ImageURL (optional)
+    const parts = line.split('|').map(s => s.trim());
+    const titleEn = parts[0] || '';
+    if (!titleEn) return;
+
+    const titleAr = parts[1] || titleEn;
+    const region = parts[2] || defaultRegion;
+    const baseCost = Number((parts[3] || '0').replace(/[^\d.]/g, '')) || 0;
+    const catId = validCats.has(parts[4]) ? parts[4] : defaultCat;
+    const customImg = parts[5] || '';
+    const price = baseCost + defaultMarkup;
+
+    state.products.unshift({
+      id: 'p_bulk_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+      titleEn,
+      titleAr,
+      catId,
+      region,
+      baseCostEgp: baseCost,
+      price,
+      stock: 20,
+      featured: false,
+      image: customImg || (typeof makeArtPhoto === 'function'
+        ? makeArtPhoto(region.toUpperCase(), '#2563eb', '#1e1b4b', `${region.toUpperCase()} · CODE`)
+        : ''),
+      desc: `Digital gaming code for ${region} accounts.`
+    });
+    added++;
+  });
+
+  if (added > 0) {
+    saveState();
+    renderAll();
+    toast(t(`Imported ${added} products (+${defaultMarkup} EGP)!`, `تمت إضافة ${added} منتج (+${defaultMarkup} جنيه)!`));
+  }
+}
 function deleteProduct(id) {
   state.products = state.products.filter(p => p.id !== id);
   state.cart = state.cart.filter(c => c.id !== id);

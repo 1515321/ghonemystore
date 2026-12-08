@@ -1558,6 +1558,34 @@ function renderAdminTabContent() {
   if (state.adminTab === 'products') {
     const editing = state.editingProdId ? state.products.find(p => p.id === state.editingProdId) : null;
     return `
+    <div class="panel" style="margin-bottom:16px;border-color:#483c7a">
+        <h3 style="margin-top:0">⚡ ${t('Fast Bulk Import', 'إضافة جماعية سريعة')}</h3>
+        <p class="muted" style="font-size:12px;margin-top:-4px">
+          ${t('One item per line:', 'منتج واحد في كل سطر:')} <code>English Name | Arabic Name | Region | Base EGP | CatID</code>
+        </p>
+        <form class="form-grid" onsubmit="bulkImportProducts(event)">
+          <div class="field">
+            <label>${t('Default Category', 'القسم الافتراضي')}</label>
+            <select id="bulkDefaultCat">
+              ${state.categories.map(c => `<option value="${c.id}" ${c.id === 'psn-uae' ? 'selected' : ''}>${escapeHtml(catName(c))}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>${t('Default Region & Markup (EGP)', 'المنطقة والزيادة الافتراضية')}</label>
+            <div style="display:flex;gap:8px">
+              <input id="bulkDefaultRegion" type="text" value="UAE" placeholder="UAE">
+              <input id="bulkMarkupEgp" type="number" value="50" step="1" placeholder="+50">
+            </div>
+          </div>
+          <div class="field full">
+            <label>${t('Paste Lines Here', 'الصق الأسطر هنا')}</label>
+            <textarea id="bulkImportText" placeholder="PSN 10$ Gift Card UAE | بطاقة بلايستيشن 10 دولار - الإمارات | UAE | 649 | psn-uae&#10;PSN 50 AED Gift Card UAE | بطاقة بلايستيشن 50 درهم - الإمارات | UAE | 899 | psn-uae"></textarea>
+          </div>
+          <div class="field full" style="flex-direction:row;gap:8px">
+            <button class="btn primary" type="submit">⚡ ${t('Import All Lines', 'استيراد كل الأسطر')}</button>
+          </div>
+        </form>
+      </div> 
       <div class="panel" style="margin-bottom:16px">
         <h3 style="margin-top:0">${editing ? t('Edit Product', 'تعديل منتج') : t('Add New Product', 'إضافة منتج جديد')}</h3>
         <form class="form-grid" onsubmit="saveProduct(event)">
@@ -1799,7 +1827,58 @@ function saveProduct(e) {
   renderAll();
   toast(t('Product saved!', 'تم حفظ المنتج!'));
 }
+function bulkImportProducts(e) {
+  e.preventDefault();
+  const raw = (document.getElementById('bulkImportText')?.value || '').trim();
+  const defaultMarkup = Number(document.getElementById('bulkMarkupEgp')?.value ?? 50);
+  const defaultCat = document.getElementById('bulkDefaultCat')?.value || (state.categories[0]?.id || 'psn-cards');
+  const defaultRegion = (document.getElementById('bulkDefaultRegion')?.value || 'UAE').trim();
 
+  if (!raw) {
+    toast(t('Paste at least one product line first.', 'الصق منتجاً واحداً على الأقل أولاً.'));
+    return;
+  }
+
+  const validCats = new Set(state.categories.map(c => c.id));
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let added = 0;
+
+  lines.forEach((line, idx) => {
+    // Format: Title EN | Title AR | Region | BaseCostEGP | CatId (optional)
+    const parts = line.split('|').map(s => s.trim());
+    const titleEn = parts[0] || '';
+    if (!titleEn) return;
+
+    const titleAr = parts[1] || titleEn;
+    const region = parts[2] || defaultRegion;
+    const baseCost = Number((parts[3] || '0').replace(/[^\d.]/g, '')) || 0;
+    const catId = validCats.has(parts[4]) ? parts[4] : defaultCat;
+    const price = baseCost + defaultMarkup;
+
+    state.products.unshift({
+      id: 'p_bulk_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+      titleEn,
+      titleAr,
+      catId,
+      region,
+      baseCostEgp: baseCost,
+      price,
+      stock: 20,
+      featured: false,
+      image: typeof makeArtPhoto === 'function'
+        ? makeArtPhoto(region.toUpperCase(), '#2563eb', '#1e1b4b', `${region.toUpperCase()} · CODE`)
+        : '',
+      desc: `Digital gaming code for ${region} accounts.`
+    });
+    added++;
+  });
+
+  if (added > 0) {
+    saveState();
+    renderAll();
+    toast(t(`Imported ${added} products (+${defaultMarkup} EGP)!`, `تمت إضافة ${added} منتج (+${defaultMarkup} جنيه)!`));
+  }
+}
 function deleteProduct(id) {
   state.products = state.products.filter(p => p.id !== id);
   state.cart = state.cart.filter(c => c.id !== id);

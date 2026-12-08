@@ -467,7 +467,7 @@ function makeItem(id, titleEn, titleAr, catId, region, baseCostEgp, stock = 20, 
     catId,
     region,
     baseCostEgp,
-    price: Number(baseCostEgp) + MARKUP_EGP,
+    price: baseCostEgp == null ? null : Number(baseCostEgp) + MARKUP_EGP,
     stock,
     featured,
     image: makeArtPhoto(shortLabel, st.c1, st.c2, st.badge),
@@ -476,6 +476,10 @@ function makeItem(id, titleEn, titleAr, catId, region, baseCostEgp, stock = 20, 
 }
 
 const DEFAULT_PRODUCTS = [
+  makeItem('g2e-za-200-zar', 'PSN PlayStation Store Gift Card 200 ZAR - South Africa', 'PSN PlayStation Store Gift Card 200 ZAR - South Africa', 'psn-gulf', 'South Africa', null, 0, false, 'South Africa PlayStation Store gift card. Supplier currently marks this denomination out of stock and does not display a price. It cannot be added to cart until the supplier lists a price and availability.'),
+  makeItem('g2e-za-300-zar', 'PSN PlayStation Store Gift Card 300 ZAR - South Africa', 'PSN PlayStation Store Gift Card 300 ZAR - South Africa', 'psn-gulf', 'South Africa', null, 0, false, 'South Africa PlayStation Store gift card. Supplier currently marks this denomination out of stock and does not display a price. It cannot be added to cart until the supplier lists a price and availability.'),
+  makeItem('g2e-za-400-zar', 'PSN PlayStation Store Gift Card 400 ZAR - South Africa', 'PSN PlayStation Store Gift Card 400 ZAR - South Africa', 'psn-gulf', 'South Africa', null, 0, false, 'South Africa PlayStation Store gift card. Supplier currently marks this denomination out of stock and does not display a price. It cannot be added to cart until the supplier lists a price and availability.'),
+  makeItem('g2e-za-450-zar', 'PSN PlayStation Store Gift Card 450 ZAR - South Africa', 'PSN PlayStation Store Gift Card 450 ZAR - South Africa', 'psn-gulf', 'South Africa', null, 0, false, 'South Africa PlayStation Store gift card. Supplier currently marks this denomination out of stock and does not display a price. It cannot be added to cart until the supplier lists a price and availability.'),
   makeItem('g2e-uae-10-usd', 'PSN 10$ Gift Card UAE', 'PSN 10$ Gift Card UAE', 'psn-gulf', 'UAE', 649, 0, false, 'UAE PlayStation Store gift card. Supplier listing price: EGP 649. Currently marked out of stock by supplier. GHONEMY displayed price includes the existing EGP 50 markup. Redeem only on a PSN account registered in UAE.'),
   makeItem('g2e-uae-20-usd', 'PSN 20$ Card UAE', 'PSN 20$ Card UAE', 'psn-gulf', 'UAE', 1299, 0, false, 'UAE PlayStation Store gift card. Supplier listing price: EGP 1299. Currently marked out of stock by supplier. GHONEMY displayed price includes the existing EGP 50 markup. Redeem only on a PSN account registered in UAE.'),
   makeItem('g2e-uae-100-usd', 'PSN 100$ Card UAE', 'PSN 100$ Card UAE', 'psn-gulf', 'UAE', 6299, 0, false, 'UAE PlayStation Store gift card. Supplier listing price: EGP 6299. Currently marked out of stock by supplier. GHONEMY displayed price includes the existing EGP 50 markup. Redeem only on a PSN account registered in UAE.'),
@@ -1152,6 +1156,10 @@ function onHeaderSearch(val) {
 function addToCart(prodId, qty = 1) {
   const prod = state.products.find(p => p.id === prodId);
   if (!prod) return;
+  if (prod.price == null) {
+    toast(t('Price is not available for this item yet.', 'السعر غير متاح لهذا المنتج حالياً.'));
+    return;
+  }
   if (prod.stock != null && Number(prod.stock) <= 0) {
     toast(t('This item is currently out of stock.', 'هذا المنتج غير متوفر حالياً.'));
     return;
@@ -1337,8 +1345,8 @@ function renderProductCard(p) {
         <div class="product-meta">${escapeHtml(cat ? catName(cat) : '')}${p.region ? ' · ' + escapeHtml(p.region) : ''}</div>
         <h3>${escapeHtml(prodTitle(p))}</h3>
         <div class="product-bottom">
-          <div class="price">${formatEgp(p.price)} <small>EGP</small></div>
-          <button class="add-btn" onclick="event.stopPropagation();addToCart('${p.id}',1)" ${stockNum !== null && stockNum <= 0 ? 'disabled' : ''} aria-label="Add to cart">+</button>
+          <div class="price">${p.price == null ? t('Price unavailable', 'السعر غير متاح') : `${formatEgp(p.price)} <small>EGP</small>`}</div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart('${p.id}',1)" ${p.price == null || (stockNum !== null && stockNum <= 0) ? 'disabled' : ''} aria-label="Add to cart">+</button>
         </div>
       </div>
     </div>
@@ -1465,11 +1473,11 @@ function renderDetail() {
           <div class="eyebrow">${escapeHtml(cat ? catName(cat) : 'DIGITAL CODE')}</div>
           <h1 class="display">${escapeHtml(prodTitle(p))}</h1>
           <p class="detail-description">${escapeHtml(p.desc || t('Digital gaming code delivered after payment confirmation.', 'كود رقمي يتم تسليمه بعد تأكيد الدفع.'))}</p>
-          <div class="detail-price">${formatEgp(p.price)}</div>
+          <div class="detail-price">${p.price == null ? t('Price unavailable', 'السعر غير متاح') : formatEgp(p.price)}</div>
 
           <div class="detail-actions">
-            <button class="btn primary" onclick="addToCart('${p.id}',1)" ${stockNum !== null && stockNum <= 0 ? 'disabled' : ''}>
-              ${stockNum == null || stockNum > 0 ? t('Add to Cart', 'أضف إلى السلة') : t('Out of Stock', 'نفدت الكمية')}
+            <button class="btn primary" onclick="addToCart('${p.id}',1)" ${p.price == null || (stockNum !== null && stockNum <= 0) ? 'disabled' : ''}>
+              ${p.price == null ? t('Price unavailable', 'السعر غير متاح') : (stockNum == null || stockNum > 0 ? t('Add to Cart', 'أضف إلى السلة') : t('Out of Stock', 'نفدت الكمية'))}
             </button>
             <button class="btn" onclick="go('cart')">${t('Go to Cart', 'الذهاب للسلة')}</button>
           </div>

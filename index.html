@@ -46,6 +46,7 @@
 .stock-pill.out{background:#3b1420e6;border:1px solid #ff627d88;color:#ffb8c6}
 .stock-pill.low{background:#38260be6;border:1px solid #f59e0b88;color:#fde68a}
 .stock-pill.feat{background:#231847e6;border:1px solid #8b5cf688;color:#ddd6fe}
+.stock-pill.verify{background:#142b42e6;border:1px solid #38bdf888;color:#bae6fd}
 
 .crumb{font-size:12px;color:var(--muted);margin:0 0 10px}.crumb a{color:#b9bfd2}.crumb a:hover{color:#fff}
 .shop-title{font-size:clamp(32px,5vw,50px);margin:4px 0 6px}
@@ -1227,6 +1228,7 @@ function renderProductCard(p) {
   let pill = '';
   if (stockNum !== null && stockNum <= 0) pill = `<span class="stock-pill out">${t('Out of Stock', 'نفدت الكمية')}</span>`;
   else if (stockNum !== null && stockNum <= 3) pill = `<span class="stock-pill low">${t('Low Stock', 'كمية محدودة')}</span>`;
+  else if (stockNum === null) pill = `<span class="stock-pill verify">${t('Check Stock', 'تأكد من التوفر')}</span>`;
   else if (p.featured) pill = `<span class="stock-pill feat">${t('Featured', 'مميز')}</span>`;
 
   return `

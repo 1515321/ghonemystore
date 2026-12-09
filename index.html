@@ -378,7 +378,7 @@ function loadJson(key, fallback) {
 }
 
 let state = {
-  view: window.location.hash === '#admin' ? 'admin' : 'home',
+  view: window.location.hash === '#admin' ? 'admin' : 'giftcards',
   lang: localStorage.getItem(STORAGE_KEYS.lang) || 'en',
   settings: { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_KEYS.settings, DEFAULT_SETTINGS) },
   categories: loadJson(STORAGE_KEYS.cats, DEFAULT_CATEGORIES),
@@ -1299,7 +1299,7 @@ function renderAdmin() {
           <h1 class="display" style="font-size:38px;margin:4px 0 0">${t('Admin Panel', 'لوحة التحكم')}</h1>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn small primary" onclick="resetDefaultData()">↻ ${t('Reset Clean Catalog', 'استعادة الكتالوج النظيف')}</button>
+          <button class="btn small" onclick="go('giftcards')">View Store ↗</button>
           <button class="btn small" onclick="pullCloudData(true)">🔄 ${t('Refresh Cloud', 'تحديث السحابة')}</button>
           <button class="btn small ghost" onclick="logoutAdmin()">${t('Logout', 'تسجيل الخروج')}</button>
         </div>

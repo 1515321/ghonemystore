@@ -1673,7 +1673,7 @@ function renderAdminTabContent() {
   if (state.adminTab === 'overview') return renderAdminOverview();
   if (state.adminTab === 'orders') {
     if (!state.orders.length) {
-      return `<div class="panel empty-state"><div class="big">📦</div><div>${t('No orders yet.', 'لا توجد طلبات حتى الآن.')}</div></div>`;
+      return `<div class="panel empty-state"><div class="big">📦</div><div>${t('No orders yet.', 'لا توجد طلبات حتى الآن.')}</div><button class="btn small" style="margin-top:12px" onclick="pullCloudData(true)">↻ Refresh Orders</button></div>`;
     }
     return `
       <div class="panel">

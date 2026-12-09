@@ -356,6 +356,36 @@ body{line-height:1.55}
 <script>
 const MARKUP_EGP = 50;
 
+
+function getProductArtwork(p) {
+  const saved = String(p.image || '');
+  if (saved && !saved.startsWith('data:image/svg+xml')) return saved;
+
+  const title = String(prodTitle(p) || p.titleEn || 'Digital Gift Card');
+  const cat = String(p.catId || '').toLowerCase();
+  const text = title.toLowerCase();
+  const isSteam = cat.includes('steam') || text.includes('steam');
+  const isXbox = cat.includes('xbox') || text.includes('xbox');
+  const brand = isSteam ? 'STEAM WALLET' : isXbox ? 'XBOX GIFT CARD' : 'PLAYSTATION STORE';
+  const colors = isSteam ? ['#155e45','#20a36b','#b6f3d2'] : isXbox ? ['#14532d','#16a34a','#c6f6d5'] : ['#172554','#2563eb','#bfdbfe'];
+  const region = String(p.region || 'GLOBAL').toUpperCase();
+  const amountMatch = title.match(/(?:\$|€|£)\s?\d+(?:[.,]\d+)?|\b\d[\d,.]*\s?(?:USD|AED|SAR|QAR|KWD|INR|EUR|TRY|GBP)\b|\b\d+\s+CARD\b/i);
+  const amount = amountMatch ? amountMatch[0].toUpperCase() : 'DIGITAL CODE';
+  const safe = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+    <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient><linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <rect width="900" height="600" rx="34" fill="url(#bg)"/><circle cx="760" cy="90" r="260" fill="#fff" opacity=".07"/><circle cx="120" cy="570" r="280" fill="#000" opacity=".12"/>
+    <path d="M520 0h380v600H650z" fill="url(#shine)"/><rect x="42" y="42" width="816" height="516" rx="28" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>
+    <text x="82" y="115" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="5">GHONEMY STORE</text>
+    <text x="82" y="205" fill="${colors[2]}" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="3">${safe(brand)}</text>
+    <text x="78" y="355" fill="#fff" font-family="Arial,sans-serif" font-size="88" font-weight="900">${safe(amount)}</text>
+    <rect x="82" y="410" width="300" height="58" rx="15" fill="#050914" fill-opacity=".34" stroke="#fff" stroke-opacity=".28"/>
+    <text x="108" y="448" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="800" letter-spacing="2">${safe(region)}</text>
+    <text x="82" y="520" fill="#fff" fill-opacity=".72" font-family="Arial,sans-serif" font-size="17" letter-spacing="4">DIGITAL GIFT CARD</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+}
+
 function makeArtPhoto(label, c1, c2, badge) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380" viewBox="0 0 600 380">
     <defs>
@@ -995,7 +1025,7 @@ function renderProductCard(p) {
     <div class="product-card" onclick="go('detail','${p.id}')">
       <div class="product-visual">
         ${pill}
-        ${p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(prodTitle(p))}">` : `<div style="font-size:42px">${escapeHtml(cat?.icon || '🎮')}</div>`}
+        ${`<img src="${escapeHtml(getProductArtwork(p))}" alt="${escapeHtml(prodTitle(p))}">`}
       </div>
       <div class="product-info">
         <div class="product-meta">${escapeHtml(cat ? catName(cat) : '')}${p.region ? ' · ' + escapeHtml(p.region) : ''}</div>
@@ -1107,7 +1137,7 @@ function renderDetail() {
       <div class="detail-top">
         <div class="detail-gallery">
           <div class="detail-main-image">
-            ${p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(prodTitle(p))}">` : `<div style="font-size:72px">${escapeHtml(cat?.icon || '🎮')}</div>`}
+            ${`<img src="${escapeHtml(getProductArtwork(p))}" alt="${escapeHtml(prodTitle(p))}">`}
           </div>
         </div>
 
@@ -1655,7 +1685,7 @@ function renderAdminTabContent() {
           if (!items.length) return '';
           return `<div class="catalog-category-title"><strong>${escapeHtml(catName(c))}</strong><span>${items.length} ${t('products', 'منتج')}</span></div>` + items.map(p => `
             <div class="admin-item">
-              ${p.image ? `<img class="cat-thumb" src="${escapeHtml(p.image)}" alt="">` : `<div class="cat-thumb" style="display:grid;place-items:center">🎮</div>`}
+              ${`<img class="cat-thumb" src="${escapeHtml(getProductArtwork(p))}" alt="">`}
               <div><b>${escapeHtml(prodTitle(p))}</b><small>${escapeHtml(p.region || 'Global')} · <b>${formatEgp(p.price)}</b> · ${Number(p.stock) > 0 ? `${p.stock} ${t('in stock', 'متوفر')}` : t('Check availability', 'تأكد من التوفر')}</small></div>
               <div class="admin-actions"><button class="btn small" onclick="state.editingProdId='${p.id}';renderAll()">${t('Edit', 'تعديل')}</button><button class="btn small danger" onclick="deleteProduct('${p.id}')">${t('Delete', 'حذف')}</button></div>
             </div>`).join('');

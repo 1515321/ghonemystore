@@ -272,6 +272,36 @@ body{line-height:1.55}
  .trust-row{grid-template-columns:1fr}
 }
 
+
+/* Mobile support chat: keep the conversation usable above the phone keyboard */
+.support-panel{min-width:0}
+.support-messages{overscroll-behavior:contain;overflow-wrap:anywhere}
+.support-msg{overflow-wrap:anywhere;word-break:break-word}
+.support-form{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.support-form input{min-width:0;font-size:16px}
+@media(max-width:650px){
+  .support-launch{right:12px;bottom:max(12px,env(safe-area-inset-bottom));padding:13px 17px}
+  .support-panel{inset:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));width:auto;height:auto;max-height:none;bottom:auto;right:auto;border-radius:16px}
+  .support-head{flex:0 0 auto;padding:14px}
+  .support-head strong{font-size:15px}
+  .support-head small{display:block;font-size:11px;margin-top:2px}
+  .support-messages{min-height:0;padding:12px;gap:10px}
+  .support-msg{max-width:92%;font-size:14px;line-height:1.55;padding:11px 13px}
+  .support-form{flex:0 0 auto;gap:8px;padding:10px;background:#10131e}
+  .support-form input{width:0;flex:1;padding:12px;border-radius:12px}
+  .support-form .btn{flex:0 0 auto;min-width:66px;min-height:44px}
+  .admin-side{scrollbar-width:thin}
+  .admin-side button{min-height:42px}
+  .admin-top{gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .admin-top .btn{min-height:40px}
+  .panel{overflow-x:auto}
+  .table-wrap,.orders-table{max-width:100%;overflow-x:auto}
+}
+@media(max-width:380px){
+  .support-form{gap:6px;padding:8px}
+  .support-form .btn{min-width:58px;padding-inline:10px}
+  .product-info h3{overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
@@ -495,6 +525,15 @@ function getVisitorId() {
 }
 
 let sbClient = null;
+let cloudInitPromise = null;
+
+async function ensureCloudReady() {
+  if (sbClient) return true;
+  if (cloudInitPromise) await cloudInitPromise;
+  if (sbClient) return true;
+  cloudInitPromise = initSupabase(false);
+  return await cloudInitPromise;
+}
 
 function loadJson(key, fallback) {
   try {
@@ -849,7 +888,7 @@ async function saveCategoriesToCloud() {
 }
 
 async function pushOrderToCloud(order) {
-  if (!sbClient) return false;
+  if (!sbClient && !(await ensureCloudReady())) return false;
   try {
     const { data, error } = await sbClient.from('store_orders').insert({
       order_number: order.id, visitor_id: order.visitor,
@@ -871,7 +910,7 @@ async function updateOrderStatusInCloud(order, newStatus) {
   } catch (e) { console.warn('Cloud order status update failed:', e); toast('Could not update cloud order. Check Supabase permissions.'); return false; }
 }
 async function pushChatToCloud(role, message, timeLabel) {
-  if (!sbClient) return false;
+  if (!sbClient && !(await ensureCloudReady())) return false;
   try {
     const { error } = await sbClient.from('store_chat_messages').insert({
       visitor_id: state.visitorId, role, message, created_at: new Date().toISOString()
@@ -1459,26 +1498,74 @@ function renderSupportMessages() {
   box.scrollTop = box.scrollHeight;
 }
 
+function normalizeSupportText(value) {
+  return String(value || '').toLowerCase().normalize('NFKD')
+    .replace(/[\\u064B-\\u065F\\u0670]/g, '')
+    .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[^a-z0-9\\u0600-\\u06ff]+/g, ' ').trim();
+}
+
 function buildLocalReply(userText) {
-  const q = userText.toLowerCase();
-  if (q.includes('pay') || q.includes('instapay') || q.includes('vodafone') || q.includes('telda') || q.includes('دفع') || q.includes('انستا')) {
-    return t(
-      'We accept InstaPay, Vodafone Cash and Telda. Please wait for WhatsApp confirmation of product availability and the final price before sending payment. Never pay a number that has not been confirmed in the official store chat.',
-      'نقبل إنستا باي وفودافون كاش وتيلدا. انتظر تأكيد توافر المنتج والسعر النهائي عبر واتساب قبل الدفع، ولا تحوّل الأموال إلى رقم غير مؤكد من خلال محادثة المتجر الرسمية.'
-    );
+  const q = normalizeSupportText(userText);
+  const words = q.split(/\\s+/).filter(w => w.length > 1);
+  const has = (...terms) => terms.some(term => q.includes(normalizeSupportText(term)));
+  const paymentIntent = has('pay','payment','payment methods','instapay','vodafone cash','telda','دفع','الدفع','انستا باي','فودافون كاش','تلدا');
+  if (paymentIntent) return t(
+    'Payment options listed by the store: InstaPay, Vodafone Cash and Telda. Please wait for the store to confirm the exact product, availability and final price on WhatsApp before sending money. Never pay an unconfirmed number.',
+    'طرق الدفع المذكورة في المتجر: إنستا باي وفودافون كاش وتلدا. انتظر تأكيد المنتج والتوافر والسعر النهائي عبر واتساب قبل تحويل أي أموال، ولا تدفع لرقم غير مؤكد.'
+  );
+
+  if (has('region','country','account region','which country','ريجن','الريجن','منطقه الحساب','منطقة الحساب')) return t(
+    'Your gift card region must match your PlayStation, Steam or Xbox account region. Tell me your account region (for example USA, UK, UAE or KSA) and the card value you need, and I can check the current store catalog.',
+    'لازم ريجن كارت الشحن يطابق ريجن حساب PlayStation أو Steam أو Xbox. ابعتلي ريجن حسابك (مثل USA أو UK أو UAE أو KSA) وقيمة الكارت المطلوبة عشان أراجع المنتجات الموجودة.'
+  );
+
+  if (has('order status','track order','my order','where is my order','طلبى','طلبي','حالة الطلب','اتابع الطلب','رقم الطلب')) return t(
+    'Orders are requests until the store confirms them on WhatsApp. Send your GH order number to the official store WhatsApp chat so the team can check it. Do not send payment again unless the team confirms it.',
+    'الطلب بيكون طلب مبدئي لحد ما المتجر يأكده على واتساب. ابعت رقم طلب GH على واتساب المتجر الرسمي عشان الفريق يراجعه. متحولش فلوس مرة تانية إلا بعد التأكيد.'
+  );
+
+  if (has('hello','hi','hey','السلام عليكم','اهلا','أهلا','مرحبا')) return t(
+    'Hi! I can check products and prices shown in the GHONEMY STORE catalog, explain regions and payment steps, and help with order questions. What product are you looking for?',
+    'أهلاً! أقدر أراجع المنتجات والأسعار الموجودة في كتالوج GHONEMY STORE، وأوضح الريجن وطرق الدفع وأساعدك في أسئلة الطلبات. بتدور على إيه؟'
+  );
+
+  const stop = new Set(['the','and','for','with','want','need','show','find','price','how','much','can','you','please','what','is','are','do','i','a','an','of','to','in','on','me','card','gift','code','عايز','عاوزه','محتاج','ممكن','بكام','سعر','كام','في','من','ايه','اي','لو','عندي','عايزه']);
+  const searchWords = words.filter(w => !stop.has(w));
+  const scored = state.products.map(p => {
+    const title = normalizeSupportText([p.titleEn,p.titleAr].join(' '));
+    const region = normalizeSupportText(p.region || '');
+    const category = normalizeSupportText(p.catId || '');
+    const desc = normalizeSupportText(p.desc || '');
+    let score = 0;
+    searchWords.forEach(w => {
+      if (title.split(' ').includes(w)) score += 5;
+      else if (title.includes(w)) score += 3;
+      else if (region.split(' ').includes(w)) score += 4;
+      else if (category.includes(w) || desc.includes(w)) score += 1;
+    });
+    if (searchWords.length && title.includes(searchWords.join(' '))) score += 8;
+    return {p,score};
+  }).filter(x => x.score > 0).sort((a,b) => b.score-a.score).slice(0,5).map(x => x.p);
+
+  if (scored.length) {
+    const isStockQuestion = has('stock','available','availability','in stock','out of stock','متاح','متوفر','موجود','خلص');
+    const header = t('Catalog matches (current listed prices):\\n','المنتجات المطابقة في الكتالوج (بالأسعار المعروضة حالياً):\\n');
+    return header + scored.map(p => {
+      const stock = p.stock == null ? t('Stock: ask us to confirm','المخزون: تواصل معنا للتأكيد') :
+        Number(p.stock) > 0 ? t('In stock','متوفر') : t('Out of stock','غير متوفر');
+      return `• ${prodTitle(p)} — ${formatEgp(p.price)} · ${p.region || 'Global'}${isStockQuestion ? ' · ' + stock : ''}`;
+    }).join('\\n') + t('\\n\\nCheck that the region matches your account. Final availability is confirmed on WhatsApp.','\\n\\nتأكد أن الريجن يطابق حسابك. التوافر النهائي يتم تأكيده عبر واتساب.');
   }
-  const matched = state.products.filter(p =>
-    (p.titleEn || '').toLowerCase().includes(q) ||
-    (p.titleAr || '').toLowerCase().includes(q) ||
-    (p.region || '').toLowerCase().includes(q)
-  ).slice(0, 4);
-  if (matched.length) {
-    return t('Matching items in GHONEMY STORE:\n', 'منتجات مطابقة في المتجر:\n') +
-      matched.map(p => `• ${prodTitle(p)} — ${formatEgp(p.price)} (${p.region || 'Global'})`).join('\n');
-  }
+
+  if (has('deliver','delivery','receive','when will','استلام','التوصيل','هيوصل','الكود')) return t(
+    'I can’t confirm a delivery time from the catalog. After you place an order, the team confirms availability and the next steps with you on WhatsApp.',
+    'مش قادر أأكد وقت التسليم من بيانات الكتالوج. بعد ما تعمل الطلب، فريق المتجر هيأكد التوافر والخطوات التالية معاك على واتساب.'
+  );
+
   return t(
-    `GHONEMY STORE currently lists ${state.products.length} gift cards and digital codes in EGP. Tell me which game, card, or region you are looking for!`,
-    `يحتوي متجر GHONEMY STORE حالياً على ${state.products.length} بطاقة وكود رقمي بالجنيه المصري. اكتب اسم اللعبة أو البطاقة التي تبحث عنها!`
+    'I don’t have enough verified store information to answer that accurately. Ask me about a product name, card value, account region, listed price, payment method or an order number—or contact the team on WhatsApp for anything else.',
+    'مش عندي معلومات مؤكدة كفاية عشان أجاوب بدقة. اسألني عن اسم منتج أو قيمة كارت أو ريجن الحساب أو السعر المعروض أو طريقة الدفع أو رقم الطلب. ولأي سؤال تاني تواصل مع فريق المتجر على واتساب.'
   );
 }
 
@@ -2245,7 +2332,7 @@ window.addEventListener('hashchange', () => {
 });
 
 renderAll();
-initSupabase(false);
+cloudInitPromise = initSupabase(false);
 </script>
 </body>
 </html>

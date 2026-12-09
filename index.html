@@ -961,8 +961,11 @@ function applyChrome() {
 
   const catBar = document.getElementById('catBar');
   catBar.innerHTML =
+    `<a href="#" onclick="go('home');return false">⌂ ${t('Home', 'الرئيسية')}</a>` +
     `<a href="#" onclick="go('shop','all');return false">${t('All Products', 'كل المنتجات')}</a>` +
-    `<a href="#" onclick="go('giftcards');return false">🎁 ${t('Gift Cards', 'بطاقات الهدايا')}</a>`;
+    `<a href="#" onclick="go('giftcards');return false">🎁 ${t('Gift Cards', 'بطاقات الهدايا')}</a>` +
+    `<a href="#" onclick="go('shop','nav-psplus');return false">PlayStation Plus</a>` +
+    `<a href="#" onclick="go('shop','nav-psgames');return false">PS4 / PS5 Games</a>`;
 
   const footerCats = document.getElementById('footerCats');
   footerCats.innerHTML = getOrderedCategories().slice(0, 5).map(c =>
@@ -1079,7 +1082,20 @@ function renderProductCard(p) {
 
 function getFilteredProducts() {
   let list = [...state.products];
-  if (state.shop.cat && state.shop.cat !== 'all') {
+  if (state.shop.cat === 'nav-psplus') {
+    list = list.filter(p => {
+      const name = `${p.titleEn || ''} ${p.titleAr || ''} ${p.desc || ''}`.toLowerCase();
+      return /playstation\\s*plus|ps\\s*plus|ps\\+|psplus/.test(name);
+    });
+  } else if (state.shop.cat === 'nav-psgames') {
+    list = list.filter(p => {
+      const name = `${p.titleEn || ''} ${p.titleAr || ''} ${p.desc || ''}`.toLowerCase();
+      const isPlus = /playstation\\s*plus|ps\\s*plus|ps\\+|psplus/.test(name);
+      const isGiftCard = /gift\\s*card|wallet|top.?up|voucher|credit/.test(name);
+      const isPsGame = /\\bps\\s*[45]\\b|playstation\\s*[45]|playstation 4|playstation 5|ps4|ps5/.test(name);
+      return !isPlus && !isGiftCard && isPsGame;
+    });
+  } else if (state.shop.cat && state.shop.cat !== 'all') {
     list = list.filter(p => p.catId === state.shop.cat);
   }
   if (state.shop.q) {
@@ -1099,7 +1115,9 @@ function getFilteredProducts() {
 
 function renderShop() {
   const activeCat = state.categories.find(c => c.id === state.shop.cat);
-  const heading = activeCat ? catName(activeCat) : t('All Products', 'كل المنتجات');
+  const heading = state.shop.cat === 'nav-psplus' ? 'PlayStation Plus' :
+    state.shop.cat === 'nav-psgames' ? 'PS4 / PS5 Games' :
+    activeCat ? catName(activeCat) : t('All Products', 'كل المنتجات');
   const list = getFilteredProducts();
 
   return `

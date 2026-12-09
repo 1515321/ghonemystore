@@ -460,6 +460,7 @@ const STORAGE_KEYS = {
 
 const DEFAULT_SETTINGS = {
   whatsapp: '201021607252',
+  paymentMethods: ['InstaPay', 'Vodafone Cash', 'Telda'],
   logo: '',
   supabaseUrl: 'https://obkdidgyrcrzrbnsqqsm.supabase.co',
   supabaseKey: 'sb_publishable_OUqXUilE2bCsbPzow_mDRQ_KRkfZKsY',
@@ -553,7 +554,7 @@ let state = {
   products: [],
   orders: loadJson(STORAGE_KEYS.orders, []),
   cart: loadJson(STORAGE_KEYS.cart, []),
-  chats: loadJson(STORAGE_KEYS.chats, DEFAULT_CHATS),
+  chats: structuredClone(DEFAULT_CHATS),
   adminAuthed: false,
   shop: { cat: 'all', q: '', sort: 'price-asc' },
   giftHub: { brand: 'playstation', region: 'all', showAllRegions: false },
@@ -693,7 +694,7 @@ function saveState() {
   localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(state.products));
   localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
   localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(state.cart));
-  localStorage.setItem(STORAGE_KEYS.chats, JSON.stringify(state.chats));
+  localStorage.removeItem(STORAGE_KEYS.chats);
   localStorage.removeItem(STORAGE_KEYS.adminAuth);
 }
 
@@ -1396,9 +1397,7 @@ function renderCart() {
                 <div class="field full">
                   <label>${t('Payment Method', 'طريقة الدفع')}</label>
                   <select id="checkoutPaySelect" onchange="state.checkoutPayment=this.value">
-                    <option value="InstaPay" ${state.checkoutPayment === 'InstaPay' ? 'selected' : ''}>InstaPay</option>
-                    <option value="Vodafone Cash" ${state.checkoutPayment === 'Vodafone Cash' ? 'selected' : ''}>Vodafone Cash</option>
-                    <option value="Telda" ${state.checkoutPayment === 'Telda' ? 'selected' : ''}>Telda</option>
+                    ${(Array.isArray(state.settings.paymentMethods) && state.settings.paymentMethods.length ? state.settings.paymentMethods : DEFAULT_SETTINGS.paymentMethods).map(method => `<option value="${escapeHtml(method)}" ${state.checkoutPayment === method ? 'selected' : ''}>${escapeHtml(method)}</option>`).join('')}
                   </select>
                 </div>
               </div>
@@ -1499,8 +1498,15 @@ function toggleSupport(forceState = null) {
   panel.classList.toggle('open', open);
   document.body.classList.toggle('support-open', open);
   if (open) {
+    if (!state.chats.length) state.chats = structuredClone(DEFAULT_CHATS);
     renderSupportMessages();
     setTimeout(() => document.getElementById('supportInput')?.focus(), 50);
+  } else {
+    // Keep the customer's conversation only in memory; admin copies remain in Supabase.
+    state.chats = [];
+    localStorage.removeItem(STORAGE_KEYS.chats);
+    const box = document.getElementById('supportMessages');
+    if (box) box.innerHTML = '';
   }
 }
 
@@ -1594,7 +1600,6 @@ async function sendSupport(e) {
   const nowLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const userMsg = { role: 'user', visitor: state.visitorId, text, time: nowLabel };
   state.chats.push(userMsg);
-  saveState();
   renderSupportMessages();
   await pushChatToCloud('user', text, nowLabel);
 
@@ -1602,7 +1607,6 @@ async function sendSupport(e) {
   const botLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const botMsg = { role: 'bot', visitor: state.visitorId, text: botReply, time: botLabel };
   state.chats.push(botMsg);
-  saveState();
   renderSupportMessages();
   await pushChatToCloud('bot', botReply, botLabel);
 }
@@ -1796,6 +1800,7 @@ function renderAdminTabContent() {
                 <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>delivered</option>
                 <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>cancelled</option>
               </select>
+              <button class="btn small danger" type="button" onclick="deleteOrder(${idx})">${t('Delete Order', 'حذف الطلب')}</button>
             </div>
           </div>
         `).join('')}
@@ -1999,6 +2004,11 @@ function renderAdminTabContent() {
           <label>${t('WhatsApp Number (with country code)', 'رقم واتساب (مع كود الدولة)')}</label>
           <input id="setWhatsapp" type="text" value="${escapeHtml(state.settings.whatsapp || '')}" placeholder="2010xxxxxxxxx">
         </div>
+        <div class="field full">
+          <label>${t('Available Payment Methods (one per line)', 'طرق الدفع المتاحة (كل طريقة في سطر)')}</label>
+          <textarea id="setPaymentMethods" rows="4" placeholder="InstaPay&#10;Vodafone Cash&#10;Telda">${escapeHtml((Array.isArray(state.settings.paymentMethods) && state.settings.paymentMethods.length ? state.settings.paymentMethods : DEFAULT_SETTINGS.paymentMethods).join('\n'))}</textarea>
+          <small class="muted">Add, rename or remove methods here. These options appear automatically at checkout.</small>
+        </div>
         <div class="field">
           <label>${t('Top Bar Badge', 'شريط العنوان')}</label>
           <input id="setTopBadge" type="text" value="${escapeHtml(state.settings.topBadge || '')}">
@@ -2045,6 +2055,27 @@ function handleLogoUpload(e) {
     if (input) input.value = reader.result;
   };
   reader.readAsDataURL(file);
+}
+
+async function deleteOrder(idx) {
+  const order = state.orders[idx];
+  if (!order) return;
+  if (!confirm(`Delete order #${order.id} from order history? This cannot be undone.`)) return;
+  if (!sbClient || !state.adminAuthed) {
+    toast('Admin cloud connection required. Order was not deleted.');
+    return;
+  }
+  try {
+    const { error } = await sbClient.from('store_orders').delete().eq('order_number', order.id);
+    if (error) throw error;
+    state.orders = state.orders.filter((_, i) => i !== idx);
+    localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
+    renderAll();
+    toast('Order deleted from history.');
+  } catch (error) {
+    console.warn('Order deletion failed:', error);
+    toast('Could not delete order. Check the Supabase delete permission SQL.');
+  }
 }
 
 async function changeOrderStatus(idx, newStatus) {
@@ -2316,6 +2347,8 @@ async function clearChats() {
 async function saveSettings(e) {
   e.preventDefault();
   state.settings.whatsapp = (document.getElementById('setWhatsapp').value || '').trim();
+  state.settings.paymentMethods = (document.getElementById('setPaymentMethods')?.value || '').split(/\\r?\\n/).map(x => x.trim()).filter(Boolean).filter((x, i, arr) => arr.indexOf(x) === i);
+  if (!state.settings.paymentMethods.length) state.settings.paymentMethods = [...DEFAULT_SETTINGS.paymentMethods];
   state.settings.topBadge = (document.getElementById('setTopBadge').value || DEFAULT_SETTINGS.topBadge).trim();
   state.settings.logo = (document.getElementById('setLogoUrl').value || '').trim();
   state.settings.supabaseUrl = (document.getElementById('setSbUrl').value || '').trim();

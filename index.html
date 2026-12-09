@@ -570,6 +570,9 @@ let state = {
   cloudConnected: false
 };
 
+// Remove customer chat data cached by older versions of the storefront.
+localStorage.removeItem(STORAGE_KEYS.chats);
+
 state.categories = state.categories.filter(c => ['playstation','steam','xbox'].includes(c.id) || state.products.some(p => p.catId === c.id));
 
 if (!state.settings.supabaseUrl) state.settings.supabaseUrl = DEFAULT_SETTINGS.supabaseUrl;
@@ -2347,7 +2350,7 @@ async function clearChats() {
 async function saveSettings(e) {
   e.preventDefault();
   state.settings.whatsapp = (document.getElementById('setWhatsapp').value || '').trim();
-  state.settings.paymentMethods = (document.getElementById('setPaymentMethods')?.value || '').split(/\\r?\\n/).map(x => x.trim()).filter(Boolean).filter((x, i, arr) => arr.indexOf(x) === i);
+  state.settings.paymentMethods = (document.getElementById('setPaymentMethods')?.value || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).filter((x, i, arr) => arr.indexOf(x) === i);
   if (!state.settings.paymentMethods.length) state.settings.paymentMethods = [...DEFAULT_SETTINGS.paymentMethods];
   state.settings.topBadge = (document.getElementById('setTopBadge').value || DEFAULT_SETTINGS.topBadge).trim();
   state.settings.logo = (document.getElementById('setLogoUrl').value || '').trim();

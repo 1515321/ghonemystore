@@ -745,6 +745,11 @@ async function pullCloudData(rerender = true) {
   try {
     const { data: categoryRow, error: categoryError } = await sbClient
       .from('store_settings').select('value').eq('key', 'categories').maybeSingle();
+    const { data: storeConfigRow, error: storeConfigError } = await sbClient
+      .from('store_settings').select('value').eq('key', 'store_config').maybeSingle();
+    if (!storeConfigError && storeConfigRow?.value && typeof storeConfigRow.value === 'object') {
+      state.settings = { ...state.settings, ...storeConfigRow.value };
+    }
     if (!categoryError && Array.isArray(categoryRow?.value) && categoryRow.value.length) {
       state.categories = categoryRow.value;
 
@@ -2358,6 +2363,24 @@ async function saveSettings(e) {
   state.settings.supabaseKey = (document.getElementById('setSbKey').value || '').trim();
 
   saveState();
+  if (sbClient && state.adminAuthed) {
+    const publicConfig = {
+      whatsapp: state.settings.whatsapp,
+      paymentMethods: state.settings.paymentMethods,
+      topBadge: state.settings.topBadge,
+      topSub: state.settings.topSub,
+      topRight: state.settings.topRight,
+      footerDesc: state.settings.footerDesc,
+      logo: state.settings.logo
+    };
+    const { error: configError } = await sbClient.from('store_settings').upsert(
+      { key: 'store_config', value: publicConfig }, { onConflict: 'key' }
+    );
+    if (configError) {
+      console.warn('Store settings cloud save failed:', configError);
+      toast('Settings saved on this device, but cloud sync failed: ' + configError.message);
+    }
+  }
   await initSupabase(true);
   renderAll();
   toast(t('Store settings saved.', 'تم حفظ إعدادات المتجر.'));

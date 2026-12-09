@@ -890,14 +890,15 @@ async function saveCategoriesToCloud() {
 async function pushOrderToCloud(order) {
   if (!sbClient && !(await ensureCloudReady())) return false;
   try {
-    const { data, error } = await sbClient.from('store_orders').insert({
+    // Do not request a returned row here: public visitors are intentionally
+    // allowed to INSERT orders but not SELECT them under the RLS policy.
+    const { error } = await sbClient.from('store_orders').insert({
       order_number: order.id, visitor_id: order.visitor,
       customer_name: order.buyerName, customer_phone: order.buyerPhone,
       payment_method: order.payment, total: Number(order.total || 0),
       status: order.status || 'pending', items: order.items || []
-    }).select('id').single();
+    });
     if (error) throw error;
-    order.cloudId = data.id;
     return true;
   } catch (e) { console.warn('Cloud order save failed:', e); return false; }
 }

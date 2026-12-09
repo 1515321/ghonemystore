@@ -760,6 +760,34 @@ async function pullCloudData(rerender = true) {
       });
       localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(state.products));
     }
+    if (state.adminAuthed) {
+      const { data: cloudOrders, error: ordersError } = await sbClient.from('store_orders').select('*').order('created_at', { ascending: false });
+      if (ordersError) {
+        console.warn('Cloud orders load failed:', ordersError);
+        toast('Orders table unavailable. Run the setup SQL in Supabase.');
+      } else {
+        state.orders = cloudOrders.map(row => ({
+          id: row.order_number, cloudId: row.id,
+          date: row.created_at ? new Date(row.created_at).toLocaleString() : '',
+          buyerName: row.customer_name, buyerPhone: row.customer_phone,
+          visitor: row.visitor_id, payment: row.payment_method,
+          total: Number(row.total || 0), status: row.status || 'pending',
+          items: Array.isArray(row.items) ? row.items : []
+        }));
+        localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
+      }
+      const { data: cloudChats, error: chatsError } = await sbClient.from('store_chat_messages').select('*').order('created_at', { ascending: true }).limit(1000);
+      if (chatsError) {
+        console.warn('Cloud chats load failed:', chatsError);
+        toast('Chat history table unavailable. Run the setup SQL in Supabase.');
+      } else {
+        state.chats = cloudChats.map(row => ({
+          id: row.id, role: row.role, visitor: row.visitor_id,
+          text: row.message, time: row.created_at ? new Date(row.created_at).toLocaleString() : ''
+        }));
+        localStorage.setItem(STORAGE_KEYS.chats, JSON.stringify(state.chats));
+      }
+    }
     if (rerender) renderAll();
   } catch (e) {
     console.warn('Cloud catalog load error:', e);
@@ -820,10 +848,46 @@ async function saveCategoriesToCloud() {
   }
 }
 
-async function pushOrderToCloud(order) { return; }
-async function updateOrderStatusInCloud(order, newStatus) { return; }
-async function pushChatToCloud(role, text, timeLabel) { return; }
-async function clearChatsInCloud() { return; }
+async function pushOrderToCloud(order) {
+  if (!sbClient) return false;
+  try {
+    const { data, error } = await sbClient.from('store_orders').insert({
+      order_number: order.id, visitor_id: order.visitor,
+      customer_name: order.buyerName, customer_phone: order.buyerPhone,
+      payment_method: order.payment, total: Number(order.total || 0),
+      status: order.status || 'pending', items: order.items || []
+    }).select('id').single();
+    if (error) throw error;
+    order.cloudId = data.id;
+    return true;
+  } catch (e) { console.warn('Cloud order save failed:', e); return false; }
+}
+async function updateOrderStatusInCloud(order, newStatus) {
+  if (!sbClient || !state.adminAuthed) return false;
+  try {
+    const { error } = await sbClient.from('store_orders').update({ status: newStatus }).eq('order_number', order.id);
+    if (error) throw error;
+    return true;
+  } catch (e) { console.warn('Cloud order status update failed:', e); toast('Could not update cloud order. Check Supabase permissions.'); return false; }
+}
+async function pushChatToCloud(role, message, timeLabel) {
+  if (!sbClient) return false;
+  try {
+    const { error } = await sbClient.from('store_chat_messages').insert({
+      visitor_id: state.visitorId, role, message, created_at: new Date().toISOString()
+    });
+    if (error) throw error;
+    return true;
+  } catch (e) { console.warn('Cloud chat save failed:', e); return false; }
+}
+async function clearChatsInCloud() {
+  if (!sbClient || !state.adminAuthed) return false;
+  try {
+    const { error } = await sbClient.from('store_chat_messages').delete().not('id', 'is', null);
+    if (error) throw error;
+    return true;
+  } catch (e) { console.warn('Cloud chat deletion failed:', e); toast('Could not clear cloud chat history. Check Supabase permissions.'); return false; }
+}
 
 function updateSupportStatus() {
   const el = document.getElementById('supportStatus');
@@ -1353,9 +1417,11 @@ async function placeOrder() {
   state.orders.unshift(order);
   state.cart = [];
   saveState();
-  await pushOrderToCloud(order);
+  const cloudSaved = await pushOrderToCloud(order);
   renderAll();
-  toast(t('Order created!', 'تم إنشاء الطلب!'));
+  toast(cloudSaved
+    ? t('Order saved! Continue in WhatsApp to confirm.', 'تم حفظ الطلب! أكمل عبر واتساب للتأكيد.')
+    : t('Order prepared, but cloud saving failed. Please contact us on WhatsApp.', 'تم تجهيز الطلب لكن تعذر حفظه في السحابة. تواصل معنا عبر واتساب.'));
 
   const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
   if (wa) {
@@ -1611,8 +1677,8 @@ function renderAdminTabContent() {
     }
     return `
       <div class="panel">
-        <h3 style="margin-top:0">${t('Orders on this device', 'الطلبات على هذا الجهاز')} (${state.orders.length})</h3>
-        <p class="muted" style="font-size:11px">${t('WhatsApp conversations are the live order channel. This list is stored only in this browser.', 'طلبات العملاء الفعلية تتم عبر واتساب. هذه القائمة محفوظة على هذا المتصفح فقط.')}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin-top:0">${t('All Customer Orders', 'كل طلبات العملاء')} (${state.orders.length})</h3><button class="btn small" onclick="pullCloudData(true)">↻ Refresh Orders</button></div>
+        <p class="muted" style="font-size:11px">${t('Orders are loaded from the shared Supabase database. Confirm payment and delivery through WhatsApp.', 'يتم تحميل الطلبات من قاعدة بيانات المتجر المشتركة. أكد الدفع والتسليم عبر واتساب.')}</p>
         ${state.orders.map((o, idx) => `
           <div class="admin-item" style="grid-template-columns:1fr auto">
             <div>
@@ -1809,16 +1875,16 @@ function renderAdminTabContent() {
   if (state.adminTab === 'chats') {
     return `
       <div class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
-          <h3 style="margin:0">${t('Local Chat Logs', 'سجل المحادثات المحلي')} (${state.chats.length})</h3>
-          <button class="btn small danger" onclick="clearChats()">${t('Clear Chats', 'مسح المحادثات')}</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <div><h3 style="margin:0">${t('Customer Chat History', 'سجل محادثات العملاء')} (${state.chats.length})</h3><small class="muted">Shared across customer devices · Latest 1,000 messages</small></div>
+          <div style="display:flex;gap:8px"><button class="btn small" onclick="pullCloudData(true)">↻ Refresh</button><button class="btn small danger" onclick="clearChats()">${t('Clear Chats', 'مسح المحادثات')}</button></div>
         </div>
-        ${state.chats.map(m => `
+        ${state.chats.length ? state.chats.map(m => `
           <div class="chat-log-item ${m.role === 'user' ? 'user' : ''}">
-            <small><b>${escapeHtml(m.role.toUpperCase())}</b> · ${escapeHtml(m.visitor || '')} · ${escapeHtml(m.time || '')}</small>
+            <small><b>${escapeHtml(String(m.role || '').toUpperCase())}</b> · Visitor: ${escapeHtml(m.visitor || '')} · ${escapeHtml(m.time || '')}</small>
             <div>${escapeHtml(m.text)}</div>
           </div>
-        `).join('')}
+        `).join('') : '<p class="muted">No cloud chat messages yet. Customer messages will appear here after database setup.</p>'}
       </div>
     `;
   }

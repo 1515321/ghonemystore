@@ -115,7 +115,7 @@
 .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .stat-card{border:1px solid var(--line);border-radius:14px;background:#0c0e17;padding:13px}
 .stat-card small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px}
-.stat-card b{display:block;font-size:21px;margin-top:4px}
+.stat-card b{display:block;font-size:21px;margin-top:4px}.admin-overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.overview-platform{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.overview-platform b{font-weight:800}
 
 .login-box{max-width:440px;margin:24px auto;padding:24px;border:1px solid #363052;border-radius:20px;background:#11131d;box-shadow:0 20px 50px #0008}
 .chat-log-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#0b0e17}
@@ -1328,7 +1328,8 @@ function renderAdmin() {
 
       <div class="admin-shell">
         <aside class="admin-side">
-          <button class="btn small ${state.adminTab === 'products' ? 'active' : ''}" onclick="state.adminTab='products';renderAll()">🎮 ${t('Catalog & Import', 'الكتالوج والاستيراد')}</button>
+          <button class="btn small ${state.adminTab === 'overview' ? 'active' : ''}" onclick="state.adminTab='overview';renderAll()">▦ Overview</button>
+          <button class="btn small ${state.adminTab === 'products' ? 'active' : ''}" onclick="state.adminTab='products';renderAll()">🎮 Products</button>
           <button class="btn small ${state.adminTab === 'orders' ? 'active' : ''}" onclick="state.adminTab='orders';renderAll()">📦 ${t('Orders', 'الطلبات')}</button>
           <button class="btn small ${state.adminTab === 'categories' ? 'active' : ''}" onclick="state.adminTab='categories';renderAll()">🗂️ ${t('Categories', 'الأقسام')}</button>
           <button class="btn small ${state.adminTab === 'chats' ? 'active' : ''}" onclick="state.adminTab='chats';renderAll()">💬 ${t('Chats', 'المحادثات')}</button>
@@ -1403,7 +1404,46 @@ function inferCategoryId(title, explicitCat, fallbackCat) {
   return fallbackCat;
 }
 
+function renderAdminOverview() {
+  const paid = state.orders.filter(o => ['paid','delivered'].includes(String(o.status||'').toLowerCase()));
+  const pending = state.orders.filter(o => ['pending'].includes(String(o.status||'').toLowerCase()));
+  const revenue = paid.reduce((sum,o) => sum + Number(o.total||0), 0);
+  const pendingValue = pending.reduce((sum,o) => sum + Number(o.total||0), 0);
+  const alerts = state.products.filter(p => p.stock != null && Number(p.stock) <= 3);
+  const platformCount = [
+    ['PlayStation', p => /playstation|psn/i.test(String(p.titleEn||'')+' '+String(p.catId||''))],
+    ['Steam', p => /steam/i.test(String(p.titleEn||'')+' '+String(p.catId||''))],
+    ['Xbox', p => /xbox/i.test(String(p.titleEn||'')+' '+String(p.catId||''))]
+  ];
+  return `
+    <div class="stat-grid">
+      <div class="stat-card"><small>Paid revenue</small><b>${formatEgp(revenue)}</b></div>
+      <div class="stat-card"><small>Pending order value</small><b>${formatEgp(pendingValue)}</b></div>
+      <div class="stat-card"><small>Total orders</small><b>${state.orders.length}</b></div>
+      <div class="stat-card"><small>Low / out of stock</small><b>${alerts.length}</b></div>
+    </div>
+    <div class="admin-overview-grid">
+      <div class="panel">
+        <h3 style="margin-top:0">Store catalogue</h3>
+        ${platformCount.map(([name,test]) => `<div class="overview-platform"><span>${name}</span><b>${state.products.filter(test).length} products</b></div>`).join('')}
+        <div class="overview-platform"><span>All products</span><b>${state.products.length}</b></div>
+        <p class="muted" style="font-size:11px">Counts reflect products currently loaded from this browser and connected store data.</p>
+        <button class="btn small primary" onclick="state.adminTab='products';renderAll()">Manage products →</button>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">Inventory alerts</h3>
+        ${alerts.length ? alerts.slice(0,8).map(p => `<div class="admin-item" style="grid-template-columns:1fr auto"><div><b>${escapeHtml(p.titleEn||'Product')}</b><small>${escapeHtml(p.region||'Global')}</small></div><span class="badge-status ${Number(p.stock)<=0?'cancelled':'pending'}">${Number(p.stock)<=0?'Out of stock':String(p.stock)+' left'}</span></div>`).join('') : '<p class="muted">No low-stock products.</p>'}
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <div class="admin-top"><h3 style="margin:0">Recent orders</h3><button class="btn small" onclick="state.adminTab='orders';renderAll()">View all →</button></div>
+      ${state.orders.length ? [...state.orders].slice(-6).reverse().map(o => `<div class="admin-item" style="grid-template-columns:1fr auto"><div><b>#${escapeHtml(o.id||'—')} · ${escapeHtml(o.buyerName||'Customer')}</b><small>${escapeHtml(o.date||'')} · ${escapeHtml(o.payment||'')} · ${formatEgp(o.total)}</small></div><span class="badge-status ${escapeHtml(o.status||'pending')}">${escapeHtml(o.status||'pending')}</span></div>`).join('') : '<div class="empty-state"><div class="big">📦</div><div>No orders have been recorded yet.</div></div>'}
+    </div>
+  `;
+}
+
 function renderAdminTabContent() {
+  if (state.adminTab === 'overview') return renderAdminOverview();
   if (state.adminTab === 'orders') {
     if (!state.orders.length) {
       return `<div class="panel empty-state"><div class="big">📦</div><div>${t('No orders yet.', 'لا توجد طلبات حتى الآن.')}</div></div>`;

@@ -382,7 +382,7 @@ let state = {
   lang: localStorage.getItem(STORAGE_KEYS.lang) || 'en',
   settings: { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_KEYS.settings, DEFAULT_SETTINGS) },
   categories: loadJson(STORAGE_KEYS.cats, DEFAULT_CATEGORIES),
-  products: loadJson(STORAGE_KEYS.products, DEFAULT_PRODUCTS).filter(p => !String(p.id || '').startsWith('psn-')),
+  products: [],
   orders: loadJson(STORAGE_KEYS.orders, []),
   cart: loadJson(STORAGE_KEYS.cart, []),
   chats: loadJson(STORAGE_KEYS.chats, DEFAULT_CHATS),
@@ -582,8 +582,8 @@ async function pullCloudData(rerender = true) {
       localStorage.setItem(STORAGE_KEYS.cats, JSON.stringify(state.categories));
     }
     const { data: cloudProducts, error: productError } = await sbClient
-      .from('products').select('*').eq('is_active', true).order('sort_order', { ascending: true });
-    if (!productError && Array.isArray(cloudProducts) && cloudProducts.length) {
+      .from('products').select('*').eq('is_active', true).gte('created_at', '2026-12-09T16:30:00.000Z').order('sort_order', { ascending: true });
+    if (!productError && Array.isArray(cloudProducts)) {
       state.products = cloudProducts.map(row => {
         const title = row.name || 'Digital product';
         const region = row.region || 'Global';
@@ -593,14 +593,10 @@ async function pullCloudData(rerender = true) {
           titleEn: title, titleAr: title,
           catId: state.categories.some(c => c.id === row.category) ? row.category : inferCategoryId(`${title} ${row.category || ''}`, null, 'games'),
           region, baseCostEgp: null, price: Number(row.price_egp || 0), stock: null,
-          featured: Boolean(row.is_featured), image: row.image_url || makeArtPhoto(title.slice(0,18).toUpperCase(), style.c1, style.c2, style.badge),
+          featured: Boolean(row.is_featured), image: row.image_url || makeArtPhoto(title.slice(0,18), style.a, style.b, title),
           desc: row.description || 'Digital product. Confirm availability on WhatsApp.'
         };
       });
-      localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(state.products));
-    } else if (!productError) {
-      const validIds = new Set(state.categories.map(c => c.id));
-      state.products = state.products.map(p => validIds.has(p.catId) ? p : { ...p, catId: inferCategoryId(`${p.titleEn || ''} ${p.region || ''}`, null, 'games') });
       localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(state.products));
     }
     if (rerender) renderAll();

@@ -1869,18 +1869,36 @@ async function bulkImportProducts(e) {
 async function clearAllProducts() {
   const count = state.products.length;
   if (!count) { toast('The product catalogue is already empty.'); return; }
-  if (!confirm(`Delete ALL ${count} products from the storefront and Supabase? This cannot be undone.`)) return;
-  const ids = [...new Set(state.products.map(p => p.dbId || p.id).filter(id => /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(id))))];
-  if (sbClient && state.adminAuthed && ids.length) {
-    try {
-      const { error } = await sbClient.from('products').delete().in('id', ids);
-      if (error) throw error;
-    } catch (e) {
-      toast('Cloud delete failed. Nothing was cleared locally. ' + (e.message || ''));
-      console.warn('Bulk product delete failed:', e);
-      return;
-    }
+  if (!sbClient || !state.adminAuthed) {
+    toast('Please sign in to the store admin and reconnect Supabase before deleting cloud products.');
+    return;
   }
+  if (!confirm(`Delete ALL ${count} products from the storefront and Supabase? This cannot be undone.`)) return;
+
+  const ids = [...new Set(state.products
+    .map(p => String(p.dbId || p.id || ''))
+    .filter(id => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))];
+
+  if (ids.length !== count) {
+    toast(`Safety check stopped: found ${ids.length} cloud IDs for ${count} products. Nothing was deleted.`);
+    return;
+  }
+
+  try {
+    // Keep each DELETE request small; very large .in() filters can exceed proxy limits.
+    const batchSize = 20;
+    for (let i = 0; i < ids.length; i += batchSize) {
+      const batch = ids.slice(i, i + batchSize);
+      const { error } = await sbClient.from('products').delete().in('id', batch);
+      if (error) throw error;
+    }
+  } catch (e) {
+    toast('Cloud delete stopped. Some earlier batches may already be deleted; refresh the admin catalog before retrying. ' + (e.message || ''));
+    console.warn('Batched product delete failed:', e);
+    await pullCloudData(true);
+    return;
+  }
+
   state.products = [];
   state.cart = [];
   saveState();

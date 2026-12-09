@@ -4,8 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#09090f">
-<meta name="description" content="GHONEMY STORE: PSN, Xbox, Steam, EA FC Points, gift cards and digital codes in Egypt, priced in EGP.">
-<title>GHONEMY STORE</title>
+<meta name="description" content="Shop PlayStation, Steam and Xbox gift cards and digital codes in Egypt. Browse regional options with prices in EGP and order through WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GHONEMY STORE">
+<meta property="og:title" content="GHONEMY STORE | Gaming Gift Cards in Egypt">
+<meta property="og:description" content="PlayStation, Steam and Xbox gift cards with EGP pricing. Check your account region and order through WhatsApp.">
+<meta property="og:url" content="https://1515321.github.io/ghonemystore/">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://1515321.github.io/ghonemystore/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%237957e8%22/%3E%3Ctext x=%2232%22 y=%2245%22 font-size=%2244%22 font-family=%22Arial%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22white%22%3EG%3C/text%3E%3C/svg%3E">
+<title>GHONEMY STORE | Gaming Gift Cards in Egypt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -323,7 +331,7 @@ body{line-height:1.55}
           <div class="brand-mark">G</div>
           <span>GHONEMY STORE<small>DIGITAL GAMING</small></span>
         </div>
-        <p id="footerDesc">Digital gaming gift cards, subscriptions, and top-ups across Egypt with clear EGP pricing.</p>
+        <p id="footerDesc">PlayStation, Steam and Xbox gift cards and digital codes in Egypt, with clear EGP pricing.</p>
       </div>
       <div>
         <h4>Store</h4>
@@ -345,7 +353,7 @@ body{line-height:1.55}
         </div>
       </div>
     </div>
-    <div class="muted" style="font-size:10px;margin-top:12px">Product availability and final price are confirmed on WhatsApp before payment.</div>
+    <div class="muted" style="font-size:10px;margin-top:12px">Check that the gift card region matches your PlayStation, Steam or Xbox account region. Product availability and final price are confirmed on WhatsApp before payment.</div>
     <div class="copyright">
       <span>© 2026 GHONEMY STORE. All rights reserved.</span>
       <span>Prices in EGP · <a href="#admin" onclick="go('admin');return false" style="color:#6d758c">Admin</a></span>
@@ -474,7 +482,7 @@ function makeItem(id, titleEn, titleAr, catId, region, baseCostEgp, stock = 20, 
 const DEFAULT_PRODUCTS = [];
 
 const DEFAULT_CHATS = [
-  { role: 'bot', visitor: 'System', text: 'Hey! Ask me anything about PSN/Xbox/Steam/FC Points, prices in EGP, InstaPay/Vodafone Cash/Telda, or orders.', time: 'Welcome' }
+  { role: 'bot', visitor: 'System', text: 'Welcome to GHONEMY STORE! Ask about PlayStation, Steam or Xbox gift cards, regions, prices in EGP, payment options or orders.', time: 'Welcome' }
 ];
 
 function getVisitorId() {
@@ -1389,8 +1397,8 @@ function buildLocalReply(userText) {
   const q = userText.toLowerCase();
   if (q.includes('pay') || q.includes('instapay') || q.includes('vodafone') || q.includes('telda') || q.includes('دفع') || q.includes('انستا')) {
     return t(
-      'We accept InstaPay, Vodafone Cash, and Telda. Once your order is placed, confirm payment details via WhatsApp to receive your code.',
-      'نقبل الدفع عبر إنستا باي وفودافون كاش وتيلدا. بعد إنشاء الطلب، يتم تأكيد الدفع عبر واتساب لتسليم الكود.'
+      'We accept InstaPay, Vodafone Cash and Telda. Please wait for WhatsApp confirmation of product availability and the final price before sending payment. Never pay a number that has not been confirmed in the official store chat.',
+      'نقبل إنستا باي وفودافون كاش وتيلدا. انتظر تأكيد توافر المنتج والسعر النهائي عبر واتساب قبل الدفع، ولا تحوّل الأموال إلى رقم غير مؤكد من خلال محادثة المتجر الرسمية.'
     );
   }
   const matched = state.products.filter(p =>

@@ -1556,6 +1556,7 @@ function renderAdminTabContent() {
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
           <div><h3 style="margin:0">${t('Catalog', 'الكتالوج')} (${filteredList.length})</h3><small class="muted">${t('Products are grouped by category. Check every price before publishing.', 'المنتجات مرتبة حسب القسم. راجع كل الأسعار قبل النشر.')}</small></div>
           <button class="btn small primary" type="button" onclick="publishStarterCatalog()">☁️ ${t('Publish catalog to all visitors', 'انشر الكتالوج لكل الزوار')}</button>
+          <button class="btn small" type="button" style="border-color:#dc5555;color:#ff7777" onclick="clearAllProducts()">🗑 Delete ALL products</button>
           <select onchange="state.adminProdFilter=this.value;renderAll()" style="background:#090b12;color:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 10px">
             <option value="all" ${state.adminProdFilter === 'all' ? 'selected' : ''}>${t('All Categories', 'كل الأقسام')} (${state.products.length})</option>
             ${getOrderedCategories().map(c => {
@@ -1863,6 +1864,28 @@ async function bulkImportProducts(e) {
     renderAll();
     toast(t(`Imported ${added} products (+${defaultMarkup} EGP)!`, `تمت إضافة ${added} منتج (+${defaultMarkup} جنيه)!`));
   }
+}
+
+async function clearAllProducts() {
+  const count = state.products.length;
+  if (!count) { toast('The product catalogue is already empty.'); return; }
+  if (!confirm(`Delete ALL ${count} products from the storefront and Supabase? This cannot be undone.`)) return;
+  const ids = [...new Set(state.products.map(p => p.dbId || p.id).filter(id => /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(id))))];
+  if (sbClient && state.adminAuthed && ids.length) {
+    try {
+      const { error } = await sbClient.from('products').delete().in('id', ids);
+      if (error) throw error;
+    } catch (e) {
+      toast('Cloud delete failed. Nothing was cleared locally. ' + (e.message || ''));
+      console.warn('Bulk product delete failed:', e);
+      return;
+    }
+  }
+  state.products = [];
+  state.cart = [];
+  saveState();
+  renderAll();
+  toast(`Deleted ${count} products. Your categories, orders, chats and settings were kept.`);
 }
 
 async function deleteProduct(id) {

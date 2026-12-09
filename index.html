@@ -274,8 +274,9 @@ body{line-height:1.55}
 
 
 /* Mobile support chat: keep the conversation usable above the phone keyboard */
-.support-panel{min-width:0}
-.support-messages{overscroll-behavior:contain;overflow-wrap:anywhere}
+.support-panel{min-width:0;touch-action:pan-y;overscroll-behavior:contain}
+.support-messages{min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain;overflow-wrap:anywhere}
+body.support-open{overflow:hidden;overscroll-behavior:none}
 .support-msg{overflow-wrap:anywhere;word-break:break-word}
 .support-form{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 .support-form input{min-width:0;font-size:16px}
@@ -1496,6 +1497,7 @@ function toggleSupport(forceState = null) {
   const panel = document.getElementById('supportPanel');
   const open = typeof forceState === 'boolean' ? forceState : !panel.classList.contains('open');
   panel.classList.toggle('open', open);
+  document.body.classList.toggle('support-open', open);
   if (open) {
     renderSupportMessages();
     setTimeout(() => document.getElementById('supportInput')?.focus(), 50);

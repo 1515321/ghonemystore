@@ -311,25 +311,9 @@ const DEFAULT_SETTINGS = {
 };
 
 const DEFAULT_CATEGORIES = [
-  { id: 'psn-usa', nameEn: 'PlayStation Gift Cards (USA)', nameAr: 'بطاقات بلايستيشن (أمريكي)', icon: '🇺🇸', image: makeArtPhoto('PSN USA', '#1d4ed8', '#312e81', 'PLAYSTATION US') },
-  { id: 'psn-uae', nameEn: 'PlayStation Gift Cards (UAE)', nameAr: 'بطاقات بلايستيشن (إماراتي)', icon: '🇦🇪', image: makeArtPhoto('PSN UAE', '#0284c7', '#1e3a8a', 'PLAYSTATION UAE') },
-  { id: 'psn-ksa', nameEn: 'PlayStation Gift Cards (KSA)', nameAr: 'بطاقات بلايستيشن (سعودي)', icon: '🇸🇦', image: makeArtPhoto('PSN KSA', '#059669', '#064e3b', 'PLAYSTATION KSA') },
-  { id: 'psn-uk', nameEn: 'PlayStation Gift Cards (UK)', nameAr: 'بطاقات بلايستيشن (بريطاني)', icon: '🇬🇧', image: makeArtPhoto('PSN UK', '#2563eb', '#1e1b4b', 'PLAYSTATION UK') },
-  { id: 'psn-turkey', nameEn: 'PlayStation Gift Cards (Turkey)', nameAr: 'بطاقات بلايستيشن (تركي)', icon: '🇹🇷', image: makeArtPhoto('PSN TURKEY', '#dc2626', '#450a0a', 'PLAYSTATION TR') },
-  { id: 'psn-gulf', nameEn: 'PSN Gulf & Other Regions', nameAr: 'بلايستيشن الخليج ومناطق أخرى', icon: '🌍', image: makeArtPhoto('PSN REGIONS', '#4f46e5', '#0f172a', 'KW · QA · BH · LB · CA · FR · OM') },
-  { id: 'ps-plus', nameEn: 'PlayStation Plus', nameAr: 'بلايستيشن بلس', icon: '⭐', image: makeArtPhoto('PS PLUS', '#eab308', '#78350f', 'SUBSCRIPTION') },
-  { id: 'xbox', nameEn: 'Xbox Gift Cards & Subscriptions', nameAr: 'بطاقات واشتراكات إكس بوكس', icon: '🟩', image: makeArtPhoto('XBOX', '#16a34a', '#064e3b', 'GAME PASS & CODES') },
-  { id: 'steam', nameEn: 'Steam Gift Cards', nameAr: 'بطاقات ستيم', icon: '🖥️', image: makeArtPhoto('STEAM', '#2563eb', '#0f172a', 'PC GAMING') },
-  { id: 'eafc', nameEn: 'EA SPORTS FC Points', nameAr: 'نقاط EA SPORTS FC', icon: '⚽', image: makeArtPhoto('EA FC POINTS', '#10b981', '#064e3b', 'FOOTBALL') },
-  { id: 'nintendo', nameEn: 'Nintendo eShop', nameAr: 'نينتندو إي شوب', icon: '🍄', image: makeArtPhoto('NINTENDO', '#e11d48', '#4c0519', 'ESHOP') },
-  { id: 'roblox', nameEn: 'Roblox', nameAr: 'روبلوكس', icon: '🧱', image: makeArtPhoto('ROBLOX', '#ef4444', '#18181b', 'ROBUX') },
-  { id: 'pubg', nameEn: 'PUBG Mobile UC', nameAr: 'شدات ببجي موبايل', icon: '🎯', image: makeArtPhoto('PUBG UC', '#d97706', '#292524', 'MOBILE TOP-UP') },
-  { id: 'freefire', nameEn: 'Free Fire Diamonds', nameAr: 'جواهر فري فاير', icon: '🔥', image: makeArtPhoto('FREE FIRE', '#f97316', '#431407', 'DIAMONDS') },
-  { id: 'valorant', nameEn: 'Valorant Points', nameAr: 'نقاط فالورانت', icon: '💥', image: makeArtPhoto('VALORANT', '#f43f5e', '#1e1b4b', 'VP TOP-UP') },
-  { id: 'apple', nameEn: 'Apple & iTunes', nameAr: 'آبل وآيتونز', icon: '🍎', image: makeArtPhoto('APPLE ITUNES', '#ec4899', '#311042', 'APP & MEDIA') },
-  { id: 'google-play', nameEn: 'Google Play', nameAr: 'جوجل بلاي', icon: '▶️', image: makeArtPhoto('GOOGLE PLAY', '#06b6d4', '#0f172a', 'ANDROID & GAMES') },
-  { id: 'amazon', nameEn: 'Amazon Gift Cards', nameAr: 'بطاقات أمازون', icon: '📦', image: makeArtPhoto('AMAZON', '#f59e0b', '#1e293b', 'SHOPPING CARD') },
-  { id: 'games', nameEn: 'Digital Games', nameAr: 'ألعاب رقمية', icon: '🕹️', image: makeArtPhoto('DIGITAL GAMES', '#7c3aed', '#1e1b4b', 'PC & CONSOLE KEYS') }
+  {id:'playstation',nameEn:'PlayStation Gift Cards',nameAr:'بطاقات بلايستيشن',icon:'🎮',image:makeArtPhoto('PLAYSTATION','#2563eb','#1e1b4b','PLAYSTATION GIFT CARDS')},
+  {id:'steam',nameEn:'Steam Gift Cards',nameAr:'بطاقات ستيم',icon:'🖥️',image:makeArtPhoto('STEAM','#38bdf8','#0f172a','STEAM GIFT CARDS')},
+  {id:'xbox',nameEn:'Xbox Gift Cards',nameAr:'بطاقات إكس بوكس',icon:'🟩',image:makeArtPhoto('XBOX','#16a34a','#064e3b','XBOX GIFT CARDS')}
 ];
 
 const REGION_STYLE = {
@@ -404,7 +388,7 @@ let state = {
   chats: loadJson(STORAGE_KEYS.chats, DEFAULT_CHATS),
   adminAuthed: false,
   shop: { cat: 'all', q: '', sort: 'featured' },
-  giftHub: { brand: 'playstation', region: 'all' },
+  giftHub: { brand: 'playstation', region: 'all', showAllRegions: false },
   selectedProductId: null,
   adminTab: 'overview',
   editingCatId: null,
@@ -416,6 +400,8 @@ let state = {
   visitorId: getVisitorId(),
   cloudConnected: false
 };
+
+state.categories = state.categories.filter(c => ['playstation','steam','xbox'].includes(c.id) || state.products.some(p => p.catId === c.id));
 
 if (!state.settings.supabaseUrl) state.settings.supabaseUrl = DEFAULT_SETTINGS.supabaseUrl;
 if (!state.settings.supabaseKey) state.settings.supabaseKey = DEFAULT_SETTINGS.supabaseKey;
@@ -1501,7 +1487,7 @@ function renderAdminTabContent() {
           <div class="field">
             <label>${t('Region', 'المنطقة')}</label>
             <select id="prodRegion">
-              ${['USA','UAE','KSA','UK','Turkey','Kuwait','Qatar','Bahrain','Lebanon','Canada','France','Germany','Oman','Global'].map(r =>
+              ${['USA','UAE','KSA','UK','Turkey','Kuwait','Qatar','Bahrain','Lebanon','Canada','France','Oman','Austria','Spain','South Africa','Brazil','Germany','Global'].map(r =>
                 `<option value="${r}" ${(editing?.region || 'Global') === r ? 'selected' : ''}>${r}</option>`
               ).join('')}
             </select>

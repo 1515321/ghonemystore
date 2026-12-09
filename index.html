@@ -359,13 +359,14 @@ const MARKUP_EGP = 50;
 
 function getProductArtwork(p) {
   const saved = String(p.image || '');
-  if (saved && !saved.startsWith('data:image/svg+xml')) return saved;
-
   const title = String(prodTitle(p) || p.titleEn || 'Digital Gift Card');
   const cat = String(p.catId || '').toLowerCase();
   const text = title.toLowerCase();
   const isSteam = cat.includes('steam') || text.includes('steam');
   const isXbox = cat.includes('xbox') || text.includes('xbox');
+  const isPlaystation = !isSteam && !isXbox && (cat.includes('playstation') || cat.includes('psn') || text.includes('playstation') || text.includes('psn'));
+  // PSN rows may contain old/broken image URLs; use generated artwork for every PlayStation card.
+  if (saved && !saved.startsWith('data:image/svg+xml') && !isPlaystation) return saved;
   const brand = isSteam ? 'STEAM WALLET' : isXbox ? 'XBOX GIFT CARD' : 'PLAYSTATION STORE';
   const colors = isSteam ? ['#155e45','#20a36b','#b6f3d2'] : isXbox ? ['#14532d','#16a34a','#c6f6d5'] : ['#172554','#2563eb','#bfdbfe'];
   const region = String(p.region || 'GLOBAL').toUpperCase();
@@ -506,7 +507,7 @@ let state = {
   cart: loadJson(STORAGE_KEYS.cart, []),
   chats: loadJson(STORAGE_KEYS.chats, DEFAULT_CHATS),
   adminAuthed: false,
-  shop: { cat: 'all', q: '', sort: 'featured' },
+  shop: { cat: 'all', q: '', sort: 'price-asc' },
   giftHub: { brand: 'playstation', region: 'all', showAllRegions: false },
   selectedProductId: null,
   adminTab: 'overview',
@@ -1053,8 +1054,8 @@ function getFilteredProducts() {
       (p.desc || '').toLowerCase().includes(q)
     );
   }
-  if (state.shop.sort === 'price-asc') list.sort((a, b) => Number(a.price) - Number(b.price));
-  else if (state.shop.sort === 'price-desc') list.sort((a, b) => Number(b.price) - Number(a.price));
+  if (state.shop.sort === 'price-asc') list.sort((a, b) => (Number(a.price) - Number(b.price)) || prodTitle(a).localeCompare(prodTitle(b)));
+  else if (state.shop.sort === 'price-desc') list.sort((a, b) => (Number(b.price) - Number(a.price)) || prodTitle(a).localeCompare(prodTitle(b)));
   else list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
   return list;
 }
@@ -1108,7 +1109,7 @@ function renderShop() {
             </div>
           </div>
           <div id="shopGrid">
-            ${list.length ? (state.shop.cat === 'all' && !state.shop.q ? getOrderedCategories().map(c => {
+            ${list.length ? (state.shop.cat === 'all' && !state.shop.q && state.shop.sort === 'featured' ? getOrderedCategories().map(c => {
               const items = list.filter(p => p.catId === c.id);
               if (!items.length) return '';
               return `<section class="category-group"><div class="category-group-head"><div><h2>${escapeHtml(catName(c))}</h2><small>${items.length} ${t('products', 'منتج')}</small></div><button class="btn small ghost" onclick="state.shop.cat='${c.id}';renderAll()">${t('View category', 'عرض القسم')} →</button></div><div class="product-grid">${items.map(renderProductCard).join('')}</div></section>`;

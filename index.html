@@ -1437,6 +1437,14 @@ async function placeOrder() {
   if (!items.length) return;
 
   const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+
+  // Open WhatsApp synchronously during the user's tap. Mobile browsers can
+  // block popups opened only after an awaited cloud request.
+  const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
+  const waLines = items.map(i => `• ${i.title} x${i.qty} (${formatEgp(i.price * i.qty)})`).join('\n');
+  const waMessage = `New Order #PENDING\nName: ${name}\nPhone: ${phone}\nPayment: ${payment}\n${waLines}\nTotal: ${formatEgp(total)}`;
+  const waTab = wa ? window.open('about:blank', '_blank') : null;
+
   const order = {
     id: 'GH-' + Math.floor(100000 + Math.random() * 900000),
     date: new Date().toLocaleString(),
@@ -1463,11 +1471,15 @@ async function placeOrder() {
     ? t('Order saved! Continue in WhatsApp to confirm.', 'تم حفظ الطلب! أكمل عبر واتساب للتأكيد.')
     : t('Order prepared, but cloud saving failed. Please contact us on WhatsApp.', 'تم تجهيز الطلب لكن تعذر حفظه في السحابة. تواصل معنا عبر واتساب.'));
 
-  const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
   if (wa) {
-    const lines = items.map(i => `• ${i.title} x${i.qty} (${formatEgp(i.price * i.qty)})`).join('\n');
-    const msg = `New Order #${order.id}\nName: ${name}\nPhone: ${phone}\nPayment: ${payment}\n${lines}\nTotal: ${formatEgp(total)}`;
-    window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    const finalMessage = waMessage.replace('PENDING', order.id);
+    const waUrl = `https://wa.me/${wa}?text=${encodeURIComponent(finalMessage)}`;
+    if (waTab && !waTab.closed) {
+      waTab.location.href = waUrl;
+    } else {
+      // If the browser blocks a new tab, continue in the current tab instead.
+      window.location.href = waUrl;
+    }
   }
 }
 

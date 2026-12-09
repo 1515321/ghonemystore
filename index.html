@@ -72,7 +72,7 @@
 .gc-panel-head h2{margin:0;font-size:24px;font-weight:800}
 .gc-see-all{font-size:12px;font-weight:700;color:#b6a0ff;display:inline-flex;align-items:center;gap:4px}
 .gc-see-all:hover{color:#fff}
-.gc-regions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gc-regions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.gc-see-all{border:0;background:transparent;cursor:pointer;font:inherit}
 .gc-region-btn{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:#151825;color:#eef1ff;font-weight:700;font-size:13px;text-align:left;transition:.18s}
 .gc-region-btn:hover{border-color:#7862c4;background:#1b1f31;transform:translateY(-1px)}
 .gc-region-btn.active{border-color:#8b5cf6;background:#231b3d;box-shadow:0 0 0 1px #8b5cf655}
@@ -367,115 +367,7 @@ function makeItem(id, titleEn, titleAr, catId, region, baseCostEgp, stock = 20, 
   };
 }
 
-const DEFAULT_PRODUCTS = [
-  // USA PSN
-  makeItem('psn-usa-5', 'PlayStation Gift Card $5 (USA)', 'بطاقة بلايستيشن 5$ أمريكي', 'psn-usa', 'USA', 399, 20, true),
-  makeItem('psn-usa-10', 'PlayStation Gift Card $10 (USA)', 'بطاقة بلايستيشن 10$ أمريكي', 'psn-usa', 'USA', 649, 25, true),
-  makeItem('psn-usa-20', 'PlayStation Gift Card $20 (USA)', 'بطاقة بلايستيشن 20$ أمريكي', 'psn-usa', 'USA', 1299, 15, false),
-  makeItem('psn-usa-25', 'PlayStation Gift Card $25 (USA)', 'بطاقة بلايستيشن 25$ أمريكي', 'psn-usa', 'USA', 1599, 15, true),
-  makeItem('psn-usa-50', 'PlayStation Gift Card $50 (USA)', 'بطاقة بلايستيشن 50$ أمريكي', 'psn-usa', 'USA', 3149, 10, false),
-
-  // UAE PSN
-  makeItem('psn-uae-10usd', 'PSN 10$ Gift Card UAE', 'بطاقة بلايستيشن 10 دولار - الإمارات', 'psn-uae', 'UAE', 649, 20, true),
-  makeItem('psn-uae-50aed', 'PSN 50 AED Gift Card UAE', 'بطاقة بلايستيشن 50 درهم - الإمارات', 'psn-uae', 'UAE', 899, 20, false),
-  makeItem('psn-uae-100aed', 'PSN 100 AED Gift Card UAE', 'بطاقة بلايستيشن 100 درهم - الإمارات', 'psn-uae', 'UAE', 1699, 15, false),
-
-  // KSA PSN
-  makeItem('psn-ksa-10usd', 'KSA PSN Wallet Top-up 10 USD', 'شحن محفظة بلايستيشن 10 دولار - السعودية', 'psn-ksa', 'KSA', 649, 20, false),
-  makeItem('psn-ksa-50sar', 'PSN PlayStation Store 50 SAR Gift Card - KSA', 'بطاقة متجر بلايستيشن 50 ريال - السعودية', 'psn-ksa', 'KSA', 899, 20, false),
-  makeItem('psn-ksa-20usd', 'KSA PSN Wallet Top-up 20 USD', 'شحن محفظة بلايستيشن 20 دولار - السعودية', 'psn-ksa', 'KSA', 1299, 15, false),
-  makeItem('psn-ksa-100sar', 'PSN PlayStation Store 100 SAR Gift Card - KSA', 'بطاقة متجر بلايستيشن 100 ريال - السعودية', 'psn-ksa', 'KSA', 1699, 15, false),
-  makeItem('psn-ksa-150sar', 'PSN PlayStation Store 150 SAR Gift Card - KSA', 'بطاقة متجر بلايستيشن 150 ريال - السعودية', 'psn-ksa', 'KSA', 2549, 12, false),
-  makeItem('psn-ksa-40usd', 'KSA PSN Wallet Top-up 40 USD', 'شحن محفظة بلايستيشن 40 دولار - السعودية', 'psn-ksa', 'KSA', 2549, 12, false),
-  makeItem('psn-ksa-50usd', 'KSA PSN Wallet Top-up 50 USD', 'شحن محفظة بلايستيشن 50 دولار - السعودية', 'psn-ksa', 'KSA', 3149, 12, false),
-  makeItem('psn-ksa-200sar', 'PSN PlayStation Store 200 SAR Gift Card - KSA', 'بطاقة متجر بلايستيشن 200 ريال - السعودية', 'psn-ksa', 'KSA', 3349, 12, false),
-  makeItem('psn-ksa-60usd', 'KSA PSN Wallet Top-up 60 USD', 'شحن محفظة بلايستيشن 60 دولار - السعودية', 'psn-ksa', 'KSA', 3799, 10, false),
-  makeItem('psn-ksa-250sar', 'PSN PlayStation Store 250 SAR Gift Card - KSA', 'بطاقة متجر بلايستيشن 250 ريال - السعودية', 'psn-ksa', 'KSA', 4199, 10, false),
-  makeItem('psn-ksa-70usd', 'KSA PSN Wallet Top-up 70 USD', 'شحن محفظة بلايستيشن 70 دولار - السعودية', 'psn-ksa', 'KSA', 4449, 10, false),
-  makeItem('psn-ksa-300sar', 'PSN PlayStation Store 300 SAR Gift Card - KSA', 'بطاقة متجر بلايستيشن 300 ريال - السعودية', 'psn-ksa', 'KSA', 5049, 10, false),
-  makeItem('psn-ksa-100usd', 'KSA PSN Wallet Top-Up 100 USD', 'شحن محفظة بلايستيشن 100 دولار - السعودية', 'psn-ksa', 'KSA', 6299, 10, false),
-  makeItem('psn-ksa-400sar', 'PSN PlayStation Store 400 SAR Gift Card - KSA', 'بطاقة متجر بلايستيشن 400 ريال - السعودية', 'psn-ksa', 'KSA', 6699, 8, false),
-  makeItem('psn-ksa-120usd', 'KSA PSN Wallet Top-up 120 USD', 'شحن محفظة بلايستيشن 120 دولار - السعودية', 'psn-ksa', 'KSA', 7549, 8, false),
-  makeItem('psn-ksa-500sar', 'PSN PlayStation Store 500 SAR Gift Card - KSA', 'بطاقة متجر بلايستيشن 500 ريال - السعودية', 'psn-ksa', 'KSA', 8349, 8, false),
-  makeItem('psn-ksa-600sar', 'PSN PlayStation Store 600 SAR Gift Card - KSA', 'بطاقة متجر بلايستيشن 600 ريال - السعودية', 'psn-ksa', 'KSA', 9949, 6, false),
-  makeItem('psn-ksa-160usd', 'KSA PSN Wallet Top-up 160 USD', 'شحن محفظة بلايستيشن 160 دولار - السعودية', 'psn-ksa', 'KSA', 10099, 6, false),
-  makeItem('psn-ksa-200usd', 'KSA PSN Wallet Top-up 200 USD', 'شحن محفظة بلايستيشن 200 دولار - السعودية', 'psn-ksa', 'KSA', 12599, 6, false),
-  makeItem('psn-ksa-800sar', 'PSN PlayStation Store 800 SAR Gift Card - KSA', 'بطاقة متجر بلايستيشن 800 ريال - السعودية', 'psn-ksa', 'KSA', 13299, 6, false),
-
-  // UK PSN
-  makeItem('psn-uk-5', 'PSN CARD 5 [PSN Code - UK account]', 'بطاقة بلايستيشن 5 جنيه إسترليني - بريطاني', 'psn-uk', 'UK', 449, 20, false),
-  makeItem('psn-uk-10', 'PSN CARD 10 [PSN Code - UK account]', 'بطاقة بلايستيشن 10 جنيه إسترليني - بريطاني', 'psn-uk', 'UK', 849, 20, false),
-  makeItem('psn-uk-15', 'PSN CARD 15 [PSN Code - UK account]', 'بطاقة بلايستيشن 15 جنيه إسترليني - بريطاني', 'psn-uk', 'UK', 1299, 15, false),
-  makeItem('psn-uk-20', 'PSN CARD 20 [PSN Code - UK account]', 'بطاقة بلايستيشن 20 جنيه إسترليني - بريطاني', 'psn-uk', 'UK', 1699, 15, false),
-  makeItem('psn-uk-25', 'PSN CARD 25 [PSN Code - UK account]', 'بطاقة بلايستيشن 25 جنيه إسترليني - بريطاني', 'psn-uk', 'UK', 2099, 15, false),
-  makeItem('psn-uk-30', 'PSN CARD 30 [PSN Code - UK account]', 'بطاقة بلايستيشن 30 جنيه إسترليني - بريطاني', 'psn-uk', 'UK', 2549, 12, false),
-  makeItem('psn-uk-35', 'PSN CARD 35 [PSN Code - UK account]', 'بطاقة بلايستيشن 35 جنيه إسترليني - بريطاني', 'psn-uk', 'UK', 2949, 12, false),
-  makeItem('psn-uk-40', 'PSN CARD 40 [PSN Code - UK account]', 'بطاقة بلايستيشن 40 جنيه إسترليني - بريطاني', 'psn-uk', 'UK', 3399, 12, false),
-  makeItem('psn-uk-50', 'PSN CARD 50 [PSN Code - UK account]', 'بطاقة بلايستيشن 50 جنيه إسترليني - بريطاني', 'psn-uk', 'UK', 4199, 10, false),
-  makeItem('psn-uk-80', 'PSN CARD 80 [PSN Code - UK Account]', 'بطاقة بلايستيشن 80 جنيه إسترليني - بريطاني', 'psn-uk', 'UK', 6749, 8, false),
-  makeItem('psn-uk-90', 'PSN CARD 90 [PSN Code - UK Account]', 'بطاقة بلايستيشن 90 جنيه إسترليني - بريطاني', 'psn-uk', 'UK', 7549, 8, false),
-  makeItem('psn-uk-100', 'PSN CARD 100 [PSN Code - UK Account]', 'بطاقة بلايستيشن 100 جنيه إسترليني - بريطاني', 'psn-uk', 'UK', 8399, 8, false),
-  makeItem('psn-uk-120', 'PSN CARD 120 [PSN Code - UK account]', 'بطاقة بلايستيشن 120 جنيه إسترليني - بريطاني', 'psn-uk', 'UK', 10099, 6, false),
-
-  // Turkey PSN
-  makeItem('psn-tr-250', 'PSN Wallet Top-up 250 TRY - Turkey', 'شحن محفظة بلايستيشن 250 ليرة - تركيا', 'psn-turkey', 'Turkey', 449, 20, false),
-  makeItem('psn-tr-500', 'PSN Wallet Top-up 500 TRY - Turkey', 'شحن محفظة بلايستيشن 500 ليرة - تركيا', 'psn-turkey', 'Turkey', 849, 20, false),
-  makeItem('psn-tr-1000', 'PSN Wallet Top-up 1000 TRY - Turkey', 'شحن محفظة بلايستيشن 1000 ليرة - تركيا', 'psn-turkey', 'Turkey', 1649, 15, false),
-  makeItem('psn-tr-1500', 'PSN Wallet Top-up 1500 TRY - Turkey', 'شحن محفظة بلايستيشن 1500 ليرة - تركيا', 'psn-turkey', 'Turkey', 2449, 12, false),
-  makeItem('psn-tr-2000', 'PSN Wallet Top-up 2000 TRY - Turkey', 'شحن محفظة بلايستيشن 2000 ليرة - تركيا', 'psn-turkey', 'Turkey', 3249, 12, false),
-  makeItem('psn-tr-3000', 'PSN Wallet Top-up 3000 TRY - Turkey', 'شحن محفظة بلايستيشن 3000 ليرة - تركيا', 'psn-turkey', 'Turkey', 4849, 10, false),
-  makeItem('psn-tr-4000', 'PSN Wallet Top-up 4000 TRY - Turkey', 'شحن محفظة بلايستيشن 4000 ليرة - تركيا', 'psn-turkey', 'Turkey', 6449, 8, false),
-  makeItem('psn-tr-5000', 'PSN Wallet Top-up 5000 TRY - Turkey', 'شحن محفظة بلايستيشن 5000 ليرة - تركيا', 'psn-turkey', 'Turkey', 7999, 8, false),
-
-  // Gulf & Other PSN Regions
-  makeItem('psn-kw-5', 'Kuwait PSN Wallet Top-up 5 USD', 'شحن محفظة بلايستيشن 5 دولار - الكويت', 'psn-gulf', 'Kuwait', 349, 20, false),
-  makeItem('psn-kw-10', 'Kuwait PSN Wallet Top-up 10 USD', 'شحن محفظة بلايستيشن 10 دولار - الكويت', 'psn-gulf', 'Kuwait', 649, 20, false),
-  makeItem('psn-kw-20', 'Kuwait PSN Wallet Top-up 20 USD', 'شحن محفظة بلايستيشن 20 دولار - الكويت', 'psn-gulf', 'Kuwait', 1299, 15, false),
-  makeItem('psn-kw-50', 'Kuwait PSN Wallet Top-up 50 USD', 'شحن محفظة بلايستيشن 50 دولار - الكويت', 'psn-gulf', 'Kuwait', 3149, 12, false),
-  makeItem('psn-qa-10', 'Qatar PSN Wallet Top-up 10 USD', 'شحن محفظة بلايستيشن 10 دولار - قطر', 'psn-gulf', 'Qatar', 649, 20, false),
-  makeItem('psn-qa-20', 'Qatar PSN Wallet Top-up 20 USD', 'شحن محفظة بلايستيشن 20 دولار - قطر', 'psn-gulf', 'Qatar', 1299, 15, false),
-  makeItem('psn-bh-10', 'Bahrain PSN Wallet Top-up 10 USD', 'شحن محفظة بلايستيشن 10 دولار - البحرين', 'psn-gulf', 'Bahrain', 649, 20, false),
-  makeItem('psn-lb-10', 'Lebanon PSN Wallet Top-up 10 USD', 'شحن محفظة بلايستيشن 10 دولار - لبنان', 'psn-gulf', 'Lebanon', 749, 20, false),
-  makeItem('psn-ca-50', 'PSN 50 Card Canada', 'بطاقة بلايستيشن 50 كندي', 'psn-gulf', 'Canada', 2249, 15, false),
-  makeItem('psn-fr-10', 'PSN €10 Card France', 'بطاقة بلايستيشن 10 يورو - فرنسا', 'psn-gulf', 'France', 749, 20, false),
-  makeItem('psn-de-10', 'PSN PlayStation Store Gift Card EUR 10 (Germany)', 'بطاقة بلايستيشن 10 يورو - ألمانيا', 'psn-gulf', 'Germany', 649, 20, false),
-  makeItem('psn-om-10', 'Oman PSN Wallet Top-up 10 USD', 'شحن محفظة بلايستيشن 10 دولار - عمان', 'psn-gulf', 'Oman', 649, 20, false),
-
-  // Xbox Gift Cards & Subscriptions
-  makeItem('xbox-usa-5', 'Xbox Live $5 Gift Card - US Digital Code', 'بطاقة إكس بوكس 5$ أمريكي', 'xbox', 'USA', 349, 20, false),
-  makeItem('xbox-usa-10', 'Xbox Live $10 Gift Card US Digital Code', 'بطاقة إكس بوكس 10$ أمريكي', 'xbox', 'USA', 649, 20, true),
-  makeItem('xbox-usa-15', 'Xbox Live $15 Gift Card - US Digital Code', 'بطاقة إكس بوكس 15$ أمريكي', 'xbox', 'USA', 899, 15, false),
-  makeItem('xbox-usa-20', 'Xbox Live $20 Gift Card - US Digital Code', 'بطاقة إكس بوكس 20$ أمريكي', 'xbox', 'USA', 1299, 15, false),
-  makeItem('xbox-usa-25', 'Xbox Live $25 Gift Card US', 'بطاقة إكس بوكس 25$ أمريكي', 'xbox', 'USA', 1599, 15, true),
-  makeItem('xbox-usa-50', 'Xbox Live $50 Gift Card US', 'بطاقة إكس بوكس 50$ أمريكي', 'xbox', 'USA', 3149, 10, false),
-  makeItem('xbox-usa-100', 'Xbox Live $100 Gift Card US', 'بطاقة إكس بوكس 100$ أمريكي', 'xbox', 'USA', 6299, 8, false),
-  makeItem('xbox-gp-core-1m', 'Xbox Game Pass Core 1 Month - Europe and UK', 'إكس بوكس جيم باس كور شهر - أوروبا وبريطانيا', 'xbox', 'UK', 599, 20, true),
-
-  // Steam Gift Cards
-  makeItem('steam-usa-5', 'Steam Wallet Gift Card $5 (USA)', 'بطاقة ستيم 5$ أمريكي', 'steam', 'USA', 449, 20, false),
-  makeItem('steam-usa-10', 'Steam Wallet Gift Card $10 (USA)', 'بطاقة ستيم 10$ أمريكي', 'steam', 'USA', 749, 20, true),
-  makeItem('steam-tr-20', 'Steam Wallet Gift Card 20 USD Steam Key TURKEY', 'بطاقة ستيم 20$ تركي', 'steam', 'Turkey', 1349, 15, true),
-  makeItem('steam-tr-50', 'Steam Wallet Gift Card 50 USD Steam Key TURKEY', 'بطاقة ستيم 50$ تركي', 'steam', 'Turkey', 3099, 10, false),
-  makeItem('steam-uae-75', 'Steam Wallet Gift Card UAE 75 AED', 'بطاقة ستيم 75 درهم - الإمارات', 'steam', 'UAE', 1299, 12, false),
-  makeItem('steam-eu-35', 'Steam Wallet Gift Card Europe 35 EUR', 'بطاقة ستيم 35 يورو - أوروبا', 'steam', 'Global', 2699, 10, false),
-
-  // EA SPORTS FC Points
-  makeItem('fc26-1050-xb', 'EA SPORTS FC 26 - 1050 Points (Xbox One/Series X|S) Key GLOBAL', 'نقاط FC 26 عدد 1050 إكس بوكس', 'eafc', 'Global', 549, 25, false),
-  makeItem('fc26-2800-xb', 'EA SPORTS FC 26 - 2800 Points (Xbox One/Series X|S) Key GLOBAL', 'نقاط FC 26 عدد 2800 إكس بوكس', 'eafc', 'Global', 1299, 20, true),
-  makeItem('fc26-5900-xb', 'EA SPORTS FC 26 - 5900 Points (Xbox One/Series X|S) Key GLOBAL', 'نقاط FC 26 عدد 5900 إكس بوكس', 'eafc', 'Global', 2649, 12, false),
-  makeItem('fc26-5900-pc', 'EA SPORTS FC 26 5900 Points - PC EA App Key Global', 'نقاط FC 26 عدد 5900 للكمبيوتر', 'eafc', 'Global', 2849, 12, false),
-  makeItem('fc27-1050-xb', 'EA SPORTS FC 27 - 1050 Points (Xbox One/Series X|S) Key GLOBAL', 'نقاط FC 27 عدد 1050 إكس بوكس', 'eafc', 'Global', 649, 20, true),
-  makeItem('fc27-2800-xb', 'EA SPORTS FC 27 - 2800 Points (Xbox One/Series X|S) Key GLOBAL', 'نقاط FC 27 عدد 2800 إكس بوكس', 'eafc', 'Global', 1599, 15, false),
-  makeItem('fc27-5900-xb', 'EA SPORTS FC 27 - 5900 Points (Xbox One/Series X|S) Key GLOBAL', 'نقاط FC 27 عدد 5900 إكس بوكس', 'eafc', 'Global', 3149, 10, false),
-
-  // Other Digital Codes & Top-ups
-  makeItem('roblox-250', 'Roblox Gift Card - 250 Robux', 'بطاقة روبلوكس 250 روبوكس', 'roblox', 'Global', 349, 25, true),
-  makeItem('val-usa-20', 'Valorant Points (VP) - 20 USD (USA)', 'نقاط فالورانت 20$ أمريكي', 'valorant', 'USA', 1299, 15, false),
-  makeItem('fn-1000', 'Fortnite Gift Card - 1,000 V-Bucks (PC Epic Code)', 'بطاقة فورتنايت 1000 فيبوكس', 'games', 'Global', 2099, 12, false),
-  makeItem('supermarket-sim', 'Supermarket Simulator (Steam)', 'سوبر ماركت سيميولاتور ستيم', 'games', 'Global', 532, 15, false),
-  makeItem('days-gone', 'Days Gone (Steam)', 'ديز جون ستيم', 'games', 'Global', 2130, 12, false),
-  makeItem('miles-morales', "Marvel's Spider-Man: Miles Morales (Steam)", 'سبايدر مان مايلز موراليس ستيم', 'games', 'Global', 2663, 10, false)
-];
+const DEFAULT_PRODUCTS = [];
 
 const DEFAULT_CHATS = [
   { role: 'bot', visitor: 'System', text: 'Hey! Ask me anything about PSN/Xbox/Steam/FC Points, prices in EGP, InstaPay/Vodafone Cash/Telda, or orders.', time: 'Welcome' }
@@ -506,7 +398,7 @@ let state = {
   lang: localStorage.getItem(STORAGE_KEYS.lang) || 'en',
   settings: { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_KEYS.settings, DEFAULT_SETTINGS) },
   categories: loadJson(STORAGE_KEYS.cats, DEFAULT_CATEGORIES),
-  products: loadJson(STORAGE_KEYS.products, DEFAULT_PRODUCTS),
+  products: loadJson(STORAGE_KEYS.products, DEFAULT_PRODUCTS).filter(p => !String(p.id || '').startsWith('psn-')),
   orders: loadJson(STORAGE_KEYS.orders, []),
   cart: loadJson(STORAGE_KEYS.cart, []),
   chats: loadJson(STORAGE_KEYS.chats, DEFAULT_CHATS),
@@ -514,7 +406,7 @@ let state = {
   shop: { cat: 'all', q: '', sort: 'featured' },
   giftHub: { brand: 'playstation', region: 'all' },
   selectedProductId: null,
-  adminTab: 'products',
+  adminTab: 'overview',
   editingCatId: null,
   editingProdId: null,
   adminProdFilter: 'all',
@@ -529,100 +421,40 @@ if (!state.settings.supabaseUrl) state.settings.supabaseUrl = DEFAULT_SETTINGS.s
 if (!state.settings.supabaseKey) state.settings.supabaseKey = DEFAULT_SETTINGS.supabaseKey;
 
 const GIFT_CARD_BRANDS = [
-  {
-    id: 'playstation',
-    nameEn: 'PlayStation',
-    nameAr: 'بلايستيشن',
-    color: '#3b82f6',
-    keywords: ['psn', 'playstation', 'ps plus', 'ps4', 'ps5'],
-    regions: [
-      { id: 'USA', label: 'USA', flag: '🇺🇸' },
-      { id: 'UAE', label: 'UAE', flag: '🇦🇪' },
-      { id: 'KSA', label: 'KSA', flag: '🇸🇦' },
-      { id: 'UK', label: 'UK', flag: '🇬🇧' },
-      { id: 'Turkey', label: 'Turkey', flag: '🇹🇷' },
-      { id: 'Kuwait', label: 'Kuwait', flag: '🇰🇼' },
-      { id: 'Qatar', label: 'Qatar', flag: '🇶🇦' },
-      { id: 'Bahrain', label: 'Bahrain', flag: '🇧🇭' },
-      { id: 'Lebanon', label: 'Lebanon', flag: '🇱🇧' },
-      { id: 'Canada', label: 'Canada', flag: '🇨🇦' },
-      { id: 'France', label: 'France', flag: '🇫🇷' },
-      { id: 'Germany', label: 'Germany', flag: '🇩🇪' },
-      { id: 'Oman', label: 'Oman', flag: '🇴🇲' }
-    ]
-  },
-  {
-    id: 'xbox',
-    nameEn: 'Xbox',
-    nameAr: 'إكس بوكس',
-    color: '#22c55e',
-    keywords: ['xbox', 'game pass', 'fc 26', 'fc26', 'fc 27', 'fc27'],
-    regions: [
-      { id: 'Global', label: 'Global', flag: '🌐' },
-      { id: 'USA', label: 'USA', flag: '🇺🇸' },
-      { id: 'UK', label: 'UK', flag: '🇬🇧' }
-    ]
-  },
-  {
-    id: 'steam',
-    nameEn: 'Steam',
-    nameAr: 'ستيم',
-    color: '#38bdf8',
-    keywords: ['steam', 'supermarket simulator', 'days gone', 'spider-man'],
-    regions: [
-      { id: 'USA', label: 'USA', flag: '🇺🇸' },
-      { id: 'Turkey', label: 'Turkey', flag: '🇹🇷' },
-      { id: 'UAE', label: 'UAE', flag: '🇦🇪' },
-      { id: 'Global', label: 'Global', flag: '🌐' }
-    ]
-  },
-  {
-    id: 'eafc',
-    nameEn: 'EA FC Points',
-    nameAr: 'نقاط FC',
-    color: '#10b981',
-    keywords: ['fc 26', 'fc26', 'fc 27', 'fc27', 'fc points'],
-    regions: [
-      { id: 'Global', label: 'Global', flag: '🌐' }
-    ]
-  },
-  {
-    id: 'topups',
-    nameEn: 'Game top-ups',
-    nameAr: 'شحن الألعاب',
-    color: '#eab308',
-    keywords: ['roblox', 'robux', 'valorant', 'fortnite', 'v-bucks', 'pubg', 'free fire'],
-    regions: [
-      { id: 'Global', label: 'Global', flag: '🌐' },
-      { id: 'USA', label: 'USA', flag: '🇺🇸' }
-    ]
-  }
+  {id:'playstation',nameEn:'PlayStation',nameAr:'بلايستيشن',color:'#3b82f6',keywords:['psn','playstation','ps plus','ps4','ps5'],regions:[
+      {id:'USA',label:'USA',flag:'🇺🇸'},{id:'UAE',label:'UAE',flag:'🇦🇪'},{id:'KSA',label:'KSA',flag:'🇸🇦'},{id:'UK',label:'UK',flag:'🇬🇧'},
+      {id:'Turkey',label:'Turkey',flag:'🇹🇷'},{id:'Kuwait',label:'Kuwait',flag:'🇰🇼'},{id:'Qatar',label:'Qatar',flag:'🇶🇦'},{id:'Bahrain',label:'Bahrain',flag:'🇧🇭'},
+      {id:'Lebanon',label:'Lebanon',flag:'🇱🇧'},{id:'Canada',label:'Canada',flag:'🇨🇦'},{id:'France',label:'France',flag:'🇫🇷'},{id:'Oman',label:'Oman',flag:'🇴🇲'},
+      {id:'Austria',label:'Austria',flag:'🇦🇹'},{id:'Spain',label:'Spain',flag:'🇪🇸'},{id:'South Africa',label:'South Africa',flag:'🇿🇦'},{id:'Brazil',label:'Brazil',flag:'🇧🇷'}
+    ]},
+  {id:'steam',nameEn:'Steam',nameAr:'ستيم',color:'#38bdf8',keywords:['steam'],regions:[
+      {id:'USA',label:'USA',flag:'🇺🇸'},{id:'UAE',label:'UAE',flag:'🇦🇪'},{id:'KSA',label:'KSA',flag:'🇸🇦'},{id:'UK',label:'UK',flag:'🇬🇧'},
+      {id:'Turkey',label:'Turkey',flag:'🇹🇷'},{id:'Kuwait',label:'Kuwait',flag:'🇰🇼'},{id:'Qatar',label:'Qatar',flag:'🇶🇦'},{id:'Bahrain',label:'Bahrain',flag:'🇧🇭'},
+      {id:'Lebanon',label:'Lebanon',flag:'🇱🇧'},{id:'Canada',label:'Canada',flag:'🇨🇦'},{id:'France',label:'France',flag:'🇫🇷'},{id:'Oman',label:'Oman',flag:'🇴🇲'},
+      {id:'Austria',label:'Austria',flag:'🇦🇹'},{id:'Spain',label:'Spain',flag:'🇪🇸'},{id:'South Africa',label:'South Africa',flag:'🇿🇦'},{id:'Brazil',label:'Brazil',flag:'🇧🇷'}
+    ]},
+  {id:'xbox',nameEn:'Xbox',nameAr:'إكس بوكس',color:'#22c55e',keywords:['xbox'],regions:[
+      {id:'USA',label:'USA',flag:'🇺🇸'},{id:'UAE',label:'UAE',flag:'🇦🇪'},{id:'KSA',label:'KSA',flag:'🇸🇦'},{id:'UK',label:'UK',flag:'🇬🇧'},
+      {id:'Turkey',label:'Turkey',flag:'🇹🇷'},{id:'Kuwait',label:'Kuwait',flag:'🇰🇼'},{id:'Qatar',label:'Qatar',flag:'🇶🇦'},{id:'Bahrain',label:'Bahrain',flag:'🇧🇭'},
+      {id:'Lebanon',label:'Lebanon',flag:'🇱🇧'},{id:'Canada',label:'Canada',flag:'🇨🇦'},{id:'France',label:'France',flag:'🇫🇷'},{id:'Oman',label:'Oman',flag:'🇴🇲'},
+      {id:'Austria',label:'Austria',flag:'🇦🇹'},{id:'Spain',label:'Spain',flag:'🇪🇸'},{id:'South Africa',label:'South Africa',flag:'🇿🇦'},{id:'Brazil',label:'Brazil',flag:'🇧🇷'}
+    ]}
 ];
 
 function getGiftHubBrand() {
   return GIFT_CARD_BRANDS.find(b => b.id === state.giftHub.brand) || GIFT_CARD_BRANDS[0];
 }
-
 function getGiftHubProducts() {
   const brand = getGiftHubBrand();
   const byBrand = state.products.filter(p => {
-    const hay = `${p.titleEn || ''} ${p.titleAr || ''} ${p.catId || ''} ${p.desc || ''}`.toLowerCase();
-    return brand.keywords.some(kw => hay.includes(kw));
+    const hay = String(p.titleEn||'')+' '+String(p.titleAr||'')+' '+String(p.catId||'')+' '+String(p.desc||'');
+    return brand.keywords.some(kw => hay.toLowerCase().includes(kw));
   });
-  if (state.giftHub.region === 'all') return byBrand;
-  return byBrand.filter(p => (p.region || '').toLowerCase() === state.giftHub.region.toLowerCase());
+  return state.giftHub.region === 'all' ? byBrand : byBrand.filter(p => String(p.region||'').toLowerCase() === state.giftHub.region.toLowerCase());
 }
-
-function selectGiftBrand(brandId) {
-  state.giftHub.brand = brandId;
-  state.giftHub.region = 'all';
-  renderAll();
-}
-
-function selectGiftRegion(regionId) {
-  state.giftHub.region = regionId;
-  renderAll();
-}
+function selectGiftBrand(brandId) { state.giftHub.brand=brandId; state.giftHub.region='all'; state.giftHub.showAllRegions=false; renderAll(); }
+function selectGiftRegion(regionId) { state.giftHub.region=regionId; renderAll(); }
+function toggleGiftRegions() { state.giftHub.showAllRegions=!state.giftHub.showAllRegions; renderAll(); }
 
 function renderGiftCardsHub() {
   const brand = getGiftHubBrand();
@@ -632,7 +464,7 @@ function renderGiftCardsHub() {
   return `
     <div class="view">
       <div class="crumb">
-        <a href="#" onclick="go('home');return false">${t('Home', 'الرئيسية')}</a> / <span>${t('Gift Cards & Top-ups', 'بطاقات الهدايا والشحن')}</span>
+        <a href="#" onclick="go('home');return false">${t('Home', 'الرئيسية')}</a> / <span>${t('Gift Cards', 'بطاقات الهدايا')}</span>
       </div>
 
       <div class="gc-banner">
@@ -645,10 +477,7 @@ function renderGiftCardsHub() {
 
       <div class="gc-layout">
         <aside class="gc-side">
-          <a href="#" class="gc-all-link" onclick="go('shop','all');return false">
-            <span>${t('All gift cards', 'كل بطاقات الهدايا')}</span>
-            <span>→</span>
-          </a>
+          <a href="#" class="gc-all-link" onclick="go('shop','all');return false"><span>All Products</span><span>→</span></a>
           ${GIFT_CARD_BRANDS.map(b => {
             const label = state.lang === 'ar' ? b.nameAr : b.nameEn;
             const active = b.id === brand.id ? 'active' : '';
@@ -667,13 +496,13 @@ function renderGiftCardsHub() {
         <section class="gc-panel">
           <div class="gc-panel-head">
             <h2>${escapeHtml(brandLabel)}</h2>
-            <a href="#" class="gc-see-all" onclick="selectGiftRegion('all');return false">
-              ${t('See all', 'عرض الكل')} →
-            </a>
+            <button type="button" class="gc-see-all" onclick="toggleGiftRegions()">
+              ${state.giftHub.showAllRegions ? t('Show less','عرض أقل') : t('See all','عرض الكل')} →
+            </button>
           </div>
 
           <div class="gc-regions">
-            ${brand.regions.map(r => {
+            ${brand.regions.slice(0, state.giftHub.showAllRegions ? brand.regions.length : 12).map(r => {
               const active = state.giftHub.region.toLowerCase() === r.id.toLowerCase() ? 'active' : '';
               return `
                 <button type="button" class="gc-region-btn ${active}" onclick="selectGiftRegion('${r.id}')">
@@ -720,7 +549,7 @@ function saveState() {
 
 function resetDefaultData() {
   state.categories = structuredClone(DEFAULT_CATEGORIES);
-  state.products = structuredClone(DEFAULT_PRODUCTS);
+  state.products = [];
   state.cart = [];
   saveState();
   renderAll();
@@ -997,9 +826,8 @@ function applyChrome() {
 
   const catBar = document.getElementById('catBar');
   catBar.innerHTML =
-    `<a href="#" onclick="go('giftcards');return false">🎁 ${t('Gift Cards', 'بطاقات الهدايا')}</a>` +
     `<a href="#" onclick="go('shop','all');return false">${t('All Products', 'كل المنتجات')}</a>` +
-    getOrderedCategories().map(c => `<a href="#" onclick="go('shop','${c.id}');return false">${escapeHtml(catName(c))}</a>`).join('');
+    `<a href="#" onclick="go('giftcards');return false">🎁 ${t('Gift Cards', 'بطاقات الهدايا')}</a>`;
 
   const footerCats = document.getElementById('footerCats');
   footerCats.innerHTML = getOrderedCategories().slice(0, 5).map(c =>
@@ -1018,8 +846,8 @@ function renderHome() {
           <div class="eyebrow">${t('DIGITAL GAMING STORE · EGYPT', 'متجر ألعاب رقمية · مصر')}</div>
           <h1 class="display">${t('GET YOUR CODES <em>FAST</em>', 'اشحن ألعابك <em>بسرعة</em>')}</h1>
           <p>${t(
-            'PSN, Xbox, Steam, EA FC Points, and digital codes organized by category and region with clear EGP prices.',
-            'بطاقات بلايستيشن وإكس بوكس وستيم ونقاط FC وأكواد رقمية مرتبة حسب القسم والمنطقة بأسعار واضحة بالجنيه.'
+            'PlayStation, Steam, and Xbox gift cards organized by region, with clear EGP prices.',
+            'بطاقات بلايستيشن وستيم وإكس بوكس مرتبة حسب المنطقة وبأسعار واضحة بالجنيه.'
           )}</p>
           <div class="hero-actions">
             <button class="btn primary" onclick="go('giftcards')">${t('Gift Cards Hub', 'بطاقات الهدايا')}</button>

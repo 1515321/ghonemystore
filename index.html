@@ -695,10 +695,47 @@ async function pullCloudData(rerender = true) {
       .from('store_settings').select('value').eq('key', 'categories').maybeSingle();
     if (!categoryError && Array.isArray(categoryRow?.value) && categoryRow.value.length) {
       state.categories = categoryRow.value;
+
+      // Merge the old "PSN Gulf & Other Regions" category into the user's main PlayStation category.
+      if (state.adminAuthed) {
+        const normalized = value => String(value || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim();
+        const sources = state.categories.filter(c => {
+          const id = normalized(c.id), name = normalized(c.nameEn + ' ' + c.nameAr);
+          return id.includes('psn gulf') || id === 'psn gulf' ||
+            ((name.includes('gulf') || name.includes('other regions')) && (name.includes('psn') || name.includes('playstation') || name.includes('بلايستيشن')));
+        });
+        const targets = state.categories.filter(c => !sources.some(src => src.id === c.id) &&
+          (normalized(c.nameEn + ' ' + c.nameAr).includes('playstation') || normalized(c.nameEn + ' ' + c.nameAr).includes('بلايستيشن')));
+        const target = targets.find(c => normalized(c.nameEn) === 'playstation') ||
+          targets.find(c => c.id !== 'playstation') || targets[0];
+        if (sources.length && target) {
+          let migrationOk = true;
+          for (const source of sources) {
+            const { error: moveError } = await sbClient.from('products').update({ category: target.id }).eq('category', source.id);
+            if (moveError) {
+              migrationOk = false;
+              console.warn('PSN category migration failed:', moveError);
+              toast('Could not move PSN Gulf products. No category was deleted.');
+              break;
+            }
+          }
+          if (migrationOk) {
+            state.categories = state.categories.filter(c => !sources.some(src => src.id === c.id));
+            const { error: categorySaveError } = await sbClient.from('store_settings').upsert(
+              { key: 'categories', value: state.categories }, { onConflict: 'key' }
+            );
+            if (categorySaveError) {
+              console.warn('Merged categories could not be saved:', categorySaveError);
+              toast('Products were moved, but the category list could not be saved. Please retry.');
+              state.categories = [...state.categories, ...sources];
+            }
+          }
+        }
+      }
       localStorage.setItem(STORAGE_KEYS.cats, JSON.stringify(state.categories));
     }
     const { data: cloudProducts, error: productError } = await sbClient
-      .from('products').select('*').eq('is_active', true).gte('created_at', '2026-12-09T16:30:00.000Z').order('sort_order', { ascending: true });
+      .from('products').select('*').eq('is_active', true).order('sort_order', { ascending: true });
     if (!productError && Array.isArray(cloudProducts)) {
       state.products = cloudProducts.map(row => {
         const title = row.name || 'Digital product';

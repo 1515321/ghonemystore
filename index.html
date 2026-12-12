@@ -329,7 +329,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#272044 0%,#0b0d15 43%,#080a
 button:disabled{cursor:not-allowed}
 @media(max-width:650px){.product-visual{aspect-ratio:3/4;padding:7px}.product-info h3{min-height:36px}.detail-main-image{height:300px;padding:12px}.cart-row{grid-template-columns:minmax(0,1fr) auto;gap:10px}.cart-row>div:last-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-.payment-manual-note{display:flex;flex-direction:column;gap:5px;margin:12px 0;padding:12px 14px;border:1px solid #7655ba;border-radius:12px;background:linear-gradient(120deg,#1b1730,#101827);color:#e8e1ff;font-size:11px;line-height:1.55}.payment-manual-note b{font-size:12px;color:#d9c9ff}.payment-manual-note span{color:#c6cce0}\n</style>
+.payment-manual-note{display:flex;flex-direction:column;gap:5px;margin:12px 0;padding:12px 14px;border:1px solid #7655ba;border-radius:12px;background:linear-gradient(120deg,#1b1730,#101827);color:#e8e1ff;font-size:11px;line-height:1.55}.payment-manual-note b{font-size:12px;color:#d9c9ff}.payment-manual-note span{color:#c6cce0}.artwork-unavailable{background:radial-gradient(ellipse at center,#27334c,#0b101b 75%);display:grid;place-items:center}.artwork-unavailable:after{content:"ARTWORK UNAVAILABLE";color:#aab5ca;font-size:10px;font-weight:800;letter-spacing:1.4px;text-align:center;padding:12px}\n</style>
 </head>
 <body>
 <div class="topbar">
@@ -1265,6 +1265,13 @@ function isGameListing(p) {
   return cat.includes('game') || /\b(ps4|ps5|playstation\s*[45])\b/i.test(title) || /\b(primary|secondary)\b/i.test(title);
 }
 
+function handleArtworkError(img) {
+  if (!img) return;
+  img.onerror = null;
+  img.style.display = 'none';
+  img.parentElement?.classList.add('artwork-unavailable');
+}
+
 async function verifyCatalogArtwork() {
   const products = state.products.slice(0, 500);
   let cursor = 0;
@@ -1309,7 +1316,7 @@ function renderProductCard(p) {
     <div class="product-card" onclick="go('detail','${p.id}')">
       <div class="product-visual">
         ${pill}
-        ${`<img loading="lazy" decoding="async" src="${escapeHtml(getProductArtwork(p))}" alt="${escapeHtml(prodTitle(p))}">`}
+        ${`<img loading="lazy" decoding="async" src="${escapeHtml(getProductArtwork(p))}" alt="${escapeHtml(prodTitle(p))}" onerror="handleArtworkError(this)">`}
       </div>
       <div class="product-info">
         <div class="product-meta">${escapeHtml(cat ? catName(cat) : '')}${p.region ? ' · ' + escapeHtml(p.region) : ''}</div>
@@ -1936,6 +1943,7 @@ function renderAdminTabContent() {
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin-top:0">${t('All Customer Orders', 'كل طلبات العملاء')} (${state.orders.length})</h3><button class="btn small" onclick="pullCloudData(true)">↻ Refresh Orders</button></div>
         <p class="muted" style="font-size:11px">${t('Orders are loaded from the shared Supabase database. Confirm payment and delivery through WhatsApp.', 'يتم تحميل الطلبات من قاعدة بيانات المتجر المشتركة. أكد الدفع والتسليم عبر واتساب.')}</p>
+        ${state.pendingOrders?.length ? '<div class="payment-manual-note"><b>'+state.pendingOrders.length+' unsynced order(s) on this device</b><span>Retry cloud sync before clearing browser data.</span><button class="btn small" type="button" onclick="retryPendingOrders().then(n=>{toast(n+\' order(s) synced\');pullCloudData(true)})">Retry pending orders</button></div>' : ''}
         ${state.orders.map((o, idx) => `
           <div class="admin-item" style="grid-template-columns:1fr auto">
             <div>
@@ -2090,7 +2098,7 @@ function renderAdminTabContent() {
           if (!items.length) return '';
           return `<div class="catalog-category-title"><strong>${escapeHtml(catName(c))}</strong><span>${items.length} ${t('products', 'منتج')}</span></div>` + items.map(p => `
             <div class="admin-item">
-              ${`<img class="cat-thumb" src="${escapeHtml(getProductArtwork(p))}" alt="">`}
+              ${`<img class="cat-thumb" src="${escapeHtml(getProductArtwork(p))}" alt="" onerror="handleArtworkError(this)">`}
               <div><b>${escapeHtml(prodTitle(p))}</b><small>${escapeHtml(p.region || 'Global')} · <b>${formatEgp(p.price)}</b> · ${Number(p.stock) > 0 ? `${p.stock} ${t('in stock', 'متوفر')}` : t('Check availability', 'تأكد من التوفر')}</small></div>
               <div class="admin-actions"><button class="btn small" onclick="state.editingProdId='${p.id}';renderAll()">${t('Edit', 'تعديل')}</button><button class="btn small danger" onclick="deleteProduct('${p.id}')">${t('Delete', 'حذف')}</button></div>
             </div>`).join('');
@@ -2249,9 +2257,16 @@ async function deleteOrder(idx) {
 async function changeOrderStatus(idx, newStatus) {
   const order = state.orders[idx];
   if (!order) return;
+  const previousStatus = order.status;
+  const saved = await updateOrderStatusInCloud(order, newStatus);
+  if (!saved) {
+    order.status = previousStatus;
+    renderAll();
+    toast('Cloud update failed. The order status was not changed.');
+    return;
+  }
   order.status = newStatus;
   saveState();
-  await updateOrderStatusInCloud(order, newStatus);
   renderAll();
   toast(t('Order status updated.', 'تم تحديث حالة الطلب.'));
 }

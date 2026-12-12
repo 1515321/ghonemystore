@@ -1700,10 +1700,14 @@ function buildLocalReply(userText) {
   const words = q.split(/\s+/).filter(w => w.length > 1);
   const has = (...terms) => terms.some(term => q.includes(normalizeSupportText(term)));
   const paymentIntent = has('pay','payment','payment methods','instapay','vodafone cash','telda','دفع','الدفع','انستا باي','فودافون كاش','تلدا');
-  if (paymentIntent) return t(
-    'Payment options listed by the store: InstaPay, Vodafone Cash and Telda. Please wait for the store to confirm the exact product, availability and final price on WhatsApp before sending money. Never pay an unconfirmed number.',
-    'طرق الدفع المذكورة في المتجر: إنستا باي وفودافون كاش وتلدا. انتظر تأكيد المنتج والتوافر والسعر النهائي عبر واتساب قبل تحويل أي أموال، ولا تدفع لرقم غير مؤكد.'
-  );
+  if (paymentIntent) {
+    const methods = Array.isArray(state.settings.paymentMethods) && state.settings.paymentMethods.length
+      ? state.settings.paymentMethods.join(', ') : 'WhatsApp confirmation';
+    return t(
+      'Payment options currently listed by the store: ' + methods + '. Please wait for the store to confirm the exact product, availability, final price and payment recipient on WhatsApp before sending money.',
+      'طرق الدفع المسجلة حالياً في المتجر: ' + methods + '. استنى تأكيد المنتج والتوافر والسعر النهائي وبيانات الدفع من المتجر على واتساب قبل تحويل أي فلوس.'
+    );
+  }
 
   if (has('region','country','account region','which country','ريجن','الريجن','منطقه الحساب','منطقة الحساب')) return t(
     'Your gift card region must match your PlayStation, Steam or Xbox account region. Tell me your account region (for example USA, UK, UAE or KSA) and the card value you need, and I can check the current store catalog.',
@@ -1770,31 +1774,8 @@ async function sendSupport(e) {
   renderSupportMessages();
   await pushChatToCloud('user', message, nowLabel);
 
-  let reply = '';
-  try {
-    if (!sbClient && !(await ensureCloudReady())) throw new Error('Store cloud is not connected.');
-    const { data, error } = await sbClient.functions.invoke('store-assistant', {
-      body: {
-        message,
-        history: state.chats.slice(-9, -1).map(m => ({ role: m.role, text: m.text })),
-        products: state.products.slice(0, 80).map(p => ({
-          name: prodTitle(p), price_egp: Number(p.price || 0), region: p.region || 'Global',
-          stock: p.stock == null ? null : Number(p.stock), description: p.desc || ''
-        }))
-      }
-    });
-    if (error) throw error;
-    reply = String(data?.reply || '').trim();
-    if (!reply) throw new Error('The AI assistant returned an empty reply.');
-  } catch (error) {
-    console.warn('AI support unavailable:', error);
-    const wa = String(state.settings.whatsapp || '').replace(/\D/g, '');
-    reply = t(
-      'The AI assistant is not connected yet or is temporarily unavailable. Please contact the store team on WhatsApp. Do not send payment until the final price and recipient are confirmed.',
-      'المساعد الذكي غير متصل حالياً أو غير متاح مؤقتاً. تواصل مع فريق المتجر عبر واتساب، ولا تحول أي مبلغ قبل تأكيد السعر النهائي وبيانات الاستلام.'
-    );
-    if (wa) reply += '\nhttps://wa.me/' + wa;
-  }
+  // Free local support: no external AI API or paid credits required.
+  const reply = buildLocalReply(message);
   const botLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   state.chats.push({ role: 'bot', visitor: state.visitorId, text: reply, time: botLabel });
   renderSupportMessages();

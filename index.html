@@ -2062,7 +2062,7 @@ function renderAdminOverview() {
 function exportAnalyticsCsv() {
   const rows = state.analyticsRows || [];
   if (!rows.length) { toast('There are no analytics events to export yet.'); return; }
-  const columns = ['created_at','event_type','visitor_id','session_id','product_id','product_name','page','duration_seconds'];
+  const columns = ['created_at','event_type','visitor_id','session_id','product_id','product_name','page','duration_seconds','metadata'];
   const quote = value => '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"';
   const csv = [columns.join(','), ...rows.map(row => columns.map(key => quote(row[key])).join(','))].join(String.fromCharCode(13, 10));
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });

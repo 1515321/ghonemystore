@@ -592,6 +592,76 @@ function getVisitorId() {
 
 let sbClient = null;
 let cloudInitPromise = null;
+const ANALYTICS_SESSION_KEY = 'ghonemy_analytics_session_v1';
+let analyticsSessionId = sessionStorage.getItem(ANALYTICS_SESSION_KEY);
+if (!analyticsSessionId) {
+  analyticsSessionId = (crypto.randomUUID ? crypto.randomUUID() : 's-' + Date.now() + '-' + Math.random().toString(36).slice(2));
+  sessionStorage.setItem(ANALYTICS_SESSION_KEY, analyticsSessionId);
+}
+let analyticsHeartbeat = null;
+let analyticsStarted = false;
+
+async function trackStoreEvent(eventType, product = null, extra = {}) {
+  if (!sbClient) return false;
+  try {
+    const { error } = await sbClient.rpc('log_store_event', {
+      p_event_type: eventType,
+      p_visitor_id: state.visitorId,
+      p_session_id: analyticsSessionId,
+      p_product_id: product?.id ? String(product.id).slice(0,100) : null,
+      p_product_name: product ? String(prodTitle(product) || product.titleEn || '').slice(0,160) : null,
+      p_page: String(extra.page || state.view || 'home').slice(0,80),
+      p_duration_seconds: Math.max(0, Math.min(60, Number(extra.duration || 0))),
+      p_metadata: {}
+    });
+    if (error) throw error;
+    return true;
+  } catch (error) {
+    console.warn('Store analytics event failed:', error.message || error);
+    return false;
+  }
+}
+
+function startStoreAnalytics() {
+  if (analyticsStarted) return;
+  analyticsStarted = true;
+  trackStoreEvent('visit');
+  trackStoreEvent('page_view', null, { page: state.view });
+  analyticsHeartbeat = setInterval(() => {
+    if (document.visibilityState === 'visible') trackStoreEvent('time_ping', null, { duration: 15 });
+  }, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') trackStoreEvent('page_view', null, { page: state.view });
+  });
+  window.addEventListener('beforeunload', () => {
+    if (document.visibilityState === 'visible') trackStoreEvent('time_ping', null, { duration: 5 });
+  });
+}
+
+async function loadStoreAnalytics() {
+  if (!state.adminAuthed || !sbClient) {
+    toast('Sign in as admin and connect to the store database first.');
+    return;
+  }
+  state.analyticsLoading = true;
+  renderAll();
+  const { data, error } = await sbClient.from('store_analytics').select('*')
+    .order('created_at', { ascending: false }).limit(5000);
+  state.analyticsLoading = false;
+  if (error) {
+    console.warn('Analytics load failed:', error);
+    toast('Analytics table is not ready. Run the analytics SQL setup.');
+    state.analyticsRows = [];
+  } else {
+    state.analyticsRows = Array.isArray(data) ? data : [];
+  }
+  renderAll();
+}
+
+function setAnalyticsRange(range) {
+  state.analyticsRange = range;
+  renderAll();
+}
 
 async function ensureCloudReady() {
   if (sbClient) return true;
@@ -634,7 +704,8 @@ let state = {
   buyerPhone: '',
   visitorId: getVisitorId(),
   cloudConnected: false,
-  artworkAudit: { checked: 0, failed: [], placeholders: [], finished: false }
+  artworkAudit: { checked: 0, failed: [], placeholders: [], finished: false },
+  analyticsRows: [], analyticsRange: '7', analyticsLoading: false
 };
 
 // Remove customer chat data cached by older versions of the storefront.
@@ -791,6 +862,7 @@ async function initSupabase(showToast = false) {
     // Products load asynchronously after the first page render. Re-render every view
     // so customers see the cloud catalog as soon as Supabase finishes loading.
     renderAll();
+    startStoreAnalytics();
     if (showToast) toast('Connected to GHONEMY cloud catalog.');
     return true;
   } catch (err) {
@@ -1075,6 +1147,11 @@ function escapeHtml(s) {
 
 function go(view, param = null) {
   state.view = view;
+  if (view !== 'admin') trackStoreEvent('page_view', null, { page: view });
+  if (view === 'detail' && param) {
+    const viewed = state.products.find(p => p.id === param);
+    if (viewed) trackStoreEvent('product_view', viewed, { page: 'detail' });
+  }
   if (view === 'shop' && param) state.shop.cat = param;
   if (view === 'detail' && param) state.selectedProductId = param;
   if (view === 'admin') {
@@ -1095,6 +1172,7 @@ function toggleLang() {
 
 function onHeaderSearch(val) {
   state.shop.q = val.trim();
+  if (state.shop.q.length >= 2) trackStoreEvent('search', null, { page: 'shop' });
   if (state.view !== 'shop') {
     state.view = 'shop';
     renderAll();
@@ -1120,6 +1198,7 @@ function addToCart(prodId, qty = 1) {
   else state.cart.push({ id: prodId, qty });
   saveState();
   updateCartBadge();
+  trackStoreEvent('add_to_cart', prod, { page: state.view });
   toast(t(`Added "${prodTitle(prod)}" to cart`, `تمت إضافة "${prodTitle(prod)}" إلى السلة`));
 }
 
@@ -1853,6 +1932,7 @@ function renderAdmin() {
           <button class="btn small ${state.adminTab === 'overview' ? 'active' : ''}" onclick="state.adminTab='overview';renderAll()">▦ Overview</button>
           <button class="btn small ${state.adminTab === 'products' ? 'active' : ''}" onclick="state.adminTab='products';renderAll()">🎮 Products</button>
           <button class="btn small ${state.adminTab === 'orders' ? 'active' : ''}" onclick="state.adminTab='orders';renderAll()">📦 ${t('Orders', 'الطلبات')}</button>
+          <button class="btn small ${state.adminTab === 'analytics' ? 'active' : ''}" onclick="state.adminTab='analytics';renderAll();loadStoreAnalytics()">📊 Analytics</button>
           <button class="btn small ${state.adminTab === 'categories' ? 'active' : ''}" onclick="state.adminTab='categories';renderAll()">🗂️ ${t('Categories', 'الأقسام')}</button>
           <button class="btn small ${state.adminTab === 'chats' ? 'active' : ''}" onclick="state.adminTab='chats';renderAll()">💬 ${t('Chats', 'المحادثات')}</button>
           <button class="btn small ${state.adminTab === 'settings' ? 'active' : ''}" onclick="state.adminTab='settings';renderAll()">⚙️ ${t('Settings', 'الإعدادات')}</button>
@@ -1973,8 +2053,73 @@ function renderAdminOverview() {
   `;
 }
 
+
+function renderAdminAnalytics() {
+  const all = state.analyticsRows || [];
+  const cutoff = state.analyticsRange === 'all' ? 0 : Date.now() - Number(state.analyticsRange) * 86400000;
+  const rows = all.filter(row => !cutoff || new Date(row.created_at).getTime() >= cutoff);
+  const unique = new Set(rows.filter(r => r.event_type === 'visit').map(r => r.visitor_id).filter(Boolean)).size;
+  const sessions = new Set(rows.filter(r => r.event_type === 'visit').map(r => r.session_id).filter(Boolean)).size;
+  const productViews = rows.filter(r => r.event_type === 'product_view');
+  const viewsByProduct = {};
+  productViews.forEach(r => {
+    const key = r.product_id || r.product_name || 'Unknown product';
+    if (!viewsByProduct[key]) viewsByProduct[key] = { name: r.product_name || 'Product', views: 0 };
+    viewsByProduct[key].views++;
+  });
+  const topProducts = Object.values(viewsByProduct).sort((a,b) => b.views-a.views).slice(0,10);
+  const totalSeconds = rows.filter(r => r.event_type === 'time_ping').reduce((sum,r) => sum + Number(r.duration_seconds || 0), 0);
+  const avgSeconds = sessions ? Math.round(totalSeconds / sessions) : 0;
+  const pageCounts = {};
+  rows.filter(r => r.event_type === 'page_view').forEach(r => pageCounts[r.page || 'unknown'] = (pageCounts[r.page || 'unknown'] || 0) + 1);
+  const pages = Object.entries(pageCounts).sort((a,b) => b[1]-a[1]).slice(0,8);
+  const count = type => rows.filter(r => r.event_type === type).length;
+  const fmtTime = seconds => seconds >= 3600 ? Math.floor(seconds/3600)+'h '+Math.floor((seconds%3600)/60)+'m' : Math.floor(seconds/60)+'m '+seconds%60+'s';
+  return `
+    <div class="panel" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div><h3 style="margin:0">Website Analytics</h3><small class="muted">Anonymous traffic and engagement · maximum 5,000 latest events loaded</small></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn small ${state.analyticsRange==='7'?'primary':''}" onclick="setAnalyticsRange('7')">7 days</button>
+          <button class="btn small ${state.analyticsRange==='30'?'primary':''}" onclick="setAnalyticsRange('30')">30 days</button>
+          <button class="btn small ${state.analyticsRange==='all'?'primary':''}" onclick="setAnalyticsRange('all')">All time</button>
+          <button class="btn small" onclick="loadStoreAnalytics()">↻ Refresh</button>
+        </div>
+      </div>
+      ${state.analyticsLoading ? '<p class="muted">Loading analytics…</p>' : ''}
+      <div class="stat-grid" style="margin-top:14px">
+        <div class="stat-card"><small>Unique visitors</small><b>${unique.toLocaleString()}</b></div>
+        <div class="stat-card"><small>Visits / sessions</small><b>${sessions.toLocaleString()}</b></div>
+        <div class="stat-card"><small>Page views</small><b>${count('page_view').toLocaleString()}</b></div>
+        <div class="stat-card"><small>Product views</small><b>${productViews.length.toLocaleString()}</b></div>
+        <div class="stat-card"><small>Avg. time / session</small><b>${fmtTime(avgSeconds)}</b></div>
+        <div class="stat-card"><small>Add to cart</small><b>${count('add_to_cart')}</b></div>
+        <div class="stat-card"><small>Searches</small><b>${count('search')}</b></div>
+        <div class="stat-card"><small>WhatsApp clicks</small><b>${count('whatsapp_click')}</b></div>
+        <div class="stat-card"><small>Checkout starts</small><b>${count('checkout_start')}</b></div>
+      </div>
+      <p class="muted" style="font-size:11px;margin-bottom:0">Time is estimated from 15-second activity pings while the tab is visible. Visits are counted by browser session; unique visitors use an anonymous browser ID.</p>
+    </div>
+    <div class="admin-overview-grid">
+      <div class="panel">
+        <h3 style="margin-top:0">Most viewed products</h3>
+        ${topProducts.length ? topProducts.map((p,i)=>`<div class="admin-item" style="grid-template-columns:1fr auto"><div><b>${i+1}. ${escapeHtml(p.name)}</b></div><span class="badge-status pending">${p.views} views</span></div>`).join('') : '<p class="muted">No product views recorded in this period yet.</p>'}
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">Most visited pages</h3>
+        ${pages.length ? pages.map(([name,n])=>`<div class="overview-platform"><span>${escapeHtml(name)}</span><b>${n} views</b></div>`).join('') : '<p class="muted">No page views recorded yet.</p>'}
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h3 style="margin-top:0">Recent activity log</h3>
+      ${rows.length ? rows.slice(0,100).map(r=>`<div class="admin-item" style="grid-template-columns:1fr auto"><div><b>${escapeHtml(String(r.event_type||'event').replace(/_/g,' '))}${r.product_name ? ' · '+escapeHtml(r.product_name) : ''}</b><small>${escapeHtml(r.page||'')} · Visitor ${escapeHtml(String(r.visitor_id||'').slice(0,12))} · ${r.created_at ? new Date(r.created_at).toLocaleString() : ''}${r.duration_seconds ? ' · '+r.duration_seconds+' sec' : ''}</small></div><span class="muted" style="font-size:10px">${escapeHtml(r.session_id ? String(r.session_id).slice(0,8) : '')}</span></div>`).join('') : '<div class="empty-state"><div class="big">📊</div><div>No analytics yet. New visits will appear after the SQL setup is complete.</div></div>'}
+    </div>
+  `;
+}
+
 function renderAdminTabContent() {
   if (state.adminTab === 'overview') return renderAdminOverview();
+  if (state.adminTab === 'analytics') return renderAdminAnalytics();
   if (state.adminTab === 'orders') {
     if (!state.orders.length && !(state.pendingOrders || []).length) {
       return `<div class="panel empty-state"><div class="big">📦</div><div>${t('No orders yet.', 'لا توجد طلبات حتى الآن.')}</div><button class="btn small" style="margin-top:12px" onclick="pullCloudData(true)">↻ Refresh Orders</button></div>`;
@@ -2640,7 +2785,7 @@ window.addEventListener('hashchange', () => {
 });
 
 renderAll();
-cloudInitPromise = initSupabase(false);
+cloudInitPromise = initSupabase(false).then(connected => { if (connected) startStoreAnalytics(); });
 </script>
 </body>
 </html>

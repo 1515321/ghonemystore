@@ -465,17 +465,10 @@ function getProductArtwork(p) {
   // Game-specific artwork must override old saved generic/logo images.
   const officialCover = officialGameCovers.find(([pattern]) => pattern.test(title));
   if (officialCover) return officialCover[1];
-  // Real gift-card product artwork from Games2Egypt listings; used only when no product photo was uploaded.
-  const realGiftCardArtwork = isSteam
-    ? 'https://www.games2egypt.com/Images/Products/191411?fileFormat=2&height=480&v=639321946921774104'
-    : isXbox
-      ? 'https://www.games2egypt.com/Images/Products/36314?fileFormat=2&height=900&v=638011791919987763'
-      : isPlaystation
-        ? 'https://www.games2egypt.com/Images/Products/39595?fileFormat=2&height=900&v=639253715481892025'
-        : '';
-  // For products without a known game cover, keep a real custom image if present.
-  if (saved && !saved.startsWith('data:image/svg+xml')) return saved;
-  if (realGiftCardArtwork) return realGiftCardArtwork;
+  // Gift cards and memberships use a clear product-specific card graphic
+  // showing brand, denomination, region and product type. Game covers stay untouched.
+  const isDigitalCard = isPsPlus || isSteam || isXbox || isPlaystation;
+  if (!isDigitalCard && saved && !saved.startsWith('data:image/svg+xml')) return saved;
   const brand = isPsPlus ? 'PLAYSTATION PLUS' : isSteam ? 'STEAM WALLET' : isXbox ? 'XBOX GIFT CARD' : 'PLAYSTATION STORE';
   const colors = isPsPlus ? ['#171717','#f97316','#fed7aa'] : isSteam ? ['#155e45','#20a36b','#b6f3d2'] : isXbox ? ['#14532d','#16a34a','#c6f6d5'] : ['#172554','#2563eb','#bfdbfe'];
   const region = String(p.region || 'GLOBAL').toUpperCase();

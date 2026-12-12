@@ -791,6 +791,8 @@ async function initSupabase(showToast = false) {
       sessionStorage.removeItem(STORAGE_KEYS.adminSession);
     }
     await pullCloudData(false);
+    const retriedOrders = await retryPendingOrders();
+    if (retriedOrders && state.adminAuthed) await pullCloudData(false);
     state.cloudConnected = true;
     updateSupportStatus();
     if (state.view === 'admin') renderAll();
@@ -964,17 +966,29 @@ async function saveCategoriesToCloud() {
 async function pushOrderToCloud(order) {
   if (!sbClient && !(await ensureCloudReady())) return false;
   try {
-    // Do not request a returned row here: public visitors are intentionally
-    // allowed to INSERT orders but not SELECT them under the RLS policy.
     const { error } = await sbClient.from('store_orders').insert({
       order_number: order.id, visitor_id: order.visitor,
       customer_name: order.buyerName, customer_phone: order.buyerPhone,
       payment_method: order.payment, total: Number(order.total || 0),
       status: order.status || 'pending', items: order.items || []
     });
+    if (error && error.code === '23505') return true;
     if (error) throw error;
     return true;
   } catch (e) { console.warn('Cloud order save failed:', e); return false; }
+}
+async function retryPendingOrders() {
+  if (!Array.isArray(state.pendingOrders) || !state.pendingOrders.length) return 0;
+  if (!sbClient && !(await ensureCloudReady())) return 0;
+  let saved = 0;
+  for (const order of [...state.pendingOrders]) {
+    if (await pushOrderToCloud(order)) {
+      state.pendingOrders = state.pendingOrders.filter(p => p.id !== order.id);
+      saved++;
+    }
+  }
+  if (saved) saveState();
+  return saved;
 }
 async function updateOrderStatusInCloud(order, newStatus) {
   if (!sbClient || !state.adminAuthed) return false;

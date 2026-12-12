@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#09090f">
-<meta name="description" content="Shop PlayStation and PSN digital products in Egypt. Browse PSN wallet cards, PlayStation Plus and PS4/PS5 games with clear EGP pricing and WhatsApp support.">
+<meta name="description" content="Shop PlayStation Network gift cards in Egypt across multiple account regions, with clear EGP pricing and WhatsApp support.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GHONEMY STORE">
-<meta property="og:title" content="GHONEMY STORE | PlayStation & PSN Store in Egypt">
-<meta property="og:description" content="PlayStation and PSN digital products in Egypt, with EGP pricing and WhatsApp support.">
+<meta property="og:title" content="GHONEMY STORE | PlayStation Gift Cards in Egypt">
+<meta property="og:description" content="PlayStation Network gift cards across regions, with EGP pricing and WhatsApp support.">
 <meta property="og:url" content="https://1515321.github.io/ghonemystore/">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://1515321.github.io/ghonemystore/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%237957e8%22/%3E%3Ctext x=%2232%22 y=%2245%22 font-size=%2244%22 font-family=%22Arial%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22white%22%3EG%3C/text%3E%3C/svg%3E">
-<title>GHONEMY STORE | PlayStation & PSN Store in Egypt</title>
+<title>GHONEMY STORE | PlayStation Gift Cards in Egypt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -644,20 +644,7 @@ if (!state.settings.supabaseUrl) state.settings.supabaseUrl = DEFAULT_SETTINGS.s
 if (!state.settings.supabaseKey) state.settings.supabaseKey = DEFAULT_SETTINGS.supabaseKey;
 
 const GIFT_CARD_BRANDS = [
-  {id:'playstation',nameEn:'PlayStation',nameAr:'بلايستيشن',color:'#3b82f6',keywords:['psn','playstation','ps plus','ps4','ps5'],regions:[
-      {id:'USA',label:'USA',flag:'🇺🇸'},{id:'UAE',label:'UAE',flag:'🇦🇪'},{id:'KSA',label:'KSA',flag:'🇸🇦'},{id:'UK',label:'UK',flag:'🇬🇧'},
-      {id:'Turkey',label:'Turkey',flag:'🇹🇷'},{id:'Kuwait',label:'Kuwait',flag:'🇰🇼'},{id:'Qatar',label:'Qatar',flag:'🇶🇦'},{id:'Bahrain',label:'Bahrain',flag:'🇧🇭'},
-      {id:'Lebanon',label:'Lebanon',flag:'🇱🇧'},{id:'Canada',label:'Canada',flag:'🇨🇦'},{id:'France',label:'France',flag:'🇫🇷'},{id:'Oman',label:'Oman',flag:'🇴🇲'},
-      {id:'Austria',label:'Austria',flag:'🇦🇹'},{id:'Spain',label:'Spain',flag:'🇪🇸'},{id:'South Africa',label:'South Africa',flag:'🇿🇦'},{id:'Brazil',label:'Brazil',flag:'🇧🇷'}
-    ]},
-  {id:'steam',nameEn:'Steam',nameAr:'ستيم',color:'#38bdf8',keywords:['steam'],regions:[
-      {id:'USA',label:'USA',flag:'🇺🇸'},{id:'Europe',label:'Europe',flag:'🇪🇺'},{id:'UAE',label:'UAE',flag:'🇦🇪'},{id:'KSA',label:'KSA',flag:'🇸🇦'},
-      {id:'Bahrain',label:'Bahrain',flag:'🇧🇭'},{id:'India',label:'India',flag:'🇮🇳'},{id:'Indonesia',label:'Indonesia',flag:'🇮🇩'},{id:'Kuwait',label:'Kuwait',flag:'🇰🇼'},
-      {id:'Oman',label:'Oman',flag:'🇴🇲'},{id:'Qatar',label:'Qatar',flag:'🇶🇦'}
-    ]},
-  {id:'xbox',nameEn:'Xbox',nameAr:'إكس بوكس',color:'#22c55e',keywords:['xbox'],regions:[
-      {id:'USA',label:'USA',flag:'🇺🇸'},{id:'UAE',label:'UAE',flag:'🇦🇪'},{id:'KSA',label:'KSA',flag:'🇸🇦'},{id:'Kuwait',label:'Kuwait',flag:'🇰🇼'}
-    ]}
+  {id:'playstation',nameEn:'PlayStation',nameAr:'بلايستيشن',color:'#3b82f6',keywords:['psn','playstation'],regions:[{id:"USA",label:"USA",flag:"🇺🇸"},{id:"UAE",label:"UAE",flag:"🇦🇪"},{id:"KSA",label:"KSA",flag:"🇸🇦"},{id:"UK",label:"UK",flag:"🇬🇧"},{id:"Kuwait",label:"Kuwait",flag:"🇰🇼"},{id:"Qatar",label:"Qatar",flag:"🇶🇦"},{id:"Bahrain",label:"Bahrain",flag:"🇧🇭"},{id:"Lebanon",label:"Lebanon",flag:"🇱🇧"},{id:"France",label:"France",flag:"🇫🇷"},{id:"Oman",label:"Oman",flag:"🇴🇲"},{id:"Austria",label:"Austria",flag:"🇦🇹"},{id:"Spain",label:"Spain",flag:"🇪🇸"},{id:"South Africa",label:"South Africa",flag:"🇿🇦"},{id:"Brazil",label:"Brazil",flag:"🇧🇷"},{id:"Canada",label:"Canada",flag:"🇨🇦"},{id:"Thailand",label:"Thailand",flag:"🇹🇭"},{id:"Czech Republic",label:"Czech Republic",flag:"🇨🇿"},{id:"Colombia",label:"Colombia",flag:"🇨🇴"},{id:"Greece",label:"Greece",flag:"🇬🇷"},{id:"Argentina",label:"Argentina",flag:"🇦🇷"},{id:"Singapore",label:"Singapore",flag:"🇸🇬"},{id:"Belgium",label:"Belgium",flag:"🇧🇪"},{id:"Norway",label:"Norway",flag:"🇳🇴"},{id:"Germany",label:"Germany",flag:"🇩🇪"},{id:"Poland",label:"Poland",flag:"🇵🇱"},{id:"Finland",label:"Finland",flag:"🇫🇮"},{id:"Malaysia",label:"Malaysia",flag:"🇲🇾"},{id:"Netherlands",label:"Netherlands",flag:"🇳🇱"},{id:"Indonesia",label:"Indonesia",flag:"🇮🇩"},{id:"Taiwan",label:"Taiwan",flag:"🇹🇼"},{id:"Romania",label:"Romania",flag:"🇷🇴"},{id:"Slovakia",label:"Slovakia",flag:"🇸🇰"},{id:"Mexico",label:"Mexico",flag:"🇲🇽"},{id:"Italy",label:"Italy",flag:"🇮🇹"},{id:"Japan",label:"Japan",flag:"🇯🇵"},{id:"Turkey",label:"Turkey",flag:"🇹🇷"},{id:"New Zealand",label:"New Zealand",flag:"🇳🇿"},{id:"India",label:"India",flag:"🇮🇳"},{id:"Croatia",label:"Croatia",flag:"🇭🇷"},{id:"Hungary",label:"Hungary",flag:"🇭🇺"},{id:"Hong Kong",label:"Hong Kong",flag:"🇭🇰"},{id:"Australia",label:"Australia",flag:"🇦🇺"},{id:"Switzerland",label:"Switzerland",flag:"🇨🇭"}]}
 ];
 
 function getGiftHubBrand() {
@@ -665,10 +652,10 @@ function getGiftHubBrand() {
 }
 function getGiftHubProducts() {
   const brand = getGiftHubBrand();
-  const byBrand = state.products.filter(p => {
+  const byBrand = state.products.filter(p => isPsnWalletCard(p) && (() => {
     const hay = String(p.titleEn||'')+' '+String(p.titleAr||'')+' '+String(p.catId||'')+' '+String(p.desc||'');
     return brand.keywords.some(kw => hay.toLowerCase().includes(kw));
-  });
+  })());
   return state.giftHub.region === 'all' ? byBrand : byBrand.filter(p => String(p.region||'').toLowerCase() === state.giftHub.region.toLowerCase());
 }
 function selectGiftBrand(brandId) { state.giftHub.brand=brandId; state.giftHub.region='all'; state.giftHub.showAllRegions=false; renderAll(); }

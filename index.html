@@ -1503,7 +1503,7 @@ function renderCart() {
             </div>
 
             <div class="detail-actions">
-              <button class="btn primary" style="width:100%" onclick="placeOrder()">${t('Place Order & Send on WhatsApp', 'تأكيد الطلب وإرساله عبر واتساب')}</button>
+              <button id="placeOrderBtn" class="btn primary" style="width:100%" onclick="placeOrder()">${t('Place Order & Send on WhatsApp', 'تأكيد الطلب وإرساله عبر واتساب')}</button>
             </div>
           </div>
         </div>
@@ -1512,12 +1512,13 @@ function renderCart() {
   `;
 }
 
+let orderSubmissionInProgress = false;
 async function placeOrder() {
+  if (orderSubmissionInProgress) return;
   const name = (state.buyerName || document.getElementById('buyerNameInput')?.value || '').trim();
   const phone = (state.buyerPhone || document.getElementById('buyerPhoneInput')?.value || '').trim();
   const payment = document.getElementById('checkoutPaySelect')?.value || state.checkoutPayment || 'InstaPay';
   const errEl = document.getElementById('checkoutError');
-
   if (!name || !phone) {
     if (errEl) {
       errEl.textContent = t('Please enter your name and WhatsApp/phone number.', 'يرجى إدخال الاسم ورقم الهاتف أو واتساب.');
@@ -1526,61 +1527,55 @@ async function placeOrder() {
     return;
   }
   if (errEl) errEl.classList.remove('show');
-
   const items = state.cart.map(ci => {
     const p = state.products.find(x => x.id === ci.id);
     return p ? { id: p.id, title: prodTitle(p), qty: ci.qty, price: Number(p.price), region: p.region || 'Global' } : null;
   }).filter(Boolean);
-
   if (!items.length) return;
+  const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+  orderSubmissionInProgress = true;
+  const placeButton = document.getElementById('placeOrderBtn');
+  if (placeButton) placeButton.disabled = true;
 
-  const total = items.reduce((s, i) => s + i.price * i.qty, 0);
-
-  // Open WhatsApp synchronously during the user's tap. Mobile browsers can
-  // block popups opened only after an awaited cloud request.
+  // Open WhatsApp on the original click so popup blockers do not stop the handoff.
   const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
-  const waLines = items.map(i => `• ${i.title} x${i.qty} (${formatEgp(i.price * i.qty)})`).join('\n');
-  const waMessage = `New Order #PENDING\nName: ${name}\nPhone: ${phone}\nPayment: ${payment}\n${waLines}\nTotal: ${formatEgp(total)}`;
+  const waLines = items.map(i => '• ' + i.title + ' x' + i.qty + ' (' + formatEgp(i.price * i.qty) + ')').join('\n');
+  const waMessage = 'New Order #PENDING\nName: ' + name + '\nPhone: ' + phone + '\nPayment: ' + payment + '\n' + waLines + '\nTotal: ' + formatEgp(total);
   const waTab = wa ? window.open('about:blank', '_blank') : null;
 
   const order = {
-    id: 'GH-' + Math.floor(100000 + Math.random() * 900000),
+    id: 'GH-' + Date.now().toString(36).toUpperCase() + '-' + Math.floor(1000 + Math.random() * 9000),
     date: new Date().toLocaleString(),
-    buyerName: name,
-    buyerPhone: phone,
-    visitor: state.visitorId,
-    payment,
-    total,
-    status: 'pending',
-    items
+    buyerName: name, buyerPhone: phone, visitor: state.visitorId,
+    payment, total, status: 'pending', items
   };
 
-  items.forEach(it => {
-    const prod = state.products.find(x => x.id === it.id);
-    if (prod && prod.stock != null) prod.stock = Math.max(0, Number(prod.stock) - it.qty);
-  });
-
+  // Keep a local retry copy until Supabase confirms the insert.
   state.orders.unshift(order);
-  state.cart = [];
+  state.pendingOrders = [...(state.pendingOrders || []), order];
   saveState();
-  const cloudSaved = await pushOrderToCloud(order);
+
+  let cloudSaved = false;
+  try { cloudSaved = await pushOrderToCloud(order); }
+  catch (error) { console.warn('Order submission failed:', error); }
+  if (cloudSaved) {
+    state.pendingOrders = state.pendingOrders.filter(p => p.id !== order.id);
+    state.cart = [];
+  }
+  saveState();
+  orderSubmissionInProgress = false;
   renderAll();
   toast(cloudSaved
-    ? t('Order saved! Continue in WhatsApp to confirm.', 'تم حفظ الطلب! أكمل عبر واتساب للتأكيد.')
-    : t('Order prepared, but cloud saving failed. Please contact us on WhatsApp.', 'تم تجهيز الطلب لكن تعذر حفظه في السحابة. تواصل معنا عبر واتساب.'));
+    ? t('Order saved. Continue in WhatsApp for manual confirmation.', 'تم حفظ الطلب. أكمل عبر واتساب للتأكيد اليدوي.')
+    : t('Cloud save failed. Your cart and a retry copy are kept on this device. Reconnect and retry before clearing browser data.', 'فشل الحفظ السحابي. تم الاحتفاظ بالسلة ونسخة لإعادة المحاولة على هذا الجهاز. أعد الاتصال قبل مسح بيانات المتصفح.'));
 
   if (wa) {
     const finalMessage = waMessage.replace('PENDING', order.id);
-    const waUrl = `https://wa.me/${wa}?text=${encodeURIComponent(finalMessage)}`;
-    if (waTab && !waTab.closed) {
-      waTab.location.href = waUrl;
-    } else {
-      // If the browser blocks a new tab, continue in the current tab instead.
-      window.location.href = waUrl;
-    }
+    const waUrl = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(finalMessage);
+    if (waTab && !waTab.closed) waTab.location.href = waUrl;
+    else window.location.href = waUrl;
   }
 }
-
 function openWhatsAppOrder() {
   const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
   if (!wa) {

@@ -1627,7 +1627,7 @@ async function placeOrder() {
 
   // Open WhatsApp on the original click so popup blockers do not stop the handoff.
   const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
-  const waLines = items.map(i => '• ' + i.title + ' x' + i.qty).join('\\n');
+  const waLines = items.map(i => '• ' + i.title + ' x' + i.qty).join('\n');
   const waTab = wa ? window.open('about:blank', '_blank') : null;
 
   const order = {
@@ -1658,8 +1658,8 @@ async function placeOrder() {
 
   if (wa) {
     const finalMessage = cloudSaved
-      ? 'New Order #' + order.id + '\\nName: ' + name + '\\nPhone: ' + phone + '\\nPayment: ' + payment + '\\n' + waLines + '\\nVerified total: ' + formatEgp(order.total) + '\\nStatus: Pending payment confirmation.'
-      : 'Order could not be saved yet. Please do not send payment. Contact GHONEMY STORE to confirm availability and retry your order.\\nName: ' + name + '\\nPhone: ' + phone + '\\n' + waLines;
+      ? 'New Order #' + order.id + '\nName: ' + name + '\nPhone: ' + phone + '\nPayment: ' + payment + '\n' + waLines + '\nVerified total: ' + formatEgp(order.total) + '\nStatus: Pending payment confirmation.'
+      : 'Order could not be saved yet. Please do not send payment. Contact GHONEMY STORE to confirm availability and retry your order.\nName: ' + name + '\nPhone: ' + phone + '\n' + waLines;
     const waUrl = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(finalMessage);
     if (waTab && !waTab.closed) waTab.location.href = waUrl;
     else window.location.href = waUrl;
@@ -2440,7 +2440,7 @@ function fillPsnBulkTemplate() {
     'PlayStation Store Gift Card 10 USD | بطاقة متجر بلايستيشن 10 دولار | USA | 450 | psn-usa | https://image-url.jpg | 10',
     'PlayStation Store Gift Card 20 USD | بطاقة متجر بلايستيشن 20 دولار | USA | 900 | psn-usa | https://image-url.jpg | 10',
     'PlayStation Store Gift Card 50 AED | بطاقة متجر بلايستيشن 50 درهم | UAE | 520 | psn-uae | https://image-url.jpg | 10'
-  ].join('\\n');
+  ].join('\n');
   markup.value = '50';
   region.value = 'USA';
   toast('PSN gift-card template loaded. Replace sample costs and image URLs before importing.');

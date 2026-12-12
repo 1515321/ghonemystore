@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#09090f">
-<meta name="description" content="Shop PlayStation Network gift cards in Egypt across multiple account regions, with clear EGP pricing and WhatsApp support.">
+<meta name="description" content="Shop PlayStation games, PS Plus, PlayStation gift cards, Steam and Xbox digital products in Egypt, with clear EGP pricing and WhatsApp support.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GHONEMY STORE">
-<meta property="og:title" content="GHONEMY STORE | PlayStation Gift Cards in Egypt">
-<meta property="og:description" content="PlayStation Network gift cards across regions, with EGP pricing and WhatsApp support.">
+<meta property="og:title" content="GHONEMY STORE | Digital Gaming Store in Egypt">
+<meta property="og:description" content="PlayStation games, PS Plus, PlayStation gift cards, Steam and Xbox products, with EGP pricing and WhatsApp support.">
 <meta property="og:url" content="https://1515321.github.io/ghonemystore/">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://1515321.github.io/ghonemystore/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%237957e8%22/%3E%3Ctext x=%2232%22 y=%2245%22 font-size=%2244%22 font-family=%22Arial%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22white%22%3EG%3C/text%3E%3C/svg%3E">
-<title>GHONEMY STORE | PlayStation Gift Cards in Egypt</title>
+<title>GHONEMY STORE | Digital Gaming Store in Egypt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1140,7 +1140,7 @@ function applyChrome() {
   document.documentElement.lang = state.lang;
   document.getElementById('langBtn').textContent = state.lang === 'en' ? 'العربية' : 'English';
   document.getElementById('headerSearch').placeholder = t(
-    'Search PSN cards, PS Plus, PS4 / PS5 games, Steam, Xbox...',
+    'Search games, PS Plus, gift cards, Steam, Xbox...',
     'ابحث عن بلايستيشن، إكس بوكس، ستيم، نقاط FC...'
   );
   document.getElementById('topBadge').textContent = state.settings.topBadge || DEFAULT_SETTINGS.topBadge;
@@ -1248,6 +1248,7 @@ function renderHome() {
         </section>`;
       }).join('')}
     </section>
+    ${renderMissingProductBanner()}
   `;
 }
 
@@ -1320,10 +1321,10 @@ function renderMissingProductBanner() {
     <section class="missing-product-banner">
       <div class="missing-product-copy">
         <span class="eyebrow">${t('LOOKING FOR SOMETHING ELSE?', 'بتدور على كارت تاني؟')}</span>
-        <h3>${t("Can't find the gift card you're looking for?", 'مش لاقي كارت الشحن اللي بتدور عليه؟')}</h3>
+        <h3>${t("Can't find what you're looking for?", 'مش لاقي المنتج اللي بتدور عليه؟')}</h3>
         <p>${t('Our website currently displays only part of our available products. If you can’t find the game, subscription, gift card, platform or amount you need, message us on WhatsApp and we’ll check availability for you.', 'الموقع بيعرض حالياً جزء من المنتجات المتاحة لدينا. لو مش لاقي اللعبة أو الاشتراك أو كارت الشحن أو المنصة أو الفئة اللي محتاجها، ابعتلنا على واتساب وهنراجع لك التوفر.')}</p>
       </div>
-      <button class="btn primary" type="button" onclick="contactForMissingPsnCard()">${t('Ask on WhatsApp', 'دورولي على الكارت')} ↗</button>
+      <button class="btn primary" type="button" onclick="contactForMissingPsnCard()">${t('Ask on WhatsApp', 'اسألنا على واتساب')} ↗</button>
     </section>
   `;
 }

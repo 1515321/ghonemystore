@@ -889,6 +889,9 @@ async function pullCloudData(rerender = true) {
           total: Number(row.total || 0), status: row.status || 'pending',
           items: Array.isArray(row.items) ? row.items : []
         }));
+        for (const pending of (state.pendingOrders || [])) {
+          if (!state.orders.some(order => order.id === pending.id)) state.orders.unshift({ ...pending, syncPending: true });
+        }
         localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
       }
       const { data: cloudChats, error: chatsError } = await sbClient.from('store_chat_messages').select('*').order('created_at', { ascending: true }).limit(1000);
@@ -1556,6 +1559,10 @@ function renderCart() {
 let orderSubmissionInProgress = false;
 async function placeOrder() {
   if (orderSubmissionInProgress) return;
+  if ((state.pendingOrders || []).some(order => order.visitor === state.visitorId)) {
+    toast(t('You have an order waiting to sync. Reconnect first, then retry cloud sync.', 'لديك طلب لم تتم مزامنته بعد. أعد الاتصال بالإنترنت ثم أعد مزامنة الطلب.'));
+    return;
+  }
   const name = (state.buyerName || document.getElementById('buyerNameInput')?.value || '').trim();
   const phone = (state.buyerPhone || document.getElementById('buyerPhoneInput')?.value || '').trim();
   const payment = document.getElementById('checkoutPaySelect')?.value || state.checkoutPayment || 'InstaPay';
@@ -1936,7 +1943,7 @@ function renderAdminOverview() {
 function renderAdminTabContent() {
   if (state.adminTab === 'overview') return renderAdminOverview();
   if (state.adminTab === 'orders') {
-    if (!state.orders.length) {
+    if (!state.orders.length && !(state.pendingOrders || []).length) {
       return `<div class="panel empty-state"><div class="big">📦</div><div>${t('No orders yet.', 'لا توجد طلبات حتى الآن.')}</div><button class="btn small" style="margin-top:12px" onclick="pullCloudData(true)">↻ Refresh Orders</button></div>`;
     }
     return `

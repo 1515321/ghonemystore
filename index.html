@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#09090f">
-<meta name="description" content="Shop PlayStation, Steam and Xbox gift cards and digital codes in Egypt. Browse regional options with prices in EGP and order through WhatsApp.">
+<meta name="description" content="Shop PlayStation and PSN digital products in Egypt. Browse PSN wallet cards, PlayStation Plus and PS4/PS5 games with clear EGP pricing and WhatsApp support.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GHONEMY STORE">
-<meta property="og:title" content="GHONEMY STORE | Gaming Gift Cards in Egypt">
-<meta property="og:description" content="PlayStation, Steam and Xbox gift cards with EGP pricing. Check your account region and order through WhatsApp.">
+<meta property="og:title" content="GHONEMY STORE | PlayStation & PSN Store in Egypt">
+<meta property="og:description" content="PlayStation and PSN digital products in Egypt, with EGP pricing and WhatsApp support.">
 <meta property="og:url" content="https://1515321.github.io/ghonemystore/">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://1515321.github.io/ghonemystore/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%237957e8%22/%3E%3Ctext x=%2232%22 y=%2245%22 font-size=%2244%22 font-family=%22Arial%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22white%22%3EG%3C/text%3E%3C/svg%3E">
-<title>GHONEMY STORE | Gaming Gift Cards in Egypt</title>
+<title>GHONEMY STORE | PlayStation & PSN Store in Egypt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -304,6 +304,31 @@ body.support-open{overflow:hidden;overscroll-behavior:none}
   .support-form .btn{min-width:58px;padding-inline:10px}
   .product-info h3{overflow-wrap:anywhere}
 }
+/* Premium storefront polish: consistent cards, real cover proportions, clear controls. */
+:root{--purple:#8b6cff;--blue:#397cf5;--surface:#111725;--line:#293149}
+body{background:radial-gradient(ellipse at 50% -18%,#272044 0%,#0b0d15 43%,#080a10 100%);background-attachment:fixed}
+.site-header{background:rgba(8,10,16,.94);border-bottom-color:#34304a;box-shadow:0 10px 35px #0003}
+.hero-box{border-color:#4a3b70;background:linear-gradient(115deg,#111725 0%,#1b1930 52%,#111b2c 100%);box-shadow:0 24px 70px #0005}
+.hero h1{letter-spacing:-1.5px}
+.btn:focus-visible,.iconbtn:focus-visible,.product-card:focus-visible,.category:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
+.product-grid{align-items:stretch}
+.product-card{display:flex;flex-direction:column;min-height:100%;background:linear-gradient(160deg,#151c2c,#0e1421);border-color:#303951}
+.product-visual{aspect-ratio:3/4;height:auto;background:radial-gradient(ellipse at 50% 35%,#29334a,#0c111d 72%);padding:10px}
+.product-visual img{width:100%;height:100%;object-fit:contain;border-radius:8px}
+.product-info{display:flex;flex:1;flex-direction:column;gap:2px}
+.product-info h3{min-height:38px}
+.product-bottom{margin-top:auto;align-items:center}
+.game-price-note{display:block;width:100%;max-width:none;margin-top:10px;font-size:10.5px}
+.detail-gallery{background:#0b101b}
+.detail-main-image{height:430px;padding:18px;background:radial-gradient(ellipse at center,#202b40,#0a0f19 75%)}
+.detail-main-image img{object-fit:contain;border-radius:10px}
+.panel,.filters,.gc-panel,.gc-side{box-shadow:0 16px 42px #0002}
+.footer{background:linear-gradient(180deg,#090b12,#07080d);border-top-color:#34304a}
+.footer a:hover{color:#fff}
+.support-launch{box-shadow:0 12px 34px #0008,0 0 24px #7957e833}
+button:disabled{cursor:not-allowed}
+@media(max-width:650px){.product-visual{aspect-ratio:3/4;padding:7px}.product-info h3{min-height:36px}.detail-main-image{height:300px;padding:12px}.cart-row{grid-template-columns:minmax(0,1fr) auto;gap:10px}.cart-row>div:last-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -321,7 +346,7 @@ body.support-open{overflow:hidden;overscroll-behavior:none}
       <span>GHONEMY STORE<small>DIGITAL GAMING</small></span>
     </a>
     <div class="hsearch">
-      <input id="headerSearch" type="search" placeholder="Search PlayStation, Steam, Xbox cards..." oninput="onHeaderSearch(this.value)">
+      <input id="headerSearch" type="search" placeholder="Search PSN cards, PS Plus, PS4 / PS5 games..." oninput="onHeaderSearch(this.value)">
     </div>
     <div class="nav-right">
       <button class="btn small ghost" onclick="toggleLang()" id="langBtn">العربية</button>
@@ -363,7 +388,7 @@ body.support-open{overflow:hidden;overscroll-behavior:none}
           <div class="brand-mark">G</div>
           <span>GHONEMY STORE<small>DIGITAL GAMING</small></span>
         </div>
-        <p id="footerDesc">PlayStation, Steam and Xbox gift cards and digital codes in Egypt, with clear EGP pricing.</p>
+        <p id="footerDesc">PlayStation and PSN digital products in Egypt, with clear EGP pricing and WhatsApp support.</p>
       </div>
       <div>
         <h4>Store</h4>
@@ -385,7 +410,7 @@ body.support-open{overflow:hidden;overscroll-behavior:none}
         </div>
       </div>
     </div>
-    <div class="muted" style="font-size:10px;margin-top:12px">Check that the gift card region matches your PlayStation, Steam or Xbox account region. Product availability and final price are confirmed on WhatsApp before payment.</div>
+    <div class="muted" style="font-size:10px;margin-top:12px">Check that the product region matches your PlayStation account region. Product availability and final price are confirmed on WhatsApp before payment.</div>
     <div class="copyright">
       <span>© 2026 GHONEMY STORE. All rights reserved.</span>
       <span>Prices in EGP · <a href="#admin" onclick="go('admin');return false" style="color:#6d758c">Admin</a></span>
@@ -1233,16 +1258,16 @@ function renderProductCard(p) {
     <div class="product-card" onclick="go('detail','${p.id}')">
       <div class="product-visual">
         ${pill}
-        ${`<img src="${escapeHtml(getProductArtwork(p))}" alt="${escapeHtml(prodTitle(p))}">`}
+        ${`<img loading="lazy" decoding="async" src="${escapeHtml(getProductArtwork(p))}" alt="${escapeHtml(prodTitle(p))}">`}
       </div>
       <div class="product-info">
         <div class="product-meta">${escapeHtml(cat ? catName(cat) : '')}${p.region ? ' · ' + escapeHtml(p.region) : ''}</div>
         <h3>${escapeHtml(prodTitle(p))}</h3>
         <div class="product-bottom">
           <div class="price">${formatEgp(p.price)} <small>EGP</small></div>
-          ${isGameListing(p) ? '<div class="game-price-note">Prices and availability may change with supplier updates. We’ll confirm your final price on WhatsApp before you complete your order.</div>' : ''}
-          <button class="add-btn" onclick="event.stopPropagation();addToCart('${p.id}',1)" ${stockNum !== null && stockNum <= 0 ? 'disabled' : ''} aria-label="Add to cart">+</button>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart('${p.id}',1)" ${stockNum !== null && stockNum <= 0 ? 'disabled' : ''} aria-label="Add to cart" title="Add to cart">+</button>
         </div>
+        ${isGameListing(p) ? '<div class="game-price-note">Prices and availability may change with supplier updates. We’ll confirm your final price on WhatsApp before you complete your order.</div>' : ''}
       </div>
     </div>
   `;

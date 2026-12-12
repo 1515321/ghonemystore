@@ -344,7 +344,7 @@ button:disabled{cursor:not-allowed}
   <div class="wrap nav2">
     <a class="brand" href="#" onclick="go('home');return false">
       <div class="brand-mark">G</div>
-      <span>GHONEMY STORE<small>PLAYSTATION GIFT CARDS</small></span>
+      <span>GHONEMY STORE<small>DIGITAL GAMING</small></span>
     </a>
     <div class="hsearch">
       <input id="headerSearch" type="search" placeholder="Search PSN gift cards by value or region..." oninput="onHeaderSearch(this.value)">
@@ -637,9 +637,6 @@ let state = {
 // Remove customer chat data cached by older versions of the storefront.
 localStorage.removeItem(STORAGE_KEYS.chats);
 
-state.products = state.products.filter(isPsnWalletCard);
-state.categories = state.categories.filter(isPsnCategory);
-
 if (!state.settings.supabaseUrl) state.settings.supabaseUrl = DEFAULT_SETTINGS.supabaseUrl;
 if (!state.settings.supabaseKey) state.settings.supabaseKey = DEFAULT_SETTINGS.supabaseKey;
 
@@ -652,7 +649,7 @@ function getGiftHubBrand() {
 }
 function getGiftHubProducts() {
   const brand = getGiftHubBrand();
-  const byBrand = state.products.filter(p => isPsnWalletCard(p) && (() => {
+  const byBrand = state.products.filter(p => (() => {
     const hay = String(p.titleEn||'')+' '+String(p.titleAr||'')+' '+String(p.catId||'')+' '+String(p.desc||'');
     return brand.keywords.some(kw => hay.toLowerCase().includes(kw));
   })());
@@ -849,7 +846,6 @@ async function pullCloudData(rerender = true) {
     const { data: cloudProducts, error: productError } = await sbClient
       .from('products').select('*').eq('is_active', true).order('sort_order', { ascending: true });
     if (!productError && Array.isArray(cloudProducts)) {
-      state.categories = state.categories.filter(isPsnCategory);
       state.products = cloudProducts.map(row => {
         const title = row.name || 'Digital product';
         const region = row.region || 'Global';
@@ -857,12 +853,12 @@ async function pullCloudData(rerender = true) {
         return {
           id: String(row.id), dbId: row.id,
           titleEn: title, titleAr: title,
-          catId: state.categories.some(c => c.id === row.category) ? row.category : inferCategoryId(`${title} ${row.category || ''}`, null, 'playstation'),
+          catId: state.categories.some(c => c.id === row.category) ? row.category : inferCategoryId(`${title} ${row.category || ''}`, null, 'games'),
           region, baseCostEgp: null, price: Number(row.price_egp || 0), stock: row.stock == null ? null : Number(row.stock),
           featured: Boolean(row.is_featured), image: row.image_url || makeArtPhoto(title.slice(0,18), style.a, style.b, title),
-          desc: row.description || 'PlayStation gift card. Confirm availability on WhatsApp.'
+          desc: row.description || 'Digital product. Confirm availability on WhatsApp.'
         };
-      }).filter(isPsnWalletCard);
+      });
       localStorage.setItem(STORAGE_KEYS.cats, JSON.stringify(state.categories));
       localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(state.products));
     }
@@ -1138,7 +1134,7 @@ function applyChrome() {
   document.documentElement.lang = state.lang;
   document.getElementById('langBtn').textContent = state.lang === 'en' ? 'العربية' : 'English';
   document.getElementById('headerSearch').placeholder = t(
-    'Search PSN, Xbox, Steam, FC Points...',
+    'Search PSN cards, PS Plus, PS4 / PS5 games, Steam, Xbox...',
     'ابحث عن بلايستيشن، إكس بوكس، ستيم، نقاط FC...'
   );
   document.getElementById('topBadge').textContent = state.settings.topBadge || DEFAULT_SETTINGS.topBadge;
@@ -1158,7 +1154,9 @@ function applyChrome() {
   catBar.innerHTML =
     `<a href="#" onclick="go('home');return false">⌂ ${t('Home', 'الرئيسية')}</a>` +
     `<a href="#" onclick="go('shop','all');return false">${t('All Products', 'كل المنتجات')}</a>` +
-    `<a href="#" onclick="go('giftcards');return false">🎁 ${t('PlayStation Gift Cards', 'بطاقات شحن بلايستيشن')}</a>`;
+    `<a href="#" onclick="go('giftcards');return false">🎁 ${t('Gift Cards', 'بطاقات الهدايا')}</a>` +
+    `<a href="#" onclick="go('shop','nav-psplus');return false">PlayStation Plus</a>` +
+    `<a href="#" onclick="go('shop','nav-psgames');return false">PS4 / PS5 Games</a>`;
 
   const footerCats = document.getElementById('footerCats');
   footerCats.innerHTML = getOrderedCategories().slice(0, 5).map(c =>
@@ -1174,11 +1172,11 @@ function renderHome() {
     <section class="hero">
       <div class="hero-box">
         <div class="hero-copy">
-          <div class="eyebrow">${t('PLAYSTATION GIFT CARDS · EGYPT', 'بطاقات شحن بلايستيشن · مصر')}</div>
-          <h1 class="display">${t('TOP UP YOUR WALLET <em>FAST</em>', 'اشحن محفظتك <em>بسرعة</em>')}</h1>
+          <div class="eyebrow">${t('DIGITAL GAMING STORE · EGYPT', 'متجر ألعاب رقمية · مصر')}</div>
+          <h1 class="display">${t('GET YOUR CODES <em>FAST</em>', 'اشحن ألعابك <em>بسرعة</em>')}</h1>
           <p>${t(
-            'PlayStation Network gift cards across multiple regions, with clear EGP prices.',
-            'بطاقات شحن PlayStation Network لمناطق متعددة وبأسعار واضحة بالجنيه.'
+            'PlayStation, Steam, and Xbox gift cards organized by region, with clear EGP prices.',
+            'بطاقات بلايستيشن وستيم وإكس بوكس مرتبة حسب المنطقة وبأسعار واضحة بالجنيه.'
           )}</p>
           <div class="hero-actions">
             <button class="btn primary" onclick="go('giftcards')">${t('Gift Cards Hub', 'بطاقات الهدايا')}</button>
@@ -1195,11 +1193,9 @@ function renderHome() {
         </div>
       </div>
 
-      ${renderMissingProductBanner()}
-
       <div class="trust-row">
         <div class="trust-item"><div class="trust-icon">💳</div><div><b>${t('Payment Options', 'خيارات الدفع')}</b><small>${t('InstaPay, Vodafone Cash & Telda', 'إنستا باي وفودافون كاش وتيلدا')}</small></div></div>
-        <div class="trust-item"><div class="trust-icon">🌍</div><div><b>${t('Clear Regions', 'مناطق واضحة')}</b><small>${t('Multiple PlayStation Store regions', 'مناطق متعددة لمتجر بلايستيشن')}</small></div></div>
+        <div class="trust-item"><div class="trust-icon">🌍</div><div><b>${t('Clear Regions', 'مناطق واضحة')}</b><small>${t('USA, UAE, KSA, UK, Turkey & Global', 'توضيح المنطقة لكل كود')}</small></div></div>
         <div class="trust-item"><div class="trust-icon">💬</div><div><b>${t('Direct Support', 'دعم مباشر')}</b><small>${t('Fast help before & after order', 'مساعدة سريعة قبل وبعد الطلب')}</small></div></div>
         <div class="trust-item"><div class="trust-icon">🇪🇬</div><div><b>${t('Priced in EGP', 'الأسعار بالجنيه')}</b><small>${t('Transparent EGP store pricing', 'أسعار واضحة بالجنيه المصري')}</small></div></div>
       </div>
@@ -1405,8 +1401,6 @@ function renderShop() {
         <a href="#" onclick="go('home');return false">${t('Home', 'الرئيسية')}</a> / <span>${escapeHtml(heading)}</span>
       </div>
       <h1 class="shop-title display">${escapeHtml(heading)}</h1>
-      ${renderMissingProductBanner()}
-
       <div class="shop-layout">
         <aside class="filters">
           <details open>

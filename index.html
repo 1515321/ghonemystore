@@ -613,7 +613,7 @@ async function trackStoreEvent(eventType, product = null, extra = {}) {
       p_product_name: product ? String(prodTitle(product) || product.titleEn || '').slice(0,160) : null,
       p_page: String(extra.page || state.view || 'home').slice(0,80),
       p_duration_seconds: Math.max(0, Math.min(60, Number(extra.duration || 0))),
-      p_metadata: {}
+      p_metadata: { device_type: /tablet|ipad/i.test(navigator.userAgent) ? 'tablet' : (/mobile|android|iphone|ipod/i.test(navigator.userAgent) ? 'mobile' : 'desktop'), browser: /Edg\//.test(navigator.userAgent) ? 'Edge' : (/Firefox\//.test(navigator.userAgent) ? 'Firefox' : (/Chrome\//.test(navigator.userAgent) ? 'Chrome' : (/Safari\//.test(navigator.userAgent) ? 'Safari' : 'Other'))), language: String(navigator.language || '').slice(0,20) }
     });
     if (error) throw error;
     return true;
@@ -2093,6 +2093,15 @@ function renderAdminAnalytics() {
   rows.filter(r => r.event_type === 'page_view').forEach(r => pageCounts[r.page || 'unknown'] = (pageCounts[r.page || 'unknown'] || 0) + 1);
   const pages = Object.entries(pageCounts).sort((a,b) => b[1]-a[1]).slice(0,8);
   const count = type => rows.filter(r => r.event_type === type).length;
+  const deviceCounts = { mobile: 0, desktop: 0, tablet: 0, unknown: 0 };
+  rows.filter(r => r.event_type === 'visit').forEach(r => { const d = String(r.metadata?.device_type || 'unknown').toLowerCase(); deviceCounts[deviceCounts[d] == null ? 'unknown' : d]++; });
+  const confirmedOrders = (state.orders || []).filter(o => ['paid','delivered'].includes(String(o.status||'').toLowerCase()) && (!cutoff || new Date(o.date).getTime() >= cutoff));
+  const paidRevenue = confirmedOrders.reduce((sum,o) => sum + Number(o.total||0), 0);
+  const soldUnits = confirmedOrders.reduce((sum,o) => sum + (o.items || []).reduce((n,item) => n + Math.max(0, Number(item.qty)||0), 0), 0);
+  const conversionRate = unique ? confirmedOrders.length / unique * 100 : 0;
+  const estimatedMarkup = soldUnits * 50;
+  const browserCounts = {};
+  rows.filter(r => r.event_type === 'visit').forEach(r => { const b = r.metadata?.browser || 'Unknown / older visits'; browserCounts[b] = (browserCounts[b] || 0) + 1; });
   const fmtTime = seconds => seconds >= 3600 ? Math.floor(seconds/3600)+'h '+Math.floor((seconds%3600)/60)+'m' : Math.floor(seconds/60)+'m '+seconds%60+'s';
   return `
     <div class="panel" style="margin-bottom:16px">
@@ -2118,6 +2127,9 @@ function renderAdminAnalytics() {
         <div class="stat-card"><small>WhatsApp clicks</small><b>${count('whatsapp_click')}</b></div>
         <div class="stat-card"><small>Checkout starts</small><b>${count('checkout_start')}</b></div>
       </div>
+      <div class="stat-grid" style="margin-top:14px"><div class="stat-card"><small>Confirmed orders</small><b>${confirmedOrders.length.toLocaleString()}</b></div><div class="stat-card"><small>Visitor → paid order rate</small><b>${conversionRate.toFixed(1)}%</b></div><div class="stat-card"><small>Confirmed revenue</small><b>${formatEgp(paidRevenue)}</b></div><div class="stat-card"><small>Units sold</small><b>${soldUnits.toLocaleString()}</b></div><div class="stat-card"><small>Estimated markup</small><b>${formatEgp(estimatedMarkup)}</b></div></div>
+      <p class="muted" style="font-size:11px">Revenue counts paid/delivered orders. Conversion can exceed 100% if visitors place multiple orders. Estimated markup assumes 50 EGP per item; it is not net profit and excludes fees, refunds and supplier-cost differences.</p>
+      <div class="admin-overview-grid"><div class="panel"><h3 style="margin-top:0">Visitors by device</h3>${[['Mobile',deviceCounts.mobile],['Desktop',deviceCounts.desktop],['Tablet',deviceCounts.tablet],['Unknown / older visits',deviceCounts.unknown]].map(([name,n])=>`<div class="overview-platform"><span>${name}</span><b>${n.toLocaleString()}</b></div>`).join('')}<p class="muted" style="font-size:11px">Device details begin collecting after this update.</p></div><div class="panel"><h3 style="margin-top:0">Visitors by browser</h3>${Object.entries(browserCounts).sort((a,b)=>b[1]-a[1]).map(([name,n])=>`<div class="overview-platform"><span>${escapeHtml(name)}</span><b>${n.toLocaleString()}</b></div>`).join('') || '<p class="muted">No browser data yet.</p>'}</div></div>
       <p class="muted" style="font-size:11px;margin-bottom:0">Time is estimated from 15-second activity pings while the tab is visible. Visits are counted by browser session; unique visitors use an anonymous browser ID.</p>
     </div>
     <div class="admin-overview-grid">

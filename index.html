@@ -2444,7 +2444,7 @@ async function bulkImportProducts(e) {
   const fallbackRegion = (document.getElementById('bulkDefaultRegion')?.value || 'USA').trim();
   if (!raw) { toast('Paste at least one product line first.'); return; }
   if (!Number.isFinite(markup) || markup < 0) { toast('Markup must be a valid non-negative amount.'); return; }
-  const lines = raw.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+  const lines = raw.split(String.fromCharCode(10)).map(x=>x.trim()).filter(Boolean);
   const rows = [], errors = [];
   lines.forEach((line,i)=>{
     const p=line.split('|').map(x=>x.trim());
@@ -2454,8 +2454,8 @@ async function bulkImportProducts(e) {
     else if(!isPsnWalletCard(probe))errors.push('Line '+(i+1)+': only PSN wallet/gift cards are allowed; PS Plus and games are rejected.');
     if(!Number.isFinite(row.cost)||row.cost<=0)errors.push('Line '+(i+1)+': supplier cost must be greater than zero.');
     if(!Number.isFinite(row.stock)||row.stock<0)errors.push('Line '+(i+1)+': stock must be zero or greater.');
-    if(row.image&&!/^https:\\/\\//i.test(row.image))errors.push('Line '+(i+1)+': image URL must use HTTPS.');
-    if(row.titleEn&&isPsnWalletCard(probe)&&Number.isFinite(row.cost)&&row.cost>0&&Number.isFinite(row.stock)&&row.stock>=0&&(!row.image||/^https:\\/\\//i.test(row.image)))rows.push(row);
+    if(row.image&&!row.image.startsWith('https://'))errors.push('Line '+(i+1)+': image URL must use HTTPS.');
+    if(row.titleEn&&isPsnWalletCard(probe)&&Number.isFinite(row.cost)&&row.cost>0&&Number.isFinite(row.stock)&&row.stock>=0&&(!row.image||row.image.startsWith('https://')))rows.push(row);
   });
   if(errors.length){toast('Import stopped: '+errors.slice(0,2).join(' '));console.warn('Bulk import validation:',errors);return;}
   if(!confirm('Import '+rows.length+' PSN gift cards with +'+markup+' EGP markup each?'))return;
@@ -2468,55 +2468,6 @@ async function bulkImportProducts(e) {
   }
   state.products=[...added,...state.products];
   saveState();renderAll();toast('Successfully imported '+added.length+' PSN gift cards.');
-}
-
-async function bulkImportProducts(e) {
-  e.preventDefault();
-  const raw = (document.getElementById('bulkImportText')?.value || '').trim();
-  const defaultMarkup = Number(document.getElementById('bulkMarkupEgp')?.value ?? MARKUP_EGP);
-  const defaultCat = document.getElementById('bulkDefaultCat')?.value || (state.categories[0]?.id || 'psn-gulf');
-  const defaultRegion = (document.getElementById('bulkDefaultRegion')?.value || 'Global').trim();
-
-  if (!raw) {
-    toast(t('Paste at least one product line first.', 'الصق منتجاً واحداً على الأقل أولاً.'));
-    return;
-  }
-
-  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  let added = 0;
-  const newProducts = [];
-
-  lines.forEach((line, idx) => {
-    const parts = line.split('|').map(s => s.trim());
-    const titleEn = parts[0] || '';
-    if (!titleEn) return;
-
-    const titleAr = parts[1] || titleEn;
-    const region = parts[2] || defaultRegion;
-    const baseCost = Number((parts[3] || '0').replace(/[^\d.]/g, '')) || 0;
-    const catId = inferCategoryId(titleEn, parts[4], defaultCat);
-    const customImg = parts[5] || '';
-    const price = baseCost + defaultMarkup;
-    const st = REGION_STYLE[region] || REGION_STYLE.Global;
-
-    const product = {
-      id: 'p_bulk_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
-      titleEn, titleAr, catId, region, baseCostEgp: baseCost, price, stock: 20,
-      featured: false,
-      image: customImg || makeArtPhoto(titleEn.slice(0,18).toUpperCase(), st.c1, st.c2, st.badge),
-      desc: /ps\\s*plus|playstation\\s*plus/i.test(titleEn) ? (/extra/i.test(titleEn) ? 'PS Plus Extra membership access. Includes the Essential benefits plus the Game Catalog and Ubisoft+ Classics. This is account access, not a redeemable code.' : 'PS Plus Essential membership access. Includes monthly games and online multiplayer. This is account access, not a redeemable code.') : `Digital gaming code for ${region} accounts.`
-    };
-    state.products.unshift(product);
-    newProducts.push(product);
-    added++;
-  });
-
-  if (added > 0) {
-    if (sbClient && state.adminAuthed) { for (const product of newProducts) await saveProductToCloud(product); }
-    saveState();
-    renderAll();
-    toast(t(`Imported ${added} products (+${defaultMarkup} EGP)!`, `تمت إضافة ${added} منتج (+${defaultMarkup} جنيه)!`));
-  }
 }
 
 async function clearAllProducts() {

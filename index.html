@@ -629,7 +629,8 @@ let state = {
   buyerName: '',
   buyerPhone: '',
   visitorId: getVisitorId(),
-  cloudConnected: false
+  cloudConnected: false,
+  artworkAudit: { checked: 0, failed: [], placeholders: [], finished: false }
 };
 
 // Remove customer chat data cached by older versions of the storefront.
@@ -1264,6 +1265,38 @@ function isGameListing(p) {
   return cat.includes('game') || /\b(ps4|ps5|playstation\s*[45])\b/i.test(title) || /\b(primary|secondary)\b/i.test(title);
 }
 
+async function verifyCatalogArtwork() {
+  const products = state.products.slice(0, 500);
+  let cursor = 0;
+  let checked = 0;
+  const failed = [];
+  const placeholders = [];
+  async function worker() {
+    while (cursor < products.length) {
+      const product = products[cursor++];
+      const url = getProductArtwork(product);
+      if (String(url).startsWith('data:image/svg+xml')) {
+        placeholders.push({ id: product.id, title: prodTitle(product) });
+        checked++;
+        continue;
+      }
+      const ok = await new Promise(resolve => {
+        const img = new Image();
+        const timeout = setTimeout(() => resolve(false), 12000);
+        img.onload = () => { clearTimeout(timeout); resolve(img.naturalWidth > 0 && img.naturalHeight > 0); };
+        img.onerror = () => { clearTimeout(timeout); resolve(false); };
+        img.src = url;
+      });
+      checked++;
+      if (!ok) failed.push({ id: product.id, title: prodTitle(product), url });
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(5, products.length) }, () => worker()));
+  state.artworkAudit = { checked, failed, placeholders, finished: true, checkedAt: new Date().toLocaleString(), total: state.products.length };
+  if (state.view === 'admin' && state.adminTab === 'products') renderAll();
+  return state.artworkAudit;
+}
+
 function renderProductCard(p) {
   const cat = state.categories.find(c => c.id === p.catId);
   const stockNum = p.stock == null ? null : Number(p.stock);
@@ -1808,7 +1841,10 @@ async function handleAdminLogin(e) {
     state.adminAuthed = true;
     sessionStorage.setItem(STORAGE_KEYS.adminSession, '1');
     await pullCloudData(false);
+    const synced = await retryPendingOrders();
+    if (synced) await pullCloudData(false);
     renderAll();
+    verifyCatalogArtwork();
     toast('Admin login successful.');
   } catch (error) {
     if (errEl) { errEl.textContent = error.message || 'Sign-in failed.'; errEl.classList.add('show'); }
@@ -2022,6 +2058,20 @@ function renderAdminTabContent() {
         </form>
       </details>
 
+      <div class="panel" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div><h3 style="margin:0">Artwork verification</h3><small class="muted">Browser load test for catalog images; generated artwork is listed separately from real image URLs.</small></div>
+          <button class="btn small" type="button" onclick="verifyCatalogArtwork()">Run image check</button>
+        </div>
+        <div class="stat-grid" style="margin-top:12px">
+          <div class="stat-card"><small>Checked</small><b>${state.artworkAudit?.checked || 0}/${state.artworkAudit?.total || state.products.length}</b></div>
+          <div class="stat-card"><small>Broken links</small><b>${state.artworkAudit?.failed?.length || 0}</b></div>
+          <div class="stat-card"><small>Generated placeholders</small><b>${state.artworkAudit?.placeholders?.length || 0}</b></div>
+        </div>
+        ${state.artworkAudit?.finished ? '<small class="muted">Last checked: '+escapeHtml(state.artworkAudit.checkedAt || '')+'</small>' : '<small class="muted">Run the check to test each current product image in this browser.</small>'}
+        ${state.artworkAudit?.failed?.length ? '<p style="color:#ff9aaa;font-size:11px">Broken: '+state.artworkAudit.failed.map(p=>escapeHtml(p.title)).join(', ')+'</p>' : ''}
+        ${state.artworkAudit?.placeholders?.length ? '<p style="color:#f5cf83;font-size:11px">Needs real artwork: '+state.artworkAudit.placeholders.map(p=>escapeHtml(p.title)).join(', ')+'</p>' : ''}
+      </div>
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
           <div><h3 style="margin:0">${t('Catalog', 'الكتالوج')} (${filteredList.length})</h3><small class="muted">${t('Products are grouped by category. Check every price before publishing.', 'المنتجات مرتبة حسب القسم. راجع كل الأسعار قبل النشر.')}</small></div>

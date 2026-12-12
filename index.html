@@ -2059,6 +2059,20 @@ function renderAdminOverview() {
 }
 
 
+function exportAnalyticsCsv() {
+  const rows = state.analyticsRows || [];
+  if (!rows.length) { toast('There are no analytics events to export yet.'); return; }
+  const columns = ['created_at','event_type','visitor_id','session_id','product_id','product_name','page','duration_seconds'];
+  const quote = value => '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"';
+  const csv = [columns.join(','), ...rows.map(row => columns.map(key => quote(row[key])).join(','))].join('\\r\\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = 'ghonemy-analytics.csv';
+  document.body.appendChild(link); link.click(); link.remove();
+  URL.revokeObjectURL(url);
+}
+
 function renderAdminAnalytics() {
   const all = state.analyticsRows || [];
   const cutoff = state.analyticsRange === 'all' ? 0 : Date.now() - Number(state.analyticsRange) * 86400000;
@@ -2089,6 +2103,7 @@ function renderAdminAnalytics() {
           <button class="btn small ${state.analyticsRange==='30'?'primary':''}" onclick="setAnalyticsRange('30')">30 days</button>
           <button class="btn small ${state.analyticsRange==='all'?'primary':''}" onclick="setAnalyticsRange('all')">All time</button>
           <button class="btn small" onclick="loadStoreAnalytics()">↻ Refresh</button>
+          <button class="btn small" onclick="exportAnalyticsCsv()">↓ Export logs CSV</button>
         </div>
       </div>
       ${state.analyticsLoading ? '<p class="muted">Loading analytics…</p>' : ''}

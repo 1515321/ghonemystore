@@ -1898,6 +1898,9 @@ function renderAdminTabContent() {
         <p class="muted" style="font-size:12px;margin:10px 0">
           ${t('Format per line:', 'الصيغة لكل سطر:')} <code>Title EN | Title AR | Region | Base EGP | CatID (optional) | ImageURL (optional)</code>
         </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+          <button class="btn small" type="button" onclick="fillPSPlusBulkImport()">＋ Load PS Plus Essential & Extra offers</button>
+        </div>
         <form class="form-grid" onsubmit="bulkImportProducts(event)">
           <div class="field">
             <label>${t('Fallback Category', 'القسم الاحتياطي')}</label>
@@ -2213,6 +2216,37 @@ async function publishStarterCatalog() {
   }
 }
 
+function fillPSPlusBulkImport() {
+  const rows = [
+    ["PS Plus Essential - 1 Month - Primary PS5", "بلايستيشن بلس إسنشال - شهر - أساسي PS5", 550],
+    ["PS Plus Essential - 1 Month - Primary PS4", "بلايستيشن بلس إسنشال - شهر - أساسي PS4", 299],
+    ["PS Plus Essential - 1 Month - Secondary", "بلايستيشن بلس إسنشال - شهر - ثانوي", 150],
+    ["PS Plus Essential - 3 Months - Primary PS5", "بلايستيشن بلس إسنشال - 3 شهور - أساسي PS5", 950],
+    ["PS Plus Essential - 3 Months - Primary PS4", "بلايستيشن بلس إسنشال - 3 شهور - أساسي PS4", 600],
+    ["PS Plus Essential - 3 Months - Secondary", "بلايستيشن بلس إسنشال - 3 شهور - ثانوي", 400],
+    ["PS Plus Essential - 1 Year - Primary PS5", "بلايستيشن بلس إسنشال - سنة - أساسي PS5", 2100],
+    ["PS Plus Essential - 1 Year - Primary PS4", "بلايستيشن بلس إسنشال - سنة - أساسي PS4", 850],
+    ["PS Plus Essential - 1 Year - Secondary", "بلايستيشن بلس إسنشال - سنة - ثانوي", 600],
+    ["PS Plus Extra - 1 Month - Primary PS5", "بلايستيشن بلس إكسترا - شهر - أساسي PS5", 800],
+    ["PS Plus Extra - 1 Month - Primary PS4", "بلايستيشن بلس إكسترا - شهر - أساسي PS4", 450],
+    ["PS Plus Extra - 1 Month - Secondary", "بلايستيشن بلس إكسترا - شهر - ثانوي", 350],
+    ["PS Plus Extra - 3 Months - Primary PS5", "بلايستيشن بلس إكسترا - 3 شهور - أساسي PS5", 1500],
+    ["PS Plus Extra - 3 Months - Primary PS4", "بلايستيشن بلس إكسترا - 3 شهور - أساسي PS4", 700],
+    ["PS Plus Extra - 3 Months - Secondary", "بلايستيشن بلس إكسترا - 3 شهور - ثانوي", 600],
+    ["PS Plus Extra - 1 Year - Primary PS5", "بلايستيشن بلس إكسترا - سنة - أساسي PS5", 2999],
+    ["PS Plus Extra - 1 Year - Primary PS4", "بلايستيشن بلس إكسترا - سنة - أساسي PS4", 1100],
+    ["PS Plus Extra - 1 Year - Secondary", "بلايستيشن بلس إكسترا - سنة - ثانوي", 1050]
+  ];
+  const input = document.getElementById('bulkImportText');
+  const markup = document.getElementById('bulkMarkupEgp');
+  const region = document.getElementById('bulkDefaultRegion');
+  if (!input || !markup || !region) return;
+  input.value = rows.map(([en, ar, cost]) => en + ' | ' + ar + ' | Global | ' + cost + ' | ps-plus').join('\\n');
+  markup.value = '50';
+  region.value = 'Global';
+  toast('Loaded 18 PS Plus offers. Prices include +50 EGP after you import.');
+}
+
 async function bulkImportProducts(e) {
   e.preventDefault();
   const raw = (document.getElementById('bulkImportText')?.value || '').trim();
@@ -2247,7 +2281,7 @@ async function bulkImportProducts(e) {
       titleEn, titleAr, catId, region, baseCostEgp: baseCost, price, stock: 20,
       featured: false,
       image: customImg || makeArtPhoto(titleEn.slice(0,18).toUpperCase(), st.c1, st.c2, st.badge),
-      desc: `Digital gaming code for ${region} accounts.`
+      desc: /ps\\s*plus|playstation\\s*plus/i.test(titleEn) ? (/extra/i.test(titleEn) ? 'PS Plus Extra membership access. Includes the Essential benefits plus the Game Catalog and Ubisoft+ Classics. This is account access, not a redeemable code.' : 'PS Plus Essential membership access. Includes monthly games and online multiplayer. This is account access, not a redeemable code.') : `Digital gaming code for ${region} accounts.`
     };
     state.products.unshift(product);
     newProducts.push(product);

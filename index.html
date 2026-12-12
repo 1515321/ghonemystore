@@ -788,7 +788,9 @@ async function initSupabase(showToast = false) {
     if (retriedOrders && state.adminAuthed) await pullCloudData(false);
     state.cloudConnected = true;
     updateSupportStatus();
-    if (state.view === 'admin') renderAll();
+    // Products load asynchronously after the first page render. Re-render every view
+    // so customers see the cloud catalog as soon as Supabase finishes loading.
+    renderAll();
     if (showToast) toast('Connected to GHONEMY cloud catalog.');
     return true;
   } catch (err) {
@@ -851,6 +853,9 @@ async function pullCloudData(rerender = true) {
     }
     const { data: cloudProducts, error: productError } = await sbClient
       .from('products').select('*').eq('is_active', true).order('sort_order', { ascending: true });
+    if (productError) {
+      console.warn('Public product catalog load failed:', productError);
+    }
     if (!productError && Array.isArray(cloudProducts)) {
       state.products = cloudProducts.map(row => {
         const title = row.name || 'Digital product';

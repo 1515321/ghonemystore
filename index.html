@@ -1943,7 +1943,7 @@ function renderAdminTabContent() {
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin-top:0">${t('All Customer Orders', 'كل طلبات العملاء')} (${state.orders.length})</h3><button class="btn small" onclick="pullCloudData(true)">↻ Refresh Orders</button></div>
         <p class="muted" style="font-size:11px">${t('Orders are loaded from the shared Supabase database. Confirm payment and delivery through WhatsApp.', 'يتم تحميل الطلبات من قاعدة بيانات المتجر المشتركة. أكد الدفع والتسليم عبر واتساب.')}</p>
-        ${state.pendingOrders?.length ? '<div class="payment-manual-note"><b>'+state.pendingOrders.length+' unsynced order(s) on this device</b><span>Retry cloud sync before clearing browser data.</span><button class="btn small" type="button" onclick="retryPendingOrders().then(n=>{toast(n+\' order(s) synced\');pullCloudData(true)})">Retry pending orders</button></div>' : ''}
+        ${state.pendingOrders?.length ? '<div class="payment-manual-note"><b>'+state.pendingOrders.length+' unsynced order(s) on this device</b><span>Retry cloud sync before clearing browser data.</span><button class="btn small" type="button" onclick="retryPendingOrders().then(n=>{toast(n + ' orders synced');pullCloudData(true)})">Retry pending orders</button></div>' : ''}
         ${state.orders.map((o, idx) => `
           <div class="admin-item" style="grid-template-columns:1fr auto">
             <div>

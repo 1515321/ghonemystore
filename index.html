@@ -575,7 +575,7 @@ function makeItem(id, titleEn, titleAr, catId, region, baseCostEgp, stock = 20, 
 const DEFAULT_PRODUCTS = [];
 
 const DEFAULT_CHATS = [
-  { role: 'bot', visitor: 'System', text: 'Welcome to GHONEMY STORE! Ask about PlayStation, Steam or Xbox gift cards, regions, prices in EGP, payment options or orders.', time: 'Welcome' }
+  { role: 'bot', visitor: 'System', text: 'Welcome to GHONEMY STORE! Ask about PlayStation products, regions, prices in EGP, payment options or orders.', time: 'Welcome' }
 ];
 
 function getVisitorId() {
@@ -1024,7 +1024,7 @@ async function clearChatsInCloud() {
 function updateSupportStatus() {
   const el = document.getElementById('supportStatus');
   if (!el) return;
-  el.textContent = state.cloudConnected ? 'Store FAQ + WhatsApp support · Catalog synced' : 'Store FAQ + WhatsApp support';
+  el.textContent = state.cloudConnected ? 'Cloud support · WhatsApp fallback · Catalog synced' : 'Store support · WhatsApp fallback';
 }
 
 function toast(msg) {

@@ -7,12 +7,22 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
 };
+const rateBuckets = new Map<string, { start: number; count: number }>();
+
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: corsHeaders });
 }
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  const ip = (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+  const now = Date.now();
+  const bucket = rateBuckets.get(ip);
+  if (bucket && now - bucket.start < 60_000 && bucket.count >= 20) {
+    return json({ error: "Too many messages. Please wait a minute and try again." }, 429);
+  }
+  if (!bucket || now - bucket.start >= 60_000) rateBuckets.set(ip, { start: now, count: 1 });
+  else rateBuckets.set(ip, { start: bucket.start, count: bucket.count + 1 });
   const apiKey = Deno.env.get("OPENAI_API_KEY");
   if (!apiKey) return json({ error: "AI support is not configured yet." }, 503);
   try {

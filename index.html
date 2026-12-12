@@ -329,7 +329,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#272044 0%,#0b0d15 43%,#080a
 button:disabled{cursor:not-allowed}
 @media(max-width:650px){.product-visual{aspect-ratio:3/4;padding:7px}.product-info h3{min-height:36px}.detail-main-image{height:300px;padding:12px}.cart-row{grid-template-columns:minmax(0,1fr) auto;gap:10px}.cart-row>div:last-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-</style>
+.payment-manual-note{display:flex;flex-direction:column;gap:5px;margin:12px 0;padding:12px 14px;border:1px solid #7655ba;border-radius:12px;background:linear-gradient(120deg,#1b1730,#101827);color:#e8e1ff;font-size:11px;line-height:1.55}.payment-manual-note b{font-size:12px;color:#d9c9ff}.payment-manual-note span{color:#c6cce0}\n</style>
 </head>
 <body>
 <div class="topbar">
@@ -1482,6 +1482,7 @@ function renderCart() {
             <div class="summary-line"><span>${t('Subtotal', 'المجموع الفرعي')}</span><b>${formatEgp(subtotal)}</b></div>
             <div class="summary-line summary-total"><span>${t('Total', 'الإجمالي')}</span><span>${formatEgp(subtotal)}</span></div>
 
+            <div class="payment-manual-note"><b>${t('Manual payment · no automatic charge', 'دفع يدوي · لا يتم خصم أي مبلغ تلقائياً')}</b><span>${t('Choosing a method only tells us how you plan to pay. We will send the confirmed recipient and final amount on WhatsApp. Do not transfer money before confirmation.', 'اختيار الطريقة يوضح لنا وسيلة الدفع فقط. سنرسل بيانات التحويل والمبلغ النهائي عبر واتساب. لا تحول أي مبلغ قبل التأكيد.')}</span></div>
             <div class="buyer-box">
               <div class="buyer-grid">
                 <div class="field">
@@ -1686,22 +1687,43 @@ function buildLocalReply(userText) {
 async function sendSupport(e) {
   e.preventDefault();
   const input = document.getElementById('supportInput');
-  const text = (input?.value || '').trim();
-  if (!text) return;
+  const message = (input?.value || '').trim();
+  if (!message) return;
   input.value = '';
-
   const nowLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const userMsg = { role: 'user', visitor: state.visitorId, text, time: nowLabel };
-  state.chats.push(userMsg);
+  state.chats.push({ role: 'user', visitor: state.visitorId, text: message, time: nowLabel });
   renderSupportMessages();
-  await pushChatToCloud('user', text, nowLabel);
+  await pushChatToCloud('user', message, nowLabel);
 
-  const botReply = buildLocalReply(text);
+  let reply = '';
+  try {
+    if (!sbClient && !(await ensureCloudReady())) throw new Error('Store cloud is not connected.');
+    const { data, error } = await sbClient.functions.invoke('store-assistant', {
+      body: {
+        message,
+        history: state.chats.slice(-9, -1).map(m => ({ role: m.role, text: m.text })),
+        products: state.products.slice(0, 80).map(p => ({
+          name: prodTitle(p), price_egp: Number(p.price || 0), region: p.region || 'Global',
+          stock: p.stock == null ? null : Number(p.stock), description: p.desc || ''
+        }))
+      }
+    });
+    if (error) throw error;
+    reply = String(data?.reply || '').trim();
+    if (!reply) throw new Error('The AI assistant returned an empty reply.');
+  } catch (error) {
+    console.warn('AI support unavailable:', error);
+    const wa = String(state.settings.whatsapp || '').replace(/\D/g, '');
+    reply = t(
+      'The AI assistant is not connected yet or is temporarily unavailable. Please contact the store team on WhatsApp. Do not send payment until the final price and recipient are confirmed.',
+      'المساعد الذكي غير متصل حالياً أو غير متاح مؤقتاً. تواصل مع فريق المتجر عبر واتساب، ولا تحول أي مبلغ قبل تأكيد السعر النهائي وبيانات الاستلام.'
+    );
+    if (wa) reply += '\nhttps://wa.me/' + wa;
+  }
   const botLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const botMsg = { role: 'bot', visitor: state.visitorId, text: botReply, time: botLabel };
-  state.chats.push(botMsg);
+  state.chats.push({ role: 'bot', visitor: state.visitorId, text: reply, time: botLabel });
   renderSupportMessages();
-  await pushChatToCloud('bot', botReply, botLabel);
+  await pushChatToCloud('bot', reply, botLabel);
 }
 
 function renderAdmin() {
@@ -2101,9 +2123,9 @@ function renderAdminTabContent() {
           <input id="setWhatsapp" type="text" value="${escapeHtml(state.settings.whatsapp || '')}" placeholder="2010xxxxxxxxx">
         </div>
         <div class="field full">
-          <label>${t('Available Payment Methods (one per line)', 'طرق الدفع المتاحة (كل طريقة في سطر)')}</label>
+          <label>${t('Manual Payment Methods (one per line)', 'طرق الدفع اليدوية (كل طريقة في سطر)')}</label>
           <textarea id="setPaymentMethods" rows="4" placeholder="InstaPay&#10;Vodafone Cash&#10;Telda">${escapeHtml((Array.isArray(state.settings.paymentMethods) && state.settings.paymentMethods.length ? state.settings.paymentMethods : DEFAULT_SETTINGS.paymentMethods).join('\n'))}</textarea>
-          <small class="muted">Add, rename or remove methods here. These options appear automatically at checkout.</small>
+          <small class="muted">These are manual payment choices only. This website does not charge cards or wallets. Confirm the recipient and amount with the store before transferring.</small>
         </div>
         <div class="field">
           <label>${t('Top Bar Badge', 'شريط العنوان')}</label>

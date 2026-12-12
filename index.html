@@ -600,6 +600,7 @@ if (!analyticsSessionId) {
 }
 let analyticsHeartbeat = null;
 let analyticsStarted = false;
+let analyticsSearchTimer = null;
 
 async function trackStoreEvent(eventType, product = null, extra = {}) {
   if (!sbClient) return false;
@@ -1172,7 +1173,8 @@ function toggleLang() {
 
 function onHeaderSearch(val) {
   state.shop.q = val.trim();
-  if (state.shop.q.length >= 2) trackStoreEvent('search', null, { page: 'shop' });
+  if (analyticsSearchTimer) clearTimeout(analyticsSearchTimer);
+  if (state.shop.q.length >= 2) analyticsSearchTimer = setTimeout(() => trackStoreEvent('search', null, { page: 'shop' }), 900);
   if (state.view !== 'shop') {
     state.view = 'shop';
     renderAll();
@@ -1428,6 +1430,7 @@ function contactForMissingPsnCard() {
   const wa = String(state.settings.whatsapp || '').replace(/\D/g, '');
   if (!wa) { toast(t('WhatsApp support is not configured yet.', 'رقم واتساب الدعم غير مضبوط حالياً.')); return; }
   const message = t('Hi GHONEMY STORE! I couldn’t find the product I need on your website. Can you please check availability and send me the price? Product: ____. Region/platform (if applicable): ____.', 'أهلاً GHONEMY STORE، مش لاقي المنتج اللي محتاجه على الموقع. ممكن تتأكدوا من توفره وتبعتولي السعر؟ اسم المنتج: ____. المنطقة أو المنصة (لو ينطبق): ____.');
+  trackStoreEvent('whatsapp_click', null, { page: state.view });
   window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
 }
 
@@ -1704,6 +1707,7 @@ async function placeOrder() {
     return p ? { id: p.id, title: prodTitle(p), qty: ci.qty, price: Number(p.price), region: p.region || 'Global' } : null;
   }).filter(Boolean);
   if (!items.length) return;
+  trackStoreEvent('checkout_start', null, { page: 'cart' });
   const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
   orderSubmissionInProgress = true;
   const placeButton = document.getElementById('placeOrderBtn');
@@ -1713,6 +1717,7 @@ async function placeOrder() {
   const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
   const waLines = items.map(i => '• ' + i.title + ' x' + i.qty).join('\n');
   const waTab = wa ? window.open('about:blank', '_blank') : null;
+  if (waTab) trackStoreEvent('whatsapp_click', null, { page: 'checkout' });
 
   const order = {
     id: 'GH-' + Date.now().toString(36).toUpperCase() + '-' + Math.floor(1000 + Math.random() * 9000),

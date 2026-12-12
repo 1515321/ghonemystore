@@ -405,6 +405,8 @@ function getProductArtwork(p) {
   // Verified game key art hosted on the official PlayStation image CDN.
   // Keep custom uploaded product images; use these covers only for generated placeholders.
   const officialGameCovers = [
+    [/\bfc\s*27\b|ea sports fc 27/i, 'https://drop-assets.ea.com/images/19pEISzDIp6IF142w1mOeY/754ffc1e73f08114adfe1b2edf3d4994/New_Project__10_.png?im=AspectCrop%3D%2816%2C9%29%2CxPosition%3D0.5%2CyPosition%3D0.5'],
+    [/\bgta\s*6\b|grand theft auto vi/i, 'https://www.rockstargames.com/VI/_next/static/media/Official_Cover_Art_landscape.12.uu2irr.2_a.jpg?akim=1&imdensity=1&imwidth=3840'],
     [/assassin.?s creed origins/i, 'https://image.api.playstation.com/vulcan/ap/rnd/202507/2908/8b0ee99ae1a1c537005ae18cdc6fe0363114119a4aa5dfa3.jpg'],
     [/a way out/i, 'https://image.api.playstation.com/vulcan/img/rnd/202011/0204/FJ6nTizpJ2fM52kD2QyCUrLr.png'],
     [/call of duty.*black ops 4|black ops 4/i, 'https://image.api.playstation.com/vulcan/img/rnd/202011/0204/VlpIrzsZJ7YZ26ChK68UjEE6.png'],

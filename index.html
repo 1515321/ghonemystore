@@ -329,7 +329,8 @@ body{background:radial-gradient(ellipse at 50% -18%,#272044 0%,#0b0d15 43%,#080a
 button:disabled{cursor:not-allowed}
 @media(max-width:650px){.product-visual{aspect-ratio:3/4;padding:7px}.product-info h3{min-height:36px}.detail-main-image{height:300px;padding:12px}.cart-row{grid-template-columns:minmax(0,1fr) auto;gap:10px}.cart-row>div:last-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-.payment-manual-note{display:flex;flex-direction:column;gap:5px;margin:12px 0;padding:12px 14px;border:1px solid #7655ba;border-radius:12px;background:linear-gradient(120deg,#1b1730,#101827);color:#e8e1ff;font-size:11px;line-height:1.55}.payment-manual-note b{font-size:12px;color:#d9c9ff}.payment-manual-note span{color:#c6cce0}.artwork-unavailable{background:radial-gradient(ellipse at center,#27334c,#0b101b 75%);display:grid;place-items:center}.artwork-unavailable:after{content:"ARTWORK UNAVAILABLE";color:#aab5ca;font-size:10px;font-weight:800;letter-spacing:1.4px;text-align:center;padding:12px}\n</style>
+.payment-manual-note{display:flex;flex-direction:column;gap:5px;margin:12px 0;padding:12px 14px;border:1px solid #7655ba;border-radius:12px;background:linear-gradient(120deg,#1b1730,#101827);color:#e8e1ff;font-size:11px;line-height:1.55}.payment-manual-note b{font-size:12px;color:#d9c9ff}.payment-manual-note span{color:#c6cce0}.artwork-unavailable{background:radial-gradient(ellipse at center,#27334c,#0b101b 75%);display:grid;place-items:center}.artwork-unavailable:after{content:"ARTWORK UNAVAILABLE";color:#aab5ca;font-size:10px;font-weight:800;letter-spacing:1.4px;text-align:center;padding:12px}\n.missing-product-banner{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:24px 0;padding:24px 26px;border:1px solid rgba(124,105,255,.38);border-radius:20px;background:radial-gradient(ellipse at 90% 0%,rgba(91,75,220,.2),transparent 48%),linear-gradient(120deg,#151b2c,#0e1422);box-shadow:0 18px 48px rgba(0,0,0,.2)}.missing-product-copy{max-width:760px}.missing-product-copy h3{margin:7px 0 8px;font-size:clamp(18px,2.4vw,24px);letter-spacing:-.4px}.missing-product-copy p{margin:0;color:#b8c1d5;font-size:13px;line-height:1.7}.missing-product-banner .btn{flex-shrink:0;white-space:nowrap}@media(max-width:680px){.missing-product-banner{align-items:flex-start;flex-direction:column;padding:19px}.missing-product-banner .btn{width:100%;justify-content:center}}
+</style>
 </head>
 <body>
 <div class="topbar">
@@ -526,9 +527,9 @@ const DEFAULT_SETTINGS = {
   supabaseUrl: 'https://obkdidgyrcrzrbnsqqsm.supabase.co',
   supabaseKey: 'sb_publishable_OUqXUilE2bCsbPzow_mDRQ_KRkfZKsY',
   topBadge: 'LEVEL UP YOUR GAME',
-  topSub: 'Digital gaming products in one place',
+  topSub: 'PlayStation gift cards across regions',
   topRight: 'Fast WhatsApp support · Prices in EGP',
-  footerDesc: 'Digital gaming gift cards, subscriptions, and top-ups across Egypt with clear EGP pricing.'
+  footerDesc: 'PlayStation Network gift cards across regions, with clear EGP pricing and WhatsApp support.'
 };
 
 const DEFAULT_CATEGORIES = [
@@ -636,7 +637,8 @@ let state = {
 // Remove customer chat data cached by older versions of the storefront.
 localStorage.removeItem(STORAGE_KEYS.chats);
 
-state.categories = state.categories.filter(c => ['playstation','steam','xbox'].includes(c.id) || state.products.some(p => p.catId === c.id));
+state.products = state.products.filter(isPsnWalletCard);
+state.categories = state.categories.filter(isPsnCategory);
 
 if (!state.settings.supabaseUrl) state.settings.supabaseUrl = DEFAULT_SETTINGS.supabaseUrl;
 if (!state.settings.supabaseKey) state.settings.supabaseKey = DEFAULT_SETTINGS.supabaseKey;
@@ -860,6 +862,7 @@ async function pullCloudData(rerender = true) {
     const { data: cloudProducts, error: productError } = await sbClient
       .from('products').select('*').eq('is_active', true).order('sort_order', { ascending: true });
     if (!productError && Array.isArray(cloudProducts)) {
+      state.categories = state.categories.filter(isPsnCategory);
       state.products = cloudProducts.map(row => {
         const title = row.name || 'Digital product';
         const region = row.region || 'Global';
@@ -867,12 +870,13 @@ async function pullCloudData(rerender = true) {
         return {
           id: String(row.id), dbId: row.id,
           titleEn: title, titleAr: title,
-          catId: state.categories.some(c => c.id === row.category) ? row.category : inferCategoryId(`${title} ${row.category || ''}`, null, 'games'),
+          catId: state.categories.some(c => c.id === row.category) ? row.category : inferCategoryId(`${title} ${row.category || ''}`, null, 'playstation'),
           region, baseCostEgp: null, price: Number(row.price_egp || 0), stock: row.stock == null ? null : Number(row.stock),
           featured: Boolean(row.is_featured), image: row.image_url || makeArtPhoto(title.slice(0,18), style.a, style.b, title),
-          desc: row.description || 'Digital product. Confirm availability on WhatsApp.'
+          desc: row.description || 'PlayStation gift card. Confirm availability on WhatsApp.'
         };
-      });
+      }).filter(isPsnWalletCard);
+      localStorage.setItem(STORAGE_KEYS.cats, JSON.stringify(state.categories));
       localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(state.products));
     }
     if (state.adminAuthed) {
@@ -1188,8 +1192,8 @@ function renderHome() {
           <div class="eyebrow">${t('DIGITAL GAMING STORE · EGYPT', 'متجر ألعاب رقمية · مصر')}</div>
           <h1 class="display">${t('GET YOUR CODES <em>FAST</em>', 'اشحن ألعابك <em>بسرعة</em>')}</h1>
           <p>${t(
-            'PlayStation, Steam, and Xbox gift cards organized by region, with clear EGP prices.',
-            'بطاقات بلايستيشن وستيم وإكس بوكس مرتبة حسب المنطقة وبأسعار واضحة بالجنيه.'
+            'PlayStation Network gift cards across multiple regions, with clear EGP prices.',
+            'بطاقات شحن PlayStation Network لمناطق متعددة وبأسعار واضحة بالجنيه.'
           )}</p>
           <div class="hero-actions">
             <button class="btn primary" onclick="go('giftcards')">${t('Gift Cards Hub', 'بطاقات الهدايا')}</button>
@@ -1205,6 +1209,8 @@ function renderHome() {
           <div class="floating-chip chip-two">💬 Direct WhatsApp Support</div>
         </div>
       </div>
+
+      ${renderMissingProductBanner()}
 
       <div class="trust-row">
         <div class="trust-item"><div class="trust-icon">💳</div><div><b>${t('Payment Options', 'خيارات الدفع')}</b><small>${t('InstaPay, Vodafone Cash & Telda', 'إنستا باي وفودافون كاش وتيلدا')}</small></div></div>
@@ -1307,6 +1313,40 @@ async function verifyCatalogArtwork() {
   return state.artworkAudit;
 }
 
+function isPsnWalletCard(product) {
+  const title = String(product?.titleEn || product?.name || '') + ' ' + String(product?.titleAr || '');
+  const category = String(product?.catId || product?.category || '');
+  const platform = String(product?.platform || '');
+  const text = (title + ' ' + category + ' ' + platform).toLowerCase();
+  if (/playstation\s*plus|ps\s*plus|psplus|ps\+|subscription|membership|essential|extra|premium/.test(text)) return false;
+  if (/\b(primary|secondary)\b|\b(ps4|ps5)\s+games?\b|\b(game|games)\b/.test(title.toLowerCase() + ' ' + category.toLowerCase())) return false;
+  const psn = /playstation|\bpsn\b/.test(text);
+  const card = /gift\s*card|wallet|top.?up|voucher|network\s*card|store\s*card|digital\s*code|redeemable|\bpsn\b/.test(title.toLowerCase());
+  return psn && card;
+}
+function isPsnCategory(category) {
+  const value = (String(category?.id || '') + ' ' + String(category?.nameEn || '') + ' ' + String(category?.nameAr || '')).toLowerCase();
+  return /playstation|\bpsn\b|بلايستيشن/.test(value) && !/plus|game|لعب/.test(value);
+}
+function renderMissingProductBanner() {
+  return `
+    <section class="missing-product-banner">
+      <div class="missing-product-copy">
+        <span class="eyebrow">${t('LOOKING FOR SOMETHING ELSE?', 'بتدور على كارت تاني؟')}</span>
+        <h3>${t("Can't find the gift card you're looking for?", 'مش لاقي كارت الشحن اللي بتدور عليه؟')}</h3>
+        <p>${t('Our website currently displays only part of our available PlayStation gift-card collection. If you can’t find the region or amount you need, message us on WhatsApp and we’ll check availability for you.', 'الموقع بيعرض حالياً جزء من بطاقات شحن بلايستيشن المتاحة لدينا. لو مش لاقي الريجن أو الفئة اللي محتاجها، ابعتلنا على واتساب وهنراجع لك إمكانية توفيرها.')}</p>
+      </div>
+      <button class="btn primary" type="button" onclick="contactForMissingPsnCard()">${t('Find my gift card', 'دورولي على الكارت')} ↗</button>
+    </section>
+  `;
+}
+function contactForMissingPsnCard() {
+  const wa = String(state.settings.whatsapp || '').replace(/\D/g, '');
+  if (!wa) { toast(t('WhatsApp support is not configured yet.', 'رقم واتساب الدعم غير مضبوط حالياً.')); return; }
+  const message = t('Hi GHONEMY STORE! I’m looking for a PlayStation gift card that I couldn’t find on your website. Could you please check if you can provide it? Account region: ____. Gift card amount: ____.', 'أهلاً GHONEMY STORE، بدور على كارت شحن بلايستيشن مش موجود على الموقع. ممكن تتأكدوا إذا كان متاح أو تقدروا توفرُوه؟ ريجن الحساب: ____. قيمة الكارت: ____.');
+  window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
+}
+
 function renderProductCard(p) {
   const cat = state.categories.find(c => c.id === p.catId);
   const stockNum = p.stock == null ? null : Number(p.stock);
@@ -1380,6 +1420,7 @@ function renderShop() {
         <a href="#" onclick="go('home');return false">${t('Home', 'الرئيسية')}</a> / <span>${escapeHtml(heading)}</span>
       </div>
       <h1 class="shop-title display">${escapeHtml(heading)}</h1>
+      ${renderMissingProductBanner()}
 
       <div class="shop-layout">
         <aside class="filters">

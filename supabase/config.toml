@@ -1,0 +1,2 @@
+[functions.store-assistant]
+verify_jwt = false

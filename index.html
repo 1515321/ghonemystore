@@ -603,7 +603,7 @@ let analyticsStarted = false;
 let analyticsSearchTimer = null;
 
 async function trackStoreEvent(eventType, product = null, extra = {}) {
-  if (!sbClient) return false;
+  if (!sbClient || state.adminAuthed) return false;
   try {
     const { error } = await sbClient.rpc('log_store_event', {
       p_event_type: eventType,

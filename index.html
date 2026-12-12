@@ -2244,6 +2244,14 @@ async function deleteOrder(idx) {
   const order = state.orders[idx];
   if (!order) return;
   if (!confirm(`Delete order #${order.id} from order history? This cannot be undone.`)) return;
+  if ((state.pendingOrders || []).some(p => p.id === order.id)) {
+    state.pendingOrders = state.pendingOrders.filter(p => p.id !== order.id);
+    state.orders = state.orders.filter(o => o.id !== order.id);
+    saveState();
+    renderAll();
+    toast('Unsynced local order removed.');
+    return;
+  }
   if (!sbClient || !state.adminAuthed) {
     toast('Admin cloud connection required. Order was not deleted.');
     return;

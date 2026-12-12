@@ -344,10 +344,10 @@ button:disabled{cursor:not-allowed}
   <div class="wrap nav2">
     <a class="brand" href="#" onclick="go('home');return false">
       <div class="brand-mark">G</div>
-      <span>GHONEMY STORE<small>DIGITAL GAMING</small></span>
+      <span>GHONEMY STORE<small>PLAYSTATION GIFT CARDS</small></span>
     </a>
     <div class="hsearch">
-      <input id="headerSearch" type="search" placeholder="Search PSN cards, PS Plus, PS4 / PS5 games..." oninput="onHeaderSearch(this.value)">
+      <input id="headerSearch" type="search" placeholder="Search PSN gift cards by value or region..." oninput="onHeaderSearch(this.value)">
     </div>
     <div class="nav-right">
       <button class="btn small ghost" onclick="toggleLang()" id="langBtn">العربية</button>
@@ -1158,9 +1158,7 @@ function applyChrome() {
   catBar.innerHTML =
     `<a href="#" onclick="go('home');return false">⌂ ${t('Home', 'الرئيسية')}</a>` +
     `<a href="#" onclick="go('shop','all');return false">${t('All Products', 'كل المنتجات')}</a>` +
-    `<a href="#" onclick="go('giftcards');return false">🎁 ${t('Gift Cards', 'بطاقات الهدايا')}</a>` +
-    `<a href="#" onclick="go('shop','nav-psplus');return false">PlayStation Plus</a>` +
-    `<a href="#" onclick="go('shop','nav-psgames');return false">PS4 / PS5 Games</a>`;
+    `<a href="#" onclick="go('giftcards');return false">🎁 ${t('PlayStation Gift Cards', 'بطاقات شحن بلايستيشن')}</a>`;
 
   const footerCats = document.getElementById('footerCats');
   footerCats.innerHTML = getOrderedCategories().slice(0, 5).map(c =>
@@ -1176,8 +1174,8 @@ function renderHome() {
     <section class="hero">
       <div class="hero-box">
         <div class="hero-copy">
-          <div class="eyebrow">${t('DIGITAL GAMING STORE · EGYPT', 'متجر ألعاب رقمية · مصر')}</div>
-          <h1 class="display">${t('GET YOUR CODES <em>FAST</em>', 'اشحن ألعابك <em>بسرعة</em>')}</h1>
+          <div class="eyebrow">${t('PLAYSTATION GIFT CARDS · EGYPT', 'بطاقات شحن بلايستيشن · مصر')}</div>
+          <h1 class="display">${t('TOP UP YOUR WALLET <em>FAST</em>', 'اشحن محفظتك <em>بسرعة</em>')}</h1>
           <p>${t(
             'PlayStation Network gift cards across multiple regions, with clear EGP prices.',
             'بطاقات شحن PlayStation Network لمناطق متعددة وبأسعار واضحة بالجنيه.'

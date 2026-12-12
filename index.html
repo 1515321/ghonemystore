@@ -963,16 +963,28 @@ async function saveCategoriesToCloud() {
 async function pushOrderToCloud(order) {
   if (!sbClient && !(await ensureCloudReady())) return false;
   try {
-    const { error } = await sbClient.from('store_orders').insert({
-      order_number: order.id, visitor_id: order.visitor,
-      customer_name: order.buyerName, customer_phone: order.buyerPhone,
-      payment_method: order.payment, total: Number(order.total || 0),
-      items: order.items || []
+    const { data, error } = await sbClient.rpc('create_store_order', {
+      p_order_number: order.id,
+      p_visitor_id: order.visitor || null,
+      p_customer_name: order.buyerName,
+      p_customer_phone: order.buyerPhone,
+      p_payment_method: order.payment,
+      p_items: (order.items || []).map(item => ({
+        id: String(item.id),
+        qty: Number(item.qty)
+      }))
     });
-    if (error && error.code === '23505') return true;
     if (error) throw error;
+    if (!data || data.order_number !== order.id || !Number.isFinite(Number(data.total))) {
+      throw new Error('Secure checkout returned an invalid order confirmation.');
+    }
+    order.total = Number(data.total);
+    order.status = data.status || 'pending';
     return true;
-  } catch (e) { console.warn('Cloud order save failed:', e); return false; }
+  } catch (e) {
+    console.warn('Secure order submission failed:', e);
+    return false;
+  }
 }
 async function retryPendingOrders() {
   if (!Array.isArray(state.pendingOrders) || !state.pendingOrders.length) return 0;
@@ -1615,8 +1627,7 @@ async function placeOrder() {
 
   // Open WhatsApp on the original click so popup blockers do not stop the handoff.
   const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
-  const waLines = items.map(i => '• ' + i.title + ' x' + i.qty + ' (' + formatEgp(i.price * i.qty) + ')').join('\n');
-  const waMessage = 'New Order #PENDING\nName: ' + name + '\nPhone: ' + phone + '\nPayment: ' + payment + '\n' + waLines + '\nTotal: ' + formatEgp(total);
+  const waLines = items.map(i => '• ' + i.title + ' x' + i.qty).join('\\n');
   const waTab = wa ? window.open('about:blank', '_blank') : null;
 
   const order = {
@@ -1646,7 +1657,9 @@ async function placeOrder() {
     : t('Cloud save failed. Your cart and a retry copy are kept on this device. Reconnect and retry before clearing browser data.', 'فشل الحفظ السحابي. تم الاحتفاظ بالسلة ونسخة لإعادة المحاولة على هذا الجهاز. أعد الاتصال قبل مسح بيانات المتصفح.'));
 
   if (wa) {
-    const finalMessage = waMessage.replace('PENDING', order.id);
+    const finalMessage = cloudSaved
+      ? 'New Order #' + order.id + '\\nName: ' + name + '\\nPhone: ' + phone + '\\nPayment: ' + payment + '\\n' + waLines + '\\nVerified total: ' + formatEgp(order.total) + '\\nStatus: Pending payment confirmation.'
+      : 'Order could not be saved yet. Please do not send payment. Contact GHONEMY STORE to confirm availability and retry your order.\\nName: ' + name + '\\nPhone: ' + phone + '\\n' + waLines;
     const waUrl = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(finalMessage);
     if (waTab && !waTab.closed) waTab.location.href = waUrl;
     else window.location.href = waUrl;

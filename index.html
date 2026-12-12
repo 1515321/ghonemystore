@@ -967,7 +967,7 @@ async function pushOrderToCloud(order) {
       order_number: order.id, visitor_id: order.visitor,
       customer_name: order.buyerName, customer_phone: order.buyerPhone,
       payment_method: order.payment, total: Number(order.total || 0),
-      status: order.status || 'pending', items: order.items || []
+      items: order.items || []
     });
     if (error && error.code === '23505') return true;
     if (error) throw error;

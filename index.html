@@ -515,7 +515,8 @@ const STORAGE_KEYS = {
   settings: 'ghonemy_settings_v3',
   adminAuth: 'ghonemy_admin_auth_v3',
   adminSession: 'ghonemy_admin_session_v3',
-  visitorId: 'ghonemy_visitor_id_v1'
+  visitorId: 'ghonemy_visitor_id_v1',
+  pendingOrders: 'ghonemy_pending_orders_v1'
 };
 
 const DEFAULT_SETTINGS = {
@@ -613,6 +614,7 @@ let state = {
   categories: loadJson(STORAGE_KEYS.cats, DEFAULT_CATEGORIES),
   products: [],
   orders: loadJson(STORAGE_KEYS.orders, []),
+  pendingOrders: loadJson(STORAGE_KEYS.pendingOrders, []),
   cart: loadJson(STORAGE_KEYS.cart, []),
   chats: structuredClone(DEFAULT_CHATS),
   adminAuthed: false,
@@ -756,6 +758,7 @@ function saveState() {
   localStorage.setItem(STORAGE_KEYS.cats, JSON.stringify(state.categories));
   localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(state.products));
   localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
+  localStorage.setItem(STORAGE_KEYS.pendingOrders, JSON.stringify(state.pendingOrders || []));
   localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(state.cart));
   localStorage.removeItem(STORAGE_KEYS.chats);
   localStorage.removeItem(STORAGE_KEYS.adminAuth);
@@ -862,7 +865,7 @@ async function pullCloudData(rerender = true) {
           id: String(row.id), dbId: row.id,
           titleEn: title, titleAr: title,
           catId: state.categories.some(c => c.id === row.category) ? row.category : inferCategoryId(`${title} ${row.category || ''}`, null, 'games'),
-          region, baseCostEgp: null, price: Number(row.price_egp || 0), stock: null,
+          region, baseCostEgp: null, price: Number(row.price_egp || 0), stock: row.stock == null ? null : Number(row.stock),
           featured: Boolean(row.is_featured), image: row.image_url || makeArtPhoto(title.slice(0,18), style.a, style.b, title),
           desc: row.description || 'Digital product. Confirm availability on WhatsApp.'
         };
@@ -924,6 +927,7 @@ async function saveProductToCloud(product) {
     name: product.titleEn, category: product.catId, region: product.region || 'Global',
     platform: product.platform || 'Digital', description: product.desc || '',
     price_egp: Number(product.price || 0), image_url: imageUrl,
+    stock: product.stock == null ? null : Number(product.stock),
     is_active: true, is_featured: Boolean(product.featured),
     sort_order: Math.max(0, state.products.findIndex(p => p.id === product.id))
   };
@@ -2265,6 +2269,7 @@ async function publishStarterCatalog() {
     const rows = pending.map((p, index) => ({
       name: p.titleEn, category: p.catId, region: p.region || 'Global', platform: p.platform || 'Digital',
       description: p.desc || '', price_egp: Number(p.price || 0), image_url: p.image || '',
+      stock: p.stock == null ? null : Number(p.stock),
       is_active: true, is_featured: Boolean(p.featured), sort_order: index
     }));
     const { error } = await sbClient.from('products').insert(rows);

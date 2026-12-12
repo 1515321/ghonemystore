@@ -2070,10 +2070,10 @@ function renderAdminTabContent() {
       <details class="panel" style="margin-bottom:16px;border-color:#483c7a">
         <summary style="font-weight:800;cursor:pointer">⚡ ${t('Fast Bulk Import (Auto-adds +50 EGP & matches category)', 'إضافة جماعية سريعة (تضيف +50 جنيه وتطابق القسم تلقائياً)')}</summary>
         <p class="muted" style="font-size:12px;margin:10px 0">
-          ${t('Format per line:', 'الصيغة لكل سطر:')} <code>Title EN | Title AR | Region | Base EGP | CatID (optional) | ImageURL (optional)</code>
+          ${t('Format per line:', 'الصيغة لكل سطر:')} <code>Product name | Arabic name | Region | Supplier cost EGP | Category ID | Image URL | Stock</code><br><small class="muted">Only PSN wallet/gift cards. PS Plus and games are rejected. Leave image URL blank if you do not have the real artwork yet.</small>
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
-          <button class="btn small" type="button" onclick="fillPSPlusBulkImport()">＋ Load PS Plus Essential & Extra offers</button>
+          <button class="btn small" type="button" onclick="fillPsnBulkTemplate()">＋ Load PSN gift-card template</button>
         </div>
         <form class="form-grid" onsubmit="bulkImportProducts(event)">
           <div class="field">
@@ -2091,7 +2091,7 @@ function renderAdminTabContent() {
           </div>
           <div class="field full">
             <label>${t('Paste Lines Here', 'الصق الأسطر هنا')}</label>
-            <textarea id="bulkImportText" placeholder="PSN Wallet Top-up 250 TRY - Turkey | شحن محفظة بلايستيشن 250 ليرة - تركيا | Turkey | 449 | psn-turkey"></textarea>
+            <textarea id="bulkImportText" placeholder="PlayStation Store Gift Card 10 USD | بطاقة متجر بلايستيشن 10 دولار | USA | 450 | psn-usa | https://image-url.jpg | 10"></textarea>
           </div>
           <div class="field full">
             <button class="btn primary" type="submit">⚡ ${t('Import All Lines', 'استيراد كل الأسطر')}</button>
@@ -2420,35 +2420,54 @@ async function publishStarterCatalog() {
   }
 }
 
-function fillPSPlusBulkImport() {
-  const rows = [
-    ["PS Plus Essential - 1 Month - Primary PS5", "بلايستيشن بلس إسنشال - شهر - أساسي PS5", 550],
-    ["PS Plus Essential - 1 Month - Primary PS4", "بلايستيشن بلس إسنشال - شهر - أساسي PS4", 299],
-    ["PS Plus Essential - 1 Month - Secondary", "بلايستيشن بلس إسنشال - شهر - ثانوي", 150],
-    ["PS Plus Essential - 3 Months - Primary PS5", "بلايستيشن بلس إسنشال - 3 شهور - أساسي PS5", 950],
-    ["PS Plus Essential - 3 Months - Primary PS4", "بلايستيشن بلس إسنشال - 3 شهور - أساسي PS4", 600],
-    ["PS Plus Essential - 3 Months - Secondary", "بلايستيشن بلس إسنشال - 3 شهور - ثانوي", 400],
-    ["PS Plus Essential - 1 Year - Primary PS5", "بلايستيشن بلس إسنشال - سنة - أساسي PS5", 2100],
-    ["PS Plus Essential - 1 Year - Primary PS4", "بلايستيشن بلس إسنشال - سنة - أساسي PS4", 850],
-    ["PS Plus Essential - 1 Year - Secondary", "بلايستيشن بلس إسنشال - سنة - ثانوي", 600],
-    ["PS Plus Extra - 1 Month - Primary PS5", "بلايستيشن بلس إكسترا - شهر - أساسي PS5", 800],
-    ["PS Plus Extra - 1 Month - Primary PS4", "بلايستيشن بلس إكسترا - شهر - أساسي PS4", 450],
-    ["PS Plus Extra - 1 Month - Secondary", "بلايستيشن بلس إكسترا - شهر - ثانوي", 350],
-    ["PS Plus Extra - 3 Months - Primary PS5", "بلايستيشن بلس إكسترا - 3 شهور - أساسي PS5", 1500],
-    ["PS Plus Extra - 3 Months - Primary PS4", "بلايستيشن بلس إكسترا - 3 شهور - أساسي PS4", 700],
-    ["PS Plus Extra - 3 Months - Secondary", "بلايستيشن بلس إكسترا - 3 شهور - ثانوي", 600],
-    ["PS Plus Extra - 1 Year - Primary PS5", "بلايستيشن بلس إكسترا - سنة - أساسي PS5", 2999],
-    ["PS Plus Extra - 1 Year - Primary PS4", "بلايستيشن بلس إكسترا - سنة - أساسي PS4", 1100],
-    ["PS Plus Extra - 1 Year - Secondary", "بلايستيشن بلس إكسترا - سنة - ثانوي", 1050]
-  ];
+function fillPsnBulkTemplate() {
   const input = document.getElementById('bulkImportText');
   const markup = document.getElementById('bulkMarkupEgp');
   const region = document.getElementById('bulkDefaultRegion');
   if (!input || !markup || !region) return;
-  input.value = rows.map(([en, ar, cost]) => en + ' | ' + ar + ' | Global | ' + cost + ' | ps-plus').join('\\n');
+  input.value = [
+    'PlayStation Store Gift Card 10 USD | بطاقة متجر بلايستيشن 10 دولار | USA | 450 | psn-usa | https://image-url.jpg | 10',
+    'PlayStation Store Gift Card 20 USD | بطاقة متجر بلايستيشن 20 دولار | USA | 900 | psn-usa | https://image-url.jpg | 10',
+    'PlayStation Store Gift Card 50 AED | بطاقة متجر بلايستيشن 50 درهم | UAE | 520 | psn-uae | https://image-url.jpg | 10'
+  ].join('\\n');
   markup.value = '50';
-  region.value = 'Global';
-  toast('Loaded 18 PS Plus offers. Prices include +50 EGP after you import.');
+  region.value = 'USA';
+  toast('PSN gift-card template loaded. Replace sample costs and image URLs before importing.');
+}
+
+async function bulkImportProducts(e) {
+  e.preventDefault();
+  if (!sbClient || !state.adminAuthed) { toast('Sign in to the admin dashboard and connect the cloud before importing products.'); return; }
+  const raw = (document.getElementById('bulkImportText')?.value || '').trim();
+  const markup = Number(document.getElementById('bulkMarkupEgp')?.value ?? MARKUP_EGP);
+  const fallbackCat = document.getElementById('bulkDefaultCat')?.value || 'psn-usa';
+  const fallbackRegion = (document.getElementById('bulkDefaultRegion')?.value || 'USA').trim();
+  if (!raw) { toast('Paste at least one product line first.'); return; }
+  if (!Number.isFinite(markup) || markup < 0) { toast('Markup must be a valid non-negative amount.'); return; }
+  const lines = raw.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+  const rows = [], errors = [];
+  lines.forEach((line,i)=>{
+    const p=line.split('|').map(x=>x.trim());
+    const row={titleEn:p[0]||'',titleAr:p[1]||p[0]||'',region:p[2]||fallbackRegion,cost:Number((p[3]||'').replace(/[^\\d.]/g,'')),catId:p[4]||fallbackCat,image:p[5]||'',stock:Number(p[6]||'0')};
+    const probe={titleEn:row.titleEn,titleAr:row.titleAr,catId:row.catId,region:row.region,platform:'PlayStation'};
+    if(!row.titleEn)errors.push('Line '+(i+1)+': missing product name.');
+    else if(!isPsnWalletCard(probe))errors.push('Line '+(i+1)+': only PSN wallet/gift cards are allowed; PS Plus and games are rejected.');
+    if(!Number.isFinite(row.cost)||row.cost<=0)errors.push('Line '+(i+1)+': supplier cost must be greater than zero.');
+    if(!Number.isFinite(row.stock)||row.stock<0)errors.push('Line '+(i+1)+': stock must be zero or greater.');
+    if(row.image&&!/^https:\\/\\//i.test(row.image))errors.push('Line '+(i+1)+': image URL must use HTTPS.');
+    if(row.titleEn&&isPsnWalletCard(probe)&&Number.isFinite(row.cost)&&row.cost>0&&Number.isFinite(row.stock)&&row.stock>=0&&(!row.image||/^https:\\/\\//i.test(row.image)))rows.push(row);
+  });
+  if(errors.length){toast('Import stopped: '+errors.slice(0,2).join(' '));console.warn('Bulk import validation:',errors);return;}
+  if(!confirm('Import '+rows.length+' PSN gift cards with +'+markup+' EGP markup each?'))return;
+  const added=[];
+  for(let i=0;i<rows.length;i++){
+    const row=rows[i],style=REGION_STYLE[row.region]||REGION_STYLE.Global;
+    const product={id:'p_bulk_'+Date.now()+'_'+i+'_'+Math.floor(Math.random()*1000),titleEn:row.titleEn,titleAr:row.titleAr,catId:row.catId,region:row.region,baseCostEgp:row.cost,price:row.cost+markup,stock:row.stock,featured:false,image:row.image||makeArtPhoto(row.titleEn.slice(0,18).toUpperCase(),style.c1,style.c2,style.badge),desc:'PlayStation Network wallet/gift card for '+row.region+' accounts. Confirm availability before payment.'};
+    if(!await saveProductToCloud(product)){toast('Import paused at line '+(i+1)+'. '+added.length+' products saved; fix the cloud error and retry remaining lines.');await pullCloudData(true);return;}
+    added.push(product);
+  }
+  state.products=[...added,...state.products];
+  saveState();renderAll();toast('Successfully imported '+added.length+' PSN gift cards.');
 }
 
 async function bulkImportProducts(e) {
